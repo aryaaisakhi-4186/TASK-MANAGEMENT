@@ -19,16 +19,21 @@ import {
   ArrowUp,
   Maximize2,
   Minimize2,
-  Filter
+  Filter,
+  Plus,
+  FileSpreadsheet,
+  FileText
 } from 'lucide-react';
 import { GlassCard } from '../common/GlassCard';
 import { useTasks } from '../../context/TaskContext';
 import { useAuth } from '../../context/AuthContext';
 import { TaskItem, TaskPriority, TaskStatus, Client } from '../../types';
 import { computeNextCycleDueDate, isTaskRepeated } from '../../utils/complianceApplicability';
+import { exportTasksToExcel } from '../../utils/excelExport';
+import { PDFService } from '../../services/pdfService';
 
-export const TodayTomorrowFocus: React.FC<{ onOpenTaskModal: (task: TaskItem) => void }> = ({ onOpenTaskModal }) => {
-  const { tasks, clients, updateTaskStatus, addTask, rollTaskToNextDueDate, autoSetupNextCycleRecurringTasks } = useTasks();
+export const TodayTomorrowFocus: React.FC<{ onOpenTaskModal: (task: TaskItem | 'NEW') => void }> = ({ onOpenTaskModal }) => {
+  const { tasks, clients, settings, updateTaskStatus, addTask, rollTaskToNextDueDate, autoSetupNextCycleRecurringTasks } = useTasks();
   const { currentRole, currentUser } = useAuth();
   
   const [activeFilter, setActiveFilter] = useState<'ALL' | 'CRITICAL' | 'PENDING' | 'IN_PROGRESS'>('ALL');
@@ -276,8 +281,48 @@ export const TodayTomorrowFocus: React.FC<{ onOpenTaskModal: (task: TaskItem) =>
           </p>
         </div>
 
-        {/* Viewport Height Toggle Button */}
-        <div className="flex items-center gap-1.5">
+        {/* Action Buttons: + New Task, Download Excel, Download PDF & Viewport Height Toggle */}
+        <div className="flex flex-wrap items-center gap-1.5">
+          {(currentRole !== 'GUEST' || !currentUser?.trialInfo?.isExpired) && (
+            <button
+              type="button"
+              onClick={() => onOpenTaskModal('NEW')}
+              title="Add New Statutory Compliance Task"
+              className="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-bold flex items-center gap-1.5 shadow-sm shadow-amber-500/20 transition-all active:scale-95 cursor-pointer"
+            >
+              <Plus size={14} />
+              <span>+ New Task</span>
+            </button>
+          )}
+
+          <button
+            type="button"
+            onClick={() => exportTasksToExcel(filteredTasks, activeFilter, selectedCategory, 'ALL', searchTerm, clients)}
+            title={`Download ${filteredTasks.length} Dashboard tasks as Excel (.xlsx)`}
+            className="px-2.5 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-bold flex items-center gap-1.5 shadow-xs transition-all active:scale-95 cursor-pointer"
+          >
+            <FileSpreadsheet size={13} />
+            <span>Excel ({filteredTasks.length})</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() =>
+              PDFService.downloadTasksReportPDF(
+                filteredTasks,
+                clients,
+                "TODAY'S STATUTORY FOCUS & UPCOMING DEADLINES REPORT",
+                'TASK-VAANI_Dashboard_Compliance_Report.pdf',
+                settings?.firmName
+              )
+            }
+            title={`Download ${filteredTasks.length} Dashboard tasks as PDF (.pdf)`}
+            className="px-2.5 py-1.5 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs font-bold flex items-center gap-1.5 shadow-xs transition-all active:scale-95 cursor-pointer"
+          >
+            <FileText size={13} />
+            <span>PDF ({filteredTasks.length})</span>
+          </button>
+
           <button
             type="button"
             onClick={() => setHeightMode(prev => prev === 'EXPANDED' ? 'FULL' : prev === 'FULL' ? 'COMPACT' : 'EXPANDED')}

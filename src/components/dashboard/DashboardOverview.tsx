@@ -11,7 +11,7 @@ import { GlassCard } from '../common/GlassCard';
 import { Shield, Calendar, ArrowRight } from 'lucide-react';
 
 export const DashboardOverview: React.FC<{
-  onOpenTaskModal: (task: TaskItem) => void;
+  onOpenTaskModal: (task: TaskItem | 'NEW') => void;
   setActiveTab: (tab: string) => void;
 }> = ({ onOpenTaskModal, setActiveTab }) => {
   const { currentUser } = useAuth();

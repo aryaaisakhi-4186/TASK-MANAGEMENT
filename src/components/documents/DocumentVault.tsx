@@ -41,42 +41,9 @@ export interface DocFolder {
   isBuiltIn?: boolean;
 }
 
-const INITIAL_DEFAULT_FOLDERS: DocFolder[] = [
-  // Top-Level Built-in Primary Folders
-  { id: 'GST', name: 'GST Returns & Challans', parentId: null, isBuiltIn: true },
-  { id: 'TDS', name: 'TDS & TCS Returns', parentId: null, isBuiltIn: true },
-  { id: 'INCOME_TAX', name: 'Income Tax & Computation', parentId: null, isBuiltIn: true },
-  { id: 'ROC', name: 'ROC & MCA Filings', parentId: null, isBuiltIn: true },
-  { id: 'AUDIT', name: 'Tax Audit & Working Papers', parentId: null, isBuiltIn: true },
+const VAULT_FOLDERS_STORAGE_KEY = 'taskvaani_vault_folders_v3';
 
-  // Built-in Sub-Folders for GST
-  { id: 'sub-gst-gstr3b', name: 'GSTR-3B Monthly Returns', parentId: 'GST', isBuiltIn: true },
-  { id: 'sub-gst-gstr1', name: 'GSTR-1 Sales Returns', parentId: 'GST', isBuiltIn: true },
-  { id: 'sub-gst-pmt06', name: 'PMT-06 Tax Challans', parentId: 'GST', isBuiltIn: true },
-  { id: 'sub-gst-gstr9', name: 'Annual Return (GSTR-9/9C)', parentId: 'GST', isBuiltIn: true },
-
-  // Built-in Sub-Folders for TDS
-  { id: 'sub-tds-24q', name: 'Form 24Q Salary Returns', parentId: 'TDS', isBuiltIn: true },
-  { id: 'sub-tds-26q', name: 'Form 26Q Non-Salary Returns', parentId: 'TDS', isBuiltIn: true },
-  { id: 'sub-tds-form16', name: 'Form 16 / 16A Certificates', parentId: 'TDS', isBuiltIn: true },
-  { id: 'sub-tds-281', name: 'Challan 281 Payment Receipts', parentId: 'TDS', isBuiltIn: true },
-
-  // Built-in Sub-Folders for INCOME TAX
-  { id: 'sub-it-itrv', name: 'ITR Filing Acknowledgments (ITR-V)', parentId: 'INCOME_TAX', isBuiltIn: true },
-  { id: 'sub-it-comp', name: 'Computation of Total Income', parentId: 'INCOME_TAX', isBuiltIn: true },
-  { id: 'sub-it-26as', name: 'Form 26AS / AIS / TIS Statements', parentId: 'INCOME_TAX', isBuiltIn: true },
-  { id: 'sub-it-280', name: 'Advance Tax & Self-Assessment 280', parentId: 'INCOME_TAX', isBuiltIn: true },
-
-  // Built-in Sub-Folders for ROC
-  { id: 'sub-roc-aoc4', name: 'AOC-4 & MGT-7 Annual Filing', parentId: 'ROC', isBuiltIn: true },
-  { id: 'sub-roc-dir3', name: 'Director KYC (DIR-3 KYC)', parentId: 'ROC', isBuiltIn: true },
-  { id: 'sub-roc-inc', name: 'Incorporation & MOA / AOA', parentId: 'ROC', isBuiltIn: true },
-
-  // Built-in Sub-Folders for AUDIT
-  { id: 'sub-audit-3cd', name: 'Form 3CA / 3CB - 3CD Tax Audit', parentId: 'AUDIT', isBuiltIn: true },
-  { id: 'sub-audit-caro', name: 'CARO 2020 & Statutory Reports', parentId: 'AUDIT', isBuiltIn: true },
-  { id: 'sub-audit-papers', name: 'Audit Working Papers & Vouching', parentId: 'AUDIT', isBuiltIn: true },
-];
+const INITIAL_DEFAULT_FOLDERS: DocFolder[] = [];
 
 export const DocumentVault: React.FC = () => {
   const { documents, clients, addDocument, deleteDocument } = useTasks();
@@ -87,12 +54,15 @@ export const DocumentVault: React.FC = () => {
   const [isUploading, setIsUploading] = useState(false);
   const [shareDoc, setShareDoc] = useState<DocumentItem | null>(null);
 
-  // Folders State
+  // Folders State (Clean start with zero pre-built primary folders so user creates their own)
   const [folders, setFolders] = useState<DocFolder[]>(() => {
     try {
-      const saved = localStorage.getItem('taskvaani_vault_folders_v2');
+      const saved = localStorage.getItem(VAULT_FOLDERS_STORAGE_KEY);
       if (saved) {
-        return JSON.parse(saved);
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed)) {
+          return parsed.filter((f: DocFolder) => !f.isBuiltIn);
+        }
       }
     } catch {
       // ignore
@@ -103,7 +73,7 @@ export const DocumentVault: React.FC = () => {
   const saveFolders = (newFolders: DocFolder[]) => {
     setFolders(newFolders);
     try {
-      localStorage.setItem('taskvaani_vault_folders_v2', JSON.stringify(newFolders));
+      localStorage.setItem(VAULT_FOLDERS_STORAGE_KEY, JSON.stringify(newFolders));
     } catch (e) {
       console.warn('Could not save folders to localStorage:', e);
     }
@@ -773,6 +743,9 @@ export const DocumentVault: React.FC = () => {
                   onChange={(e) => setUploadFolderId(e.target.value)}
                   className="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white text-xs font-semibold focus:border-amber-500 focus:outline-none"
                 >
+                  {folders.length === 0 && (
+                    <option value="GENERAL">📁 General Vault (Click + Add Folder to create custom folder)</option>
+                  )}
                   {/* Primary Top Level Folders */}
                   {folders.filter(f => !f.parentId).map(main => {
                     const subs = folders.filter(s => s.parentId === main.id);
@@ -926,7 +899,26 @@ export const DocumentVault: React.FC = () => {
       </div>
 
       {/* Sub-Folders / Primary Folders Grid Display */}
-      {currentSubFolders.length > 0 && (
+      {currentSubFolders.length === 0 && !currentFolderId ? (
+        <div className="p-6 rounded-2xl bg-white/60 dark:bg-slate-900/60 border border-dashed border-amber-400/50 text-center space-y-2">
+          <FolderPlus size={28} className="mx-auto text-amber-500" />
+          <p className="text-xs font-bold text-slate-800 dark:text-slate-200">
+            No Primary Folders Created Yet — Apne hisab se Primary Folders create karein
+          </p>
+          <p className="text-[11px] text-slate-500 dark:text-slate-400">
+            Sabhi default primary folders hata diye gaye hain. Niche button par click karke apni pasand ke custom folders aur sub-folders banayein.
+          </p>
+          {(currentRole !== 'GUEST' || !currentUser?.trialInfo?.isExpired) && (
+            <button
+              type="button"
+              onClick={() => handleOpenCreateFolderModal(null)}
+              className="mt-1 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-xs shadow-sm transition-all cursor-pointer"
+            >
+              <FolderPlus size={14} /> + Create Primary Folder
+            </button>
+          )}
+        </div>
+      ) : currentSubFolders.length > 0 && (
         <div className="space-y-2">
           <div className="flex items-center justify-between px-1">
             <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">

@@ -502,7 +502,15 @@ export const StorageService = {
     return safeGet<string>(KEYS.LAST_LOCAL_MODIFIED, '');
   },
 
-  getDeletedTeamIds: (): string[] => safeGet<string[]>(KEYS.DELETED_TEAM_IDS, []),
+  getDeletedTeamIds: (): string[] => {
+    const saved = safeGet<string[]>(KEYS.DELETED_TEAM_IDS, []);
+    const permanentDeleted = ['team-8', 'team-9']; // ISHAN & VIJAY permanently deleted
+    const merged = Array.from(new Set([...saved, ...permanentDeleted]));
+    if (merged.length !== saved.length) {
+      safeSet(KEYS.DELETED_TEAM_IDS, merged);
+    }
+    return merged;
+  },
   recordDeletedTeamId: (id: string) => {
     const list = safeGet<string[]>(KEYS.DELETED_TEAM_IDS, []);
     if (!list.includes(id)) {
@@ -579,9 +587,10 @@ export const StorageService = {
     StorageService.markLocalChange();
   },
 
-  // Team (Defaults to Partner Ravi Katara)
+  // Team (Defaults to Partner Ravi Katara; ISHAN & VIJAY permanently excluded)
   getTeam: (): UserProfile[] => {
     const deleted = new Set(StorageService.getDeletedTeamIds());
+    const permanentlyRemovedNames = new Set(['ishan', 'vijay']);
     const raw = safeGet<UserProfile[]>(KEYS.TEAM, [
       {
         id: 'team-1',
@@ -594,11 +603,12 @@ export const StorageService = {
         assignedClientIds: []
       }
     ]);
-    return raw.filter(m => !deleted.has(m.id));
+    return raw.filter(m => m && !deleted.has(m.id) && !permanentlyRemovedNames.has((m.name || '').trim().toLowerCase()));
   },
   saveTeam: (team: UserProfile[]) => {
     const deleted = new Set(StorageService.getDeletedTeamIds());
-    const filtered = team.filter(m => !deleted.has(m.id));
+    const permanentlyRemovedNames = new Set(['ishan', 'vijay']);
+    const filtered = team.filter(m => m && !deleted.has(m.id) && !permanentlyRemovedNames.has((m.name || '').trim().toLowerCase()));
     safeSet(KEYS.TEAM, filtered);
     StorageService.markLocalChange();
   },

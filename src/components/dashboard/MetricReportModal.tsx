@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import { useEscapeKey } from '../../hooks/useEscapeKey';
 import { exportTasksToExcel } from '../../utils/excelExport';
+import { PDFService } from '../../services/pdfService';
 import * as XLSX from 'xlsx';
 
 export type MetricReportType = 'COMPLIANCE_DONE' | 'IN_PROGRESS' | 'ACTION_PENDING' | 'EXTRA_FEES';
@@ -354,13 +355,29 @@ export const MetricReportModal: React.FC<Props> = ({
                 <FileSpreadsheet size={15} /> Export Excel ({filteredExtraWork.length})
               </button>
             ) : (
-              <button
-                onClick={() => exportTasksToExcel(filteredTasks, activeReportTab, selectedCategory, 'ALL', searchTerm, clients)}
-                className="px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white font-bold text-xs shadow-md flex items-center gap-1.5 transition-all active:scale-95"
-                title={`Export ${filteredTasks.length} filtered tasks to separate Excel`}
-              >
-                <FileSpreadsheet size={15} /> Export Filtered Excel ({filteredTasks.length})
-              </button>
+              <>
+                <button
+                  onClick={() => exportTasksToExcel(filteredTasks, activeReportTab, selectedCategory, 'ALL', searchTerm, clients)}
+                  className="px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white font-bold text-xs shadow-md flex items-center gap-1.5 transition-all active:scale-95 cursor-pointer"
+                  title={`Export ${filteredTasks.length} filtered tasks to separate Excel`}
+                >
+                  <FileSpreadsheet size={15} /> Export Excel ({filteredTasks.length})
+                </button>
+                <button
+                  onClick={() =>
+                    PDFService.downloadTasksReportPDF(
+                      filteredTasks,
+                      clients,
+                      `${headerInfo.title} (${selectedCategory})`,
+                      `TASK-VAANI_${activeReportTab}_Report.pdf`
+                    )
+                  }
+                  className="px-3.5 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white font-bold text-xs shadow-md flex items-center gap-1.5 transition-all active:scale-95 cursor-pointer"
+                  title={`Download ${filteredTasks.length} filtered tasks as PDF`}
+                >
+                  <FileText size={15} /> Download PDF ({filteredTasks.length})
+                </button>
+              </>
             )}
           </div>
         </div>

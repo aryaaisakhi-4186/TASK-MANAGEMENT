@@ -37,6 +37,7 @@ import { TaskSessionRemarkModal } from './TaskSessionRemarkModal';
 import { ClientReminderModal } from '../reminders/ClientReminderModal';
 import { Send } from 'lucide-react';
 import { exportTasksToExcel } from '../../utils/excelExport';
+import { PDFService } from '../../services/pdfService';
 import { FileSpreadsheet } from 'lucide-react';
 import { VoiceSearchBar } from '../common/VoiceSearchBar';
 
@@ -513,9 +514,26 @@ export const TaskMatrixGrid: React.FC<{
           <button
             onClick={() => exportTasksToExcel(filteredTasks, activeTab, selectedCategory, selectedStatus, searchTerm, clients)}
             title={`Download ${filteredTasks.length} tasks matching current Tab (${activeTab}) & Category as Excel (.xlsx)`}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white font-bold text-xs shadow-md shadow-emerald-700/20 transition-all active:scale-95"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white font-bold text-xs shadow-md shadow-emerald-700/20 transition-all active:scale-95 cursor-pointer"
           >
             <FileSpreadsheet size={15} /> Download Excel ({filteredTasks.length})
+          </button>
+
+          {/* Download Filtered PDF Button */}
+          <button
+            onClick={() =>
+              PDFService.downloadTasksReportPDF(
+                filteredTasks,
+                clients,
+                `COMPLIANCE & TASK MATRIX REPORT (${activeTab})`,
+                `TASK-VAANI_Task_Matrix_${activeTab}.pdf`,
+                settings?.firmName
+              )
+            }
+            title={`Download ${filteredTasks.length} tasks matching current Tab (${activeTab}) & Category as PDF (.pdf)`}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-red-600 hover:bg-red-500 text-white font-bold text-xs shadow-md shadow-red-600/20 transition-all active:scale-95 cursor-pointer"
+          >
+            <Download size={15} /> Download PDF ({filteredTasks.length})
           </button>
           
           {/* View Mode Toggle: Client-Wise vs Flat Table */}

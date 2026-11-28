@@ -132,5 +132,118 @@ export const PDFService = {
     doc.setFont('helvetica', 'bold');
     doc.text(firmName.toUpperCase(), 14, 16);
     doc.save(`${client.tradeName.replace(/[^a-zA-Z0-9]/g, '_')}_Compliance.pdf`);
+  },
+
+  // Download Full / Filtered Tasks Report PDF for Dashboard & Task Matrix
+  downloadTasksReportPDF: (
+    tasks: TaskItem[],
+    clients: Client[] = [],
+    reportTitle = 'STATUTORY COMPLIANCE & TASK MATRIX REPORT',
+    filename = 'TASK-VAANI_Compliance_Report.pdf',
+    firmName = 'M/S. ARYA ASSOCIATES, ACCOUNTS & TAXATION'
+  ) => {
+    if (!tasks || tasks.length === 0) {
+      alert('No compliance tasks found to export to PDF.');
+      return;
+    }
+
+    const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+    const pageWidth = doc.internal.pageSize.width;
+
+    // Header bar
+    doc.setFillColor(11, 25, 44);
+    doc.rect(0, 0, pageWidth, 30, 'F');
+    doc.setFillColor(218, 165, 32);
+    doc.rect(0, 30, pageWidth, 1.5, 'F');
+
+    doc.setTextColor(255, 255, 255);
+    doc.setFontSize(14);
+    doc.setFont('helvetica', 'bold');
+    doc.text((firmName || 'M/S. ARYA ASSOCIATES, ACCOUNTS & TAXATION').toUpperCase(), 14, 12);
+
+    doc.setFontSize(10);
+    doc.setTextColor(218, 165, 32);
+    doc.text(reportTitle.toUpperCase(), 14, 19);
+
+    doc.setFontSize(8);
+    doc.setTextColor(210, 210, 210);
+    const reportDate = new Date().toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' });
+    const total = tasks.length;
+    const done = tasks.filter(t => t.status === 'DONE').length;
+    const inProg = tasks.filter(t => t.status === 'IN_PROGRESS').length;
+    const pending = tasks.filter(t => t.status === 'PENDING').length;
+    doc.text(
+      `Generated on: ${reportDate}   |   Total Tasks: ${total}   |   Completed: ${done}   |   In Progress: ${inProg}   |   Pending: ${pending}`,
+      14,
+      26
+    );
+
+    const clientMap = new Map<string, Client>();
+    clients.forEach(c => {
+      if (c.id) clientMap.set(c.id, c);
+      if (c.tradeName) clientMap.set(c.tradeName.toLowerCase().trim(), c);
+      if (c.legalName) clientMap.set(c.legalName.toLowerCase().trim(), c);
+    });
+
+    const tableRows = tasks.map((t, idx) => {
+      const client =
+        (t.clientId ? clientMap.get(t.clientId) : undefined) ||
+        (t.clientName ? clientMap.get(t.clientName.toLowerCase().trim()) : undefined);
+
+      const taxParts: string[] = [];
+      if (client?.pan && client.pan !== 'N/A' && client.pan !== 'PAN-PENDING') taxParts.push(`PAN: ${client.pan}`);
+      if (client?.gstin && client.gstin !== 'N/A') taxParts.push(`GST: ${client.gstin}`);
+      if (client?.tan && client.tan !== 'N/A') taxParts.push(`TAN: ${client.tan}`);
+      if (client?.vatNumber && client.vatNumber !== 'N/A') taxParts.push(`VAT: ${client.vatNumber}`);
+
+      return [
+        String(idx + 1),
+        t.priority || 'HIGH',
+        t.clientName || '-',
+        taxParts.join('\n') || '-',
+        t.title || '-',
+        t.category || '-',
+        t.frequency || 'MONTHLY',
+        `Rule: ${t.dueDayOrDate || '-'}\n${t.dueDate || '-'}`,
+        t.assignedTeamName || '-',
+        (t.status || 'PENDING').replace('_', ' '),
+      ];
+    });
+
+    autoTable(doc, {
+      startY: 35,
+      head: [['#', 'Priority', 'Client Name', 'Tax IDs (PAN / GST / TAN / VAT)', 'Compliance Task', 'Category', 'Frequency', 'Due Rule & Date', 'Assigned Staff', 'Status']],
+      body: tableRows,
+      theme: 'grid',
+      headStyles: {
+        fillColor: [11, 25, 44],
+        textColor: [255, 255, 255],
+        fontSize: 8,
+        fontStyle: 'bold',
+      },
+      bodyStyles: {
+        fontSize: 7.5,
+        valign: 'middle',
+      },
+      alternateRowStyles: {
+        fillColor: [248, 250, 252],
+      },
+      columnStyles: {
+        0: { cellWidth: 9 },
+        1: { cellWidth: 18 },
+        2: { cellWidth: 42 },
+        3: { cellWidth: 46 },
+        4: { cellWidth: 52 },
+        5: { cellWidth: 20 },
+        6: { cellWidth: 20 },
+        7: { cellWidth: 24 },
+        8: { cellWidth: 24 },
+        9: { cellWidth: 18 },
+      },
+    });
+
+    const dateStamp = new Date().toISOString().split('T')[0];
+    const cleanFilename = filename.endsWith('.pdf') ? filename.replace(/\.pdf$/i, `_${dateStamp}.pdf`) : `${filename}_${dateStamp}.pdf`;
+    doc.save(cleanFilename);
   }
 };

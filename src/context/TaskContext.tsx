@@ -584,6 +584,25 @@ export const TaskProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   // Auto-correct any existing clients with inaccurate category or complianceApplicability on startup, and sync tasks strictly with Tax ID columns
   useEffect(() => {
+    // Permanently purge ISHAN (team-8) & VIJAY (team-9) from Team Directory & Firebase
+    StorageService.recordDeletedTeamId('team-8');
+    StorageService.recordDeletedTeamId('team-9');
+    setTeam(prev => {
+      const cleanedTeam = prev.filter(m => {
+        const n = (m.name || '').trim().toLowerCase();
+        return m.id !== 'team-8' && m.id !== 'team-9' && n !== 'ishan' && n !== 'vijay';
+      });
+      if (cleanedTeam.length !== prev.length) {
+        StorageService.saveTeam(cleanedTeam);
+        return cleanedTeam;
+      }
+      return prev;
+    });
+    if (FirebaseService.isConfigured()) {
+      FirebaseService.deleteDoc('team', 'team-8');
+      FirebaseService.deleteDoc('team', 'team-9');
+    }
+
     let hasChanges = false;
     const corrected = clients.map(c => {
       const accurateCategory = detectEntityCategoryFromPANAndGSTIN(c.pan, c.gstin, c.tradeName, c.legalName);
