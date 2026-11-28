@@ -41,7 +41,7 @@ export const TaskSessionRemarkModal: React.FC<Props> = ({
   onClose,
   onConfirmSave
 }) => {
-  const { team, tasks, addTask, updateTask } = useTasks();
+  const { team, addTask } = useTasks();
   const { currentUser } = useAuth();
 
   const [remarks, setRemarks] = useState('');
@@ -136,62 +136,44 @@ export const TaskSessionRemarkModal: React.FC<Props> = ({
         handoverNotes: noteText
       };
 
-      // Check if this client already has a different task matching rawNextTitle (e.g. GSTR-1 Monthly Outward Return)
-      const normNextTitle = rawNextTitle.toLowerCase().replace(/[^a-z0-9]/g, '');
-      const normCurrentTitle = (task.title || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+      const finalRemarks = `${remarks.trim() ? remarks.trim() + ' | ' : ''}➡️ Forwarded "${rawNextTitle}" to ${assigneeName}: ${noteText}`;
 
-      const existingMatchingTask = tasks.find(
-        t =>
-          t.id !== task.id &&
-          ((t.clientId && t.clientId === task.clientId) || (t.clientName || '').trim().toLowerCase() === (task.clientName || '').trim().toLowerCase()) &&
-          (t.title || '').toLowerCase().replace(/[^a-z0-9]/g, '') === normNextTitle
-      );
+      // 1. First mark the current completed task as DONE
+      onConfirmSave(finalRemarks, targetStatus, handoverData);
 
-      if (existingMatchingTask) {
-        // Update the client's existing target task (e.g. GSTR-1) to PENDING, assign to DIVYA, and attach forward remarks!
-        updateTask(existingMatchingTask.id, {
-          status: 'PENDING',
-          assignedTeamId: nextAssigneeId,
-          assignedTeamName: assigneeName,
-          dueDate: finalDue || existingMatchingTask.dueDate,
-          description: forwardDesc,
-          priority: 'HIGH',
-        });
-      } else {
-        // Ensure title doesn't collide with the task being marked DONE so deduplicateTasks keeps both!
-        const safeNewTitle = normNextTitle === normCurrentTitle
-          ? `${rawNextTitle} (Forwarded to ${assigneeName})`
-          : rawNextTitle;
+      // 2. Always add the forwarded task as a new PENDING task in Pending Tasks
+      const forwardedTitle = rawNextTitle.toLowerCase().includes('forwarded')
+        ? rawNextTitle
+        : `➡️ ${rawNextTitle} (Forwarded to ${assigneeName})`;
 
-        const dayNum = parseInt((finalDue.split('-')[2] || '20'), 10);
-        const dueRule = nextFrequency === 'DAILY' ? 'Daily' : String(Math.max(1, (isNaN(dayNum) ? 20 : dayNum) - 5));
+      const dayNum = parseInt((finalDue.split('-')[2] || '20'), 10);
+      const dueRule = nextFrequency === 'DAILY' ? 'Daily' : String(Math.max(1, (isNaN(dayNum) ? 20 : dayNum) - 5));
 
-        addTask({
-          clientId: task.clientId,
-          clientName: task.clientName,
-          title: safeNewTitle,
-          description: forwardDesc,
-          category: nextCategory,
-          frequency: nextFrequency,
-          recurrenceMode: nextFrequency === 'ONE_TIME' ? 'ONE_TIME' : 'REPEATED',
-          isRecurring: nextFrequency !== 'ONE_TIME',
-          dueDayOrDate: dueRule,
-          dueDate: finalDue,
-          status: 'PENDING',
-          assignedTeamId: nextAssigneeId,
-          assignedTeamName: assigneeName,
-          priority: 'HIGH',
-          financialYear: task.financialYear || 'Tax Year 2026-27',
-          period: task.period
-        });
-      }
+      addTask({
+        clientId: task.clientId,
+        clientName: task.clientName,
+        title: forwardedTitle,
+        description: forwardDesc,
+        category: nextCategory,
+        frequency: nextFrequency,
+        recurrenceMode: nextFrequency === 'ONE_TIME' ? 'ONE_TIME' : 'REPEATED',
+        isRecurring: nextFrequency !== 'ONE_TIME',
+        dueDayOrDate: dueRule,
+        dueDate: finalDue,
+        status: 'PENDING',
+        assignedTeamId: nextAssigneeId,
+        assignedTeamName: assigneeName,
+        priority: 'HIGH',
+        financialYear: task.financialYear || 'Tax Year 2026-27',
+        period: task.period
+      });
+
+      onClose();
+      return;
     }
 
-    const finalRemarks = enableHandover && handoverData
-      ? `${remarks.trim() ? remarks.trim() + ' | ' : ''}➡️ Forwarded "${handoverData.nextTaskTitle}" to ${handoverData.assigneeName}: ${handoverData.handoverNotes}`
-      : (remarks.trim() || `Completed by ${senderName}`);
-
-    onConfirmSave(finalRemarks, targetStatus, handoverData);
+    const finalRemarks = remarks.trim() || `Completed by ${senderName}`;
+    onConfirmSave(finalRemarks, targetStatus, undefined);
     onClose();
   };
 

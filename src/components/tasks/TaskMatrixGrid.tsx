@@ -140,7 +140,11 @@ export const TaskMatrixGrid: React.FC<{
   };
 
   const visibleTasks = (currentRole === 'TEAM' && currentUser)
-    ? tasks.filter(t => t.assignedTeamId === currentUser.id)
+    ? tasks.filter(t =>
+        t.assignedTeamId === currentUser.id ||
+        (t.assignedTeamName || '').trim().toLowerCase() === (currentUser.name || '').trim().toLowerCase() ||
+        (t.description || '').toLowerCase().includes(`forwarded by ${(currentUser.name || '').trim().toLowerCase()}`)
+      )
     : tasks;
 
   // Map clients for quick lookup of statutory tax numbers
@@ -256,11 +260,22 @@ export const TaskMatrixGrid: React.FC<{
     });
 
     // Helper to prevent any identical duplicate task from appearing inside a client group
+    // Forwarded tasks are always shown as distinct pending tasks
     const pushTaskCleanly = (targetList: TaskItem[], candidate: TaskItem) => {
+      const isForwarded =
+        (candidate.description || '').includes('Forwarded by') ||
+        (candidate.title || '').includes('Forwarded');
+      if (isForwarded) {
+        if (!targetList.some(t => t.id === candidate.id)) {
+          targetList.push(candidate);
+        }
+        return;
+      }
       const normTitle = (candidate.title || '').trim().toLowerCase();
       const normDate = (candidate.dueDate || candidate.dueDayOrDate || candidate.financialYear || '').trim().toLowerCase();
       const isDup = targetList.some(
-        t => (t.title || '').trim().toLowerCase() === normTitle &&
+        t => t.status === candidate.status &&
+             (t.title || '').trim().toLowerCase() === normTitle &&
              (t.dueDate || t.dueDayOrDate || t.financialYear || '').trim().toLowerCase() === normDate
       );
       if (!isDup) {

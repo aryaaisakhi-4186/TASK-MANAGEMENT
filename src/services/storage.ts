@@ -133,9 +133,15 @@ export const deduplicateTasks = (taskList: TaskItem[], currentClients?: Client[]
     const clientKey = normalizeTaskKey(matchedClient?.tradeName || resolvedClientName) || normalizeTaskKey(resolvedClientId);
     
     // For standard recurring monthly tasks, ensure strictly one active task per client
+    // Forwarded tasks are always kept as distinct pending tasks and never merged/dropped
+    const isForwardedTask =
+      (t.description || '').includes('Forwarded by') ||
+      (t.title || '').includes('Forwarded');
     const isMonthly = t.frequency === 'MONTHLY' || normTitle.includes('monthly') || normTitle.includes('gstr') || normTitle.includes('challan 281');
     const dateKey = isMonthly ? '' : `::${normDate}`;
-    const compositeKey = `${clientKey}::${normCategory}::${normTitle}${dateKey}`;
+    const compositeKey = isForwardedTask
+      ? `${clientKey}::forwarded::${t.id || normTitle + '::' + normDate}`
+      : `${clientKey}::${normCategory}::${normTitle}${dateKey}`;
 
     const taskWithHarmonizedId: TaskItem = {
       ...t,

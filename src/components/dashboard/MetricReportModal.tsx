@@ -59,7 +59,11 @@ export const MetricReportModal: React.FC<Props> = ({
   useEscapeKey(onClose, isOpen);
 
   const visibleTasks = (currentRole === 'TEAM' && currentUser)
-    ? tasks.filter(t => t.assignedTeamId === currentUser.id)
+    ? tasks.filter(t =>
+        t.assignedTeamId === currentUser.id ||
+        (t.assignedTeamName || '').trim().toLowerCase() === (currentUser.name || '').trim().toLowerCase() ||
+        (t.description || '').toLowerCase().includes(`forwarded by ${(currentUser.name || '').trim().toLowerCase()}`)
+      )
     : tasks;
 
   // Counts for Top 4 Metric Tabs

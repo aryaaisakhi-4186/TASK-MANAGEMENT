@@ -1117,16 +1117,24 @@ export const TaskProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const normClient = (taskData.clientName || '').trim().toLowerCase();
     const normTitle = (taskData.title || '').trim().toLowerCase();
     const normDate = (taskData.dueDate || taskData.dueDayOrDate || taskData.financialYear || '').trim().toLowerCase();
-    
-    // Check if an identical task already exists for this client and period
-    const existingIdx = tasks.findIndex(t =>
-      ((t.clientId && t.clientId === taskData.clientId) || (t.clientName || '').trim().toLowerCase() === normClient) &&
-      (t.title || '').trim().toLowerCase() === normTitle &&
-      (t.dueDate || t.dueDayOrDate || t.financialYear || '').trim().toLowerCase() === normDate
-    );
+    const isForwardedOrCopy =
+      (taskData.description || '').includes('Forwarded by') ||
+      (taskData.title || '').includes('Forwarded') ||
+      normTitle.includes('(copy)');
+
+    // Check if an identical active task already exists for this client and period (skip for Forwarded or Copy tasks so they are ALWAYS added as a new task!)
+    const existingIdx = isForwardedOrCopy
+      ? -1
+      : tasks.findIndex(t =>
+          t.status === (taskData.status || 'PENDING') &&
+          ((t.clientId && t.clientId === taskData.clientId) || (t.clientName || '').trim().toLowerCase() === normClient) &&
+          (t.title || '').trim().toLowerCase() === normTitle &&
+          (t.dueDate || t.dueDayOrDate || t.financialYear || '').trim().toLowerCase() === normDate
+        );
 
     if (existingIdx !== -1) {
       const repeated = isTaskRepeated(taskData);
+      const targetId = tasks[existingIdx].id;
       const updated: TaskItem = {
         ...tasks[existingIdx],
         ...taskData,
@@ -1137,11 +1145,12 @@ export const TaskProvider: React.FC<{ children: React.ReactNode }> = ({ children
           : undefined,
       };
       StorageService.saveRecurringTaskTemplate(updated);
-      const nextList = [...tasks];
-      nextList[existingIdx] = updated;
-      const cleanList = deduplicateTasks(nextList, clients);
-      setTasks(cleanList);
-      StorageService.saveTasks(cleanList);
+      setTasks(prev => {
+        const nextList = prev.map(t => (t.id === targetId ? updated : t));
+        const cleanList = deduplicateTasks(nextList, clients);
+        StorageService.saveTasks(cleanList);
+        return cleanList;
+      });
       if (!(currentUser?.role === 'GUEST' && !!currentUser?.phone) && FirebaseService.isConfigured()) {
         FirebaseService.upsertDoc('tasks', updated.id, updated);
       }
@@ -1152,6 +1161,7 @@ export const TaskProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const newTask: TaskItem = {
       ...taskData,
       id: 'tsk-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+      status: taskData.status || 'PENDING',
       recurrenceMode: repeated ? 'REPEATED' : 'ONE_TIME',
       isRecurring: repeated,
       nextAutoScheduledDate: repeated
@@ -1159,9 +1169,11 @@ export const TaskProvider: React.FC<{ children: React.ReactNode }> = ({ children
         : undefined,
     };
     StorageService.saveRecurringTaskTemplate(newTask);
-    const cleanList = deduplicateTasks([newTask, ...tasks], clients);
-    setTasks(cleanList);
-    StorageService.saveTasks(cleanList);
+    setTasks(prev => {
+      const cleanList = deduplicateTasks([newTask, ...prev], clients);
+      StorageService.saveTasks(cleanList);
+      return cleanList;
+    });
     if (!(currentUser?.role === 'GUEST' && !!currentUser?.phone) && FirebaseService.isConfigured()) {
       FirebaseService.upsertDoc('tasks', newTask.id, newTask);
     }
@@ -1340,26 +1352,30 @@ export const TaskProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const updateTask = (id: string, updates: Partial<TaskItem>) => {
     if (!checkGuestWriteAllowed()) return;
-    setTasks(prev => prev.map(t => {
-      if (t.id === id) {
-        const merged = { ...t, ...updates };
-        const repeated = isTaskRepeated(merged);
-        const updated: TaskItem = {
-          ...merged,
-          recurrenceMode: repeated ? 'REPEATED' : 'ONE_TIME',
-          isRecurring: repeated,
-          nextAutoScheduledDate: repeated
-            ? computeNextCycleDueDate(merged.dueDate, merged.frequency, merged.dueDayOrDate)
-            : undefined,
-        };
-        StorageService.saveRecurringTaskTemplate(updated);
-        if (!(currentUser?.role === 'GUEST' && !!currentUser?.phone) && FirebaseService.isConfigured()) {
-          FirebaseService.upsertDoc('tasks', id, updated);
+    setTasks(prev => {
+      const nextList = prev.map(t => {
+        if (t.id === id) {
+          const merged = { ...t, ...updates };
+          const repeated = isTaskRepeated(merged);
+          const updated: TaskItem = {
+            ...merged,
+            recurrenceMode: repeated ? 'REPEATED' : 'ONE_TIME',
+            isRecurring: repeated,
+            nextAutoScheduledDate: repeated
+              ? computeNextCycleDueDate(merged.dueDate, merged.frequency, merged.dueDayOrDate)
+              : undefined,
+          };
+          StorageService.saveRecurringTaskTemplate(updated);
+          if (!(currentUser?.role === 'GUEST' && !!currentUser?.phone) && FirebaseService.isConfigured()) {
+            FirebaseService.upsertDoc('tasks', id, updated);
+          }
+          return updated;
         }
-        return updated;
-      }
-      return t;
-    }));
+        return t;
+      });
+      StorageService.saveTasks(nextList);
+      return nextList;
+    });
   };
 
   const deleteTask = (id: string, reason?: string) => {

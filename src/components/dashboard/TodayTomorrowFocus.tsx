@@ -47,7 +47,11 @@ export const TodayTomorrowFocus: React.FC<{ onOpenTaskModal: (task: TaskItem | '
   const scrollContainerRef = useRef<HTMLDivElement>(null);
 
   const roleFiltered = (currentRole === 'TEAM' && currentUser)
-    ? tasks.filter(t => t.assignedTeamId === currentUser.id)
+    ? tasks.filter(t =>
+        t.assignedTeamId === currentUser.id ||
+        (t.assignedTeamName || '').trim().toLowerCase() === (currentUser.name || '').trim().toLowerCase() ||
+        (t.description || '').toLowerCase().includes(`forwarded by ${(currentUser.name || '').trim().toLowerCase()}`)
+      )
     : tasks;
 
   const clientMap = useMemo(() => {
@@ -126,6 +130,11 @@ export const TodayTomorrowFocus: React.FC<{ onOpenTaskModal: (task: TaskItem | '
         const aDone = a.status === 'DONE' ? 1 : 0;
         const bDone = b.status === 'DONE' ? 1 : 0;
         if (aDone !== bDone) return aDone - bDone;
+
+        // 0. Forwarded Pending Tasks appear right at the top of Pending / Actionable tasks
+        const aForwarded = a.status === 'PENDING' && ((a.description || '').includes('Forwarded by') || (a.title || '').includes('Forwarded')) ? 0 : 1;
+        const bForwarded = b.status === 'PENDING' && ((b.description || '').includes('Forwarded by') || (b.title || '').includes('Forwarded')) ? 0 : 1;
+        if (aForwarded !== bForwarded) return aForwarded - bForwarded;
 
         // 1. Priority: CRITICAL (1) -> HIGH (2) -> MEDIUM (3) -> LOW (4)
         const pA = priorityWeight[a.priority] || 3;

@@ -14,7 +14,11 @@ export const QuickMetrics: React.FC<Props> = ({ onSelectMetricReport }) => {
   const { currentRole, currentUser } = useAuth();
 
   const visibleTasks = (currentRole === 'TEAM' && currentUser)
-    ? tasks.filter(t => t.assignedTeamId === currentUser.id)
+    ? tasks.filter(t =>
+        t.assignedTeamId === currentUser.id ||
+        (t.assignedTeamName || '').trim().toLowerCase() === (currentUser.name || '').trim().toLowerCase() ||
+        (t.description || '').toLowerCase().includes(`forwarded by ${(currentUser.name || '').trim().toLowerCase()}`)
+      )
     : tasks;
 
   const totalTasks = visibleTasks.length;
