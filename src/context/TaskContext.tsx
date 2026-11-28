@@ -180,17 +180,25 @@ export const TaskProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [clientReminders, setClientReminders] = useState<ClientReminder[]>(() => StorageService.getClientReminders());
   const [settings, setSettings] = useState<SystemSettings>(() => StorageService.getSettings());
 
-  // Listen for Real-Time synchronization across browser tabs and windows
+  // Listen for Real-Time synchronization across OTHER browser tabs and windows
   useEffect(() => {
     const handleSync = () => {
-      setClients(StorageService.getClients());
-      setTasks(StorageService.getTasks());
-      setTeam(StorageService.getTeam());
-      setExtraWork(StorageService.getExtraWork());
-      setDocuments(StorageService.getDocuments());
-      setAttendanceRecords(StorageService.getAttendance());
-      setSettings(StorageService.getSettings());
-      setClientReminders(StorageService.getClientReminders());
+      const nextClients = StorageService.getClients();
+      setClients(prev => (JSON.stringify(prev) === JSON.stringify(nextClients) ? prev : nextClients));
+      const nextTasks = StorageService.getTasks();
+      setTasks(prev => (JSON.stringify(prev) === JSON.stringify(nextTasks) ? prev : nextTasks));
+      const nextTeam = StorageService.getTeam();
+      setTeam(prev => (JSON.stringify(prev) === JSON.stringify(nextTeam) ? prev : nextTeam));
+      const nextExtra = StorageService.getExtraWork();
+      setExtraWork(prev => (JSON.stringify(prev) === JSON.stringify(nextExtra) ? prev : nextExtra));
+      const nextDocs = StorageService.getDocuments();
+      setDocuments(prev => (JSON.stringify(prev) === JSON.stringify(nextDocs) ? prev : nextDocs));
+      const nextAtt = StorageService.getAttendance();
+      setAttendanceRecords(prev => (JSON.stringify(prev) === JSON.stringify(nextAtt) ? prev : nextAtt));
+      const nextSettings = StorageService.getSettings();
+      setSettings(prev => (JSON.stringify(prev) === JSON.stringify(nextSettings) ? prev : nextSettings));
+      const nextReminders = StorageService.getClientReminders();
+      setClientReminders(prev => (JSON.stringify(prev) === JSON.stringify(nextReminders) ? prev : nextReminders));
     };
 
     let bc: BroadcastChannel | null = null;
@@ -198,7 +206,8 @@ export const TaskProvider: React.FC<{ children: React.ReactNode }> = ({ children
       try {
         bc = new BroadcastChannel('TASK_VAANI_REALTIME_BUS');
         bc.onmessage = (event) => {
-          if (event.data?.type === 'REALTIME_STATE_SYNC') {
+          // Only sync when message comes from ANOTHER tab/window, never echo within the same tab!
+          if (event.data?.type === 'REALTIME_STATE_SYNC' && event.data?.senderTabId !== StorageService.TAB_INSTANCE_ID) {
             handleSync();
           }
         };
@@ -206,7 +215,7 @@ export const TaskProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
 
     const handleStorageEvent = (e: StorageEvent) => {
-      if (!e.key || e.key.startsWith('tv_')) {
+      if (!e.key || e.key.startsWith('tv_') || e.key.startsWith('taskvaani_')) {
         handleSync();
       }
     };
@@ -385,6 +394,7 @@ export const TaskProvider: React.FC<{ children: React.ReactNode }> = ({ children
               const currentLocal = StorageService.getClients();
               const clean = (liveSnap.clients || []).filter(c => !deletedClients.has(c.id));
               const merged = mergeClients(currentLocal, clean);
+              if (JSON.stringify(prev) === JSON.stringify(merged)) return prev;
               StorageService.saveClients(merged);
               return merged;
             });
@@ -395,17 +405,29 @@ export const TaskProvider: React.FC<{ children: React.ReactNode }> = ({ children
               [...currentLocalTasks, ...(liveSnap.tasks || []).filter(t => !deletedTasks.has(t.id))],
               StorageService.getClients()
             );
-            setTasks(clean);
-            StorageService.saveTasks(clean);
+            setTasks(prev => {
+              if (JSON.stringify(prev) === JSON.stringify(clean)) return prev;
+              StorageService.saveTasks(clean);
+              return clean;
+            });
           }
           if (Array.isArray(liveSnap.team)) {
             const cleanTeam = (liveSnap.team || []).filter(m => !deletedTeam.has(m.id));
-            setTeam(cleanTeam);
-            StorageService.saveTeam(cleanTeam);
+            setTeam(prev => {
+              if (JSON.stringify(prev) === JSON.stringify(cleanTeam)) return prev;
+              StorageService.saveTeam(cleanTeam);
+              return cleanTeam;
+            });
           }
-          if (Array.isArray(liveSnap.extraWork)) setExtraWork(liveSnap.extraWork);
-          if (Array.isArray(liveSnap.documents)) setDocuments(liveSnap.documents);
-          if (Array.isArray(liveSnap.attendanceRecords)) setAttendanceRecords(liveSnap.attendanceRecords);
+          if (Array.isArray(liveSnap.extraWork)) {
+            setExtraWork(prev => (JSON.stringify(prev) === JSON.stringify(liveSnap.extraWork) ? prev : liveSnap.extraWork!));
+          }
+          if (Array.isArray(liveSnap.documents)) {
+            setDocuments(prev => (JSON.stringify(prev) === JSON.stringify(liveSnap.documents) ? prev : liveSnap.documents!));
+          }
+          if (Array.isArray(liveSnap.attendanceRecords)) {
+            setAttendanceRecords(prev => (JSON.stringify(prev) === JSON.stringify(liveSnap.attendanceRecords) ? prev : liveSnap.attendanceRecords!));
+          }
           if (liveSnap.settings) {
             const currentSavedSettings = StorageService.getSettings();
             const savedAdminPass = StorageService.getAdminPassword();
@@ -429,7 +451,7 @@ export const TaskProvider: React.FC<{ children: React.ReactNode }> = ({ children
             if (currentSavedSettings.selectedTaxYear) {
               cleanSettings.selectedTaxYear = currentSavedSettings.selectedTaxYear;
             }
-            setSettings(cleanSettings);
+            setSettings(prev => (JSON.stringify(prev) === JSON.stringify(cleanSettings) ? prev : cleanSettings));
           }
         })
       );
@@ -444,6 +466,7 @@ export const TaskProvider: React.FC<{ children: React.ReactNode }> = ({ children
               setClients(prev => {
                 const currentLocal = StorageService.getClients();
                 const merged = mergeClients(currentLocal, clean);
+                if (JSON.stringify(prev) === JSON.stringify(merged)) return prev;
                 StorageService.saveClients(merged);
                 return merged;
               });
@@ -454,24 +477,36 @@ export const TaskProvider: React.FC<{ children: React.ReactNode }> = ({ children
             const clean = items.filter(t => !deletedTasks.has(t.id));
             if (clean.length > 0) {
               const deduped = deduplicateTasks(clean, StorageService.getClients());
-              setTasks(deduped);
-              StorageService.saveTasks(deduped);
+              setTasks(prev => {
+                if (JSON.stringify(prev) === JSON.stringify(deduped)) return prev;
+                StorageService.saveTasks(deduped);
+                return deduped;
+              });
             }
           }),
           FirebaseService.subscribeToCollection<UserProfile>('team', (items) => {
             const deletedTeam = new Set(StorageService.getDeletedTeamIds());
             const clean = items.filter(m => !deletedTeam.has(m.id));
-            setTeam(clean);
-            StorageService.saveTeam(clean);
+            setTeam(prev => {
+              if (JSON.stringify(prev) === JSON.stringify(clean)) return prev;
+              StorageService.saveTeam(clean);
+              return clean;
+            });
           }),
           FirebaseService.subscribeToCollection<ExtraWorkItem>('extraWork', (items) => {
-            if (items.length > 0) setExtraWork(items);
+            if (items.length > 0) {
+              setExtraWork(prev => (JSON.stringify(prev) === JSON.stringify(items) ? prev : items));
+            }
           }),
           FirebaseService.subscribeToCollection<DocumentItem>('documents', (items) => {
-            if (items.length > 0) setDocuments(items);
+            if (items.length > 0) {
+              setDocuments(prev => (JSON.stringify(prev) === JSON.stringify(items) ? prev : items));
+            }
           }),
           FirebaseService.subscribeToCollection<AttendanceRecord>('attendance', (items) => {
-            if (items.length > 0) setAttendanceRecords(items);
+            if (items.length > 0) {
+              setAttendanceRecords(prev => (JSON.stringify(prev) === JSON.stringify(items) ? prev : items));
+            }
           })
         );
       }

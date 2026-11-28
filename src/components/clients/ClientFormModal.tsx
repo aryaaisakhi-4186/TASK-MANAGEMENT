@@ -442,7 +442,7 @@ export const ClientFormModal: React.FC<Props> = ({ isOpen, client, onClose, init
     else if (selectedDocType === 'AADHAR_CARD') setDocNumberInput(aadharNumber || '');
     else if (selectedDocType === 'TAN_LETTER') setDocNumberInput(tan || '');
     else setDocNumberInput('');
-  }, [selectedDocType, gstin, pan, aadharNumber, tan]);
+  }, [selectedDocType]);
 
   if (!isOpen) return null;
 

@@ -27,6 +27,7 @@ export const ExtraWorkModal: React.FC<Props> = ({ isOpen, item, onClose }) => {
   const [targetCompletionDate, setTargetCompletionDate] = useState('2026-09-15');
 
   useEffect(() => {
+    if (!isOpen) return;
     if (item) {
       setClientId(item.clientId || clients[0]?.id || '');
       setTaskTitle(item.taskTitle || '');
@@ -48,7 +49,7 @@ export const ExtraWorkModal: React.FC<Props> = ({ isOpen, item, onClose }) => {
       setAssignedTeamId('');
       setTargetCompletionDate('2026-09-15');
     }
-  }, [item, clients]);
+  }, [item?.id, isOpen]);
 
   if (!isOpen) return null;
 

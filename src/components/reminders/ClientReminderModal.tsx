@@ -73,12 +73,13 @@ export const ClientReminderModal: React.FC<Props> = ({
   };
 
   useEffect(() => {
+    if (!isOpen) return;
     if (preSelectedClient) {
       setSelectedClientId(preSelectedClient.id);
     } else if (clients.length > 0 && !selectedClientId) {
       setSelectedClientId(clients[0].id);
     }
-  }, [preSelectedClient, clients]);
+  }, [preSelectedClient?.id, isOpen]);
 
   if (!isOpen) return null;
 

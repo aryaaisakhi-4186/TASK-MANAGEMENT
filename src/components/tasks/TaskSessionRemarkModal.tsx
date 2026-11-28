@@ -43,7 +43,7 @@ export const TaskSessionRemarkModal: React.FC<Props> = ({
       setNextTaskTitle(`[Review & Verification] ${task.title}`);
       setHandoverNotes('');
     }
-  }, [task, isOpen]);
+  }, [task?.id, isOpen]);
 
   if (!isOpen || !task) return null;
 

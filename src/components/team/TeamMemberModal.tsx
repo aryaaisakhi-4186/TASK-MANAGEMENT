@@ -41,7 +41,7 @@ export const TeamMemberModal: React.FC<Props> = ({ isOpen, member, onClose }) =>
       setAssignedClientIds([]);
     }
     setClientSearch('');
-  }, [member, isOpen]);
+  }, [member?.id, isOpen]);
 
   if (!isOpen) return null;
 

@@ -1,10 +1,11 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useTasks } from '../../context/TaskContext';
 import { useAuth } from '../../context/AuthContext';
 import { TaskItem, ComplianceCategory, TaskFrequency, TaskStatus } from '../../types';
 import { X, Calendar, Copy, User, Tag, Clock, AlertTriangle, CheckCircle2 } from 'lucide-react';
 import { GlassCard } from '../common/GlassCard';
 import { useEscapeKey } from '../../hooks/useEscapeKey';
+import { toIsoDateForInput } from '../../utils/masterImportExport';
 
 interface TaskModalProps {
   isOpen: boolean;
@@ -28,13 +29,15 @@ export const TaskModal: React.FC<TaskModalProps> = ({ isOpen, task, initialClien
   const [category, setCategory] = useState<ComplianceCategory>(task?.category || 'GST');
   const [frequency, setFrequency] = useState<TaskFrequency>(task?.frequency || 'MONTHLY');
   const [dueDayOrDate, setDueDayOrDate] = useState(task?.dueDayOrDate || '20');
-  const [dueDate, setDueDate] = useState(task?.dueDate || new Date().toISOString().split('T')[0]);
+  const [dueDate, setDueDate] = useState(toIsoDateForInput(task?.dueDate) || new Date().toISOString().split('T')[0]);
+  const dueDateInputRef = useRef<HTMLInputElement>(null);
   const [assignedTeamId, setAssignedTeamId] = useState(task?.assignedTeamId || team[0]?.id || '');
   const [status, setStatus] = useState<TaskStatus>(task?.status || 'PENDING');
   const [priority, setPriority] = useState<'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL'>(task?.priority || 'HIGH');
   const [financialYear, setFinancialYear] = useState(task?.financialYear || '2026-2027');
 
   useEffect(() => {
+    if (!isOpen) return;
     if (task) {
       setClientId(task.clientId);
       setTitle(task.title);
@@ -42,7 +45,9 @@ export const TaskModal: React.FC<TaskModalProps> = ({ isOpen, task, initialClien
       setCategory(task.category);
       setFrequency(task.frequency);
       setDueDayOrDate(task.dueDayOrDate);
-      setDueDate(task.dueDate);
+      const isoDue = toIsoDateForInput(task.dueDate) || new Date().toISOString().split('T')[0];
+      setDueDate(isoDue);
+      if (dueDateInputRef.current) dueDateInputRef.current.value = isoDue;
       setAssignedTeamId(task.assignedTeamId);
       setStatus(task.status);
       setPriority(task.priority);
@@ -57,6 +62,7 @@ export const TaskModal: React.FC<TaskModalProps> = ({ isOpen, task, initialClien
       setFrequency('MONTHLY');
       const today = new Date().toISOString().split('T')[0];
       setDueDate(today);
+      if (dueDateInputRef.current) dueDateInputRef.current.value = today;
       const dayNum = parseInt(today.split('-')[2] || '20', 10);
       setDueDayOrDate(Math.max(1, dayNum - 5).toString());
       setAssignedTeamId(selectedClient?.assignedTeamId || team[0]?.id || '');
@@ -64,7 +70,7 @@ export const TaskModal: React.FC<TaskModalProps> = ({ isOpen, task, initialClien
       setPriority('HIGH');
       setFinancialYear('2026-2027');
     }
-  }, [task, initialClientId, clients, team]);
+  }, [task?.id, initialClientId, isOpen]);
 
   if (!isOpen) return null;
 

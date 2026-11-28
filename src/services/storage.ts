@@ -413,14 +413,18 @@ export const normalizeClientSerialNumbers = (clients: Client[]): Client[] => {
   });
 };
 
+const TAB_INSTANCE_ID = 'tv-tab-' + Date.now() + '-' + Math.random().toString(36).substring(2, 8);
+
 export const StorageService = {
+  TAB_INSTANCE_ID,
+
   // Local Modification & Tombstone tracking
   markLocalChange: () => {
     try {
       localStorage.setItem(KEYS.LAST_LOCAL_MODIFIED, new Date().toISOString());
       if (typeof window !== 'undefined' && typeof BroadcastChannel !== 'undefined') {
         const bc = new BroadcastChannel('TASK_VAANI_REALTIME_BUS');
-        bc.postMessage({ type: 'REALTIME_STATE_SYNC', timestamp: Date.now() });
+        bc.postMessage({ type: 'REALTIME_STATE_SYNC', timestamp: Date.now(), senderTabId: TAB_INSTANCE_ID });
         bc.close();
       }
     } catch {}
