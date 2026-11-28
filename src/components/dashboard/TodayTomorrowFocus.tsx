@@ -32,6 +32,7 @@ export const TodayTomorrowFocus: React.FC<{ onOpenTaskModal: (task: TaskItem) =>
   
   const [activeFilter, setActiveFilter] = useState<'ALL' | 'CRITICAL' | 'PENDING' | 'IN_PROGRESS'>('ALL');
   const [selectedCategory, setSelectedCategory] = useState<string>('ALL');
+  const [selectedFrequency, setSelectedFrequency] = useState<string>('ALL');
   const [searchTerm, setSearchTerm] = useState('');
   const [heightMode, setHeightMode] = useState<'EXPANDED' | 'FULL' | 'COMPACT'>('EXPANDED');
   const [showScrollTop, setShowScrollTop] = useState(false);
@@ -146,6 +147,9 @@ export const TodayTomorrowFocus: React.FC<{ onOpenTaskModal: (task: TaskItem) =>
       if (selectedCategory !== 'ALL' && !isTaskInCategory(t, selectedCategory)) {
         return false;
       }
+      if (selectedFrequency !== 'ALL' && (t.frequency || 'MONTHLY').toUpperCase() !== selectedFrequency) {
+        return false;
+      }
       if (searchTerm.trim()) {
         const q = searchTerm.toLowerCase().trim();
         let client: Client | undefined;
@@ -159,19 +163,20 @@ export const TodayTomorrowFocus: React.FC<{ onOpenTaskModal: (task: TaskItem) =>
         const matchClient = (t.clientName || '').toLowerCase().includes(q);
         const matchStaff = (t.assignedTeamName || '').toLowerCase().includes(q);
         const matchCat = (t.category || '').toLowerCase().includes(q);
+        const matchFreq = (t.frequency || '').toLowerCase().includes(q);
         const matchDate = (t.dueDate || t.dueDayOrDate || '').toLowerCase().includes(q);
         const matchPan = client?.pan ? client.pan.toLowerCase().includes(q) : false;
         const matchGst = client?.gstin ? client.gstin.toLowerCase().includes(q) : false;
         const matchTan = client?.tan ? client.tan.toLowerCase().includes(q) : false;
         const matchVat = client?.vatNumber ? client.vatNumber.toLowerCase().includes(q) : false;
 
-        if (!matchTitle && !matchClient && !matchStaff && !matchCat && !matchDate && !matchPan && !matchGst && !matchTan && !matchVat) {
+        if (!matchTitle && !matchClient && !matchStaff && !matchCat && !matchFreq && !matchDate && !matchPan && !matchGst && !matchTan && !matchVat) {
           return false;
         }
       }
       return true;
     });
-  }, [sortedTasks, selectedCategory, searchTerm, clientMap]);
+  }, [sortedTasks, selectedCategory, selectedFrequency, searchTerm, clientMap]);
 
   const handleScroll = () => {
     if (scrollContainerRef.current) {
@@ -312,6 +317,18 @@ export const TodayTomorrowFocus: React.FC<{ onOpenTaskModal: (task: TaskItem) =>
 
         {/* Category & Status Filter Controls */}
         <div className="flex flex-wrap items-center gap-1.5 justify-end">
+          {/* Frequency Dropdown (Monthly / Quarterly / Yearly) */}
+          <select
+            value={selectedFrequency}
+            onChange={(e) => setSelectedFrequency(e.target.value)}
+            className="px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 text-xs font-semibold focus:border-amber-500 focus:outline-none shadow-xs"
+          >
+            <option value="ALL">All Frequencies</option>
+            <option value="MONTHLY">Monthly</option>
+            <option value="QUARTERLY">Quarterly</option>
+            <option value="YEARLY">Yearly</option>
+          </select>
+
           {/* Category Dropdown */}
           <select
             value={selectedCategory}
@@ -375,7 +392,7 @@ export const TodayTomorrowFocus: React.FC<{ onOpenTaskModal: (task: TaskItem) =>
                 <th className="p-3 sticky top-0 bg-slate-100/95 dark:bg-slate-900/95 shadow-xs">Client & Tax ID</th>
                 <th className="p-3 sticky top-0 bg-slate-100/95 dark:bg-slate-900/95 shadow-xs">Compliance Task</th>
                 <th className="p-3 sticky top-0 bg-slate-100/95 dark:bg-slate-900/95 shadow-xs">Category</th>
-                <th className="p-3 sticky top-0 bg-slate-100/95 dark:bg-slate-900/95 shadow-xs">Due Rule / Date</th>
+                <th className="p-3 sticky top-0 bg-slate-100/95 dark:bg-slate-900/95 shadow-xs">Frequency & Due Rule / Date</th>
                 <th className="p-3 sticky top-0 bg-slate-100/95 dark:bg-slate-900/95 shadow-xs">Assigned Staff</th>
                 <th className="p-3 text-center sticky top-0 bg-slate-100/95 dark:bg-slate-900/95 shadow-xs">Status</th>
                 <th className="p-3 text-right sticky top-0 bg-slate-100/95 dark:bg-slate-900/95 shadow-xs">Action</th>
@@ -491,11 +508,22 @@ export const TodayTomorrowFocus: React.FC<{ onOpenTaskModal: (task: TaskItem) =>
                         </span>
                       </td>
 
-                      {/* Due Rule & Earliest Date */}
+                      {/* Frequency, Due Rule & Earliest Date */}
                       <td className="p-3 font-mono">
-                        <span className="font-bold text-slate-900 dark:text-white flex items-center gap-1">
-                          <Calendar size={11} className="text-amber-500" /> Rule: {task.dueDayOrDate}
-                        </span>
+                        <div className="flex flex-wrap items-center gap-1.5 mb-0.5">
+                          <span className={`px-1.5 py-0.2 rounded text-[9px] font-bold uppercase tracking-wide border ${
+                            (task.frequency || 'MONTHLY') === 'YEARLY'
+                              ? 'bg-purple-500/15 text-purple-700 dark:text-purple-300 border-purple-500/30'
+                              : (task.frequency || 'MONTHLY') === 'QUARTERLY'
+                              ? 'bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 border-cyan-500/30'
+                              : 'bg-blue-500/15 text-blue-700 dark:text-blue-300 border-blue-500/30'
+                          }`}>
+                            {task.frequency || 'MONTHLY'}
+                          </span>
+                          <span className="font-bold text-slate-900 dark:text-white flex items-center gap-1">
+                            <Calendar size={11} className="text-amber-500" /> Rule: {task.dueDayOrDate}
+                          </span>
+                        </div>
                         <p className="text-[10px] text-slate-500">{task.dueDate}</p>
                       </td>
 

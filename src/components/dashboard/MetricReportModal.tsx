@@ -684,7 +684,18 @@ export const MetricReportModal: React.FC<Props> = ({
                         </span>
                       </td>
                       <td className="p-3 font-mono">
-                        <span className="font-bold text-slate-800 dark:text-slate-200">{task.dueDayOrDate}</span>
+                        <div className="flex flex-wrap items-center gap-1.5 mb-0.5">
+                          <span className={`px-1.5 py-0.2 rounded text-[9px] font-bold uppercase tracking-wide border ${
+                            (task.frequency || 'MONTHLY') === 'YEARLY'
+                              ? 'bg-purple-500/15 text-purple-700 dark:text-purple-300 border-purple-500/30'
+                              : (task.frequency || 'MONTHLY') === 'QUARTERLY'
+                              ? 'bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 border-cyan-500/30'
+                              : 'bg-blue-500/15 text-blue-700 dark:text-blue-300 border-blue-500/30'
+                          }`}>
+                            {task.frequency || 'MONTHLY'}
+                          </span>
+                          <span className="font-bold text-slate-800 dark:text-slate-200">Rule: {task.dueDayOrDate}</span>
+                        </div>
                         <p className="text-[10px] text-slate-500">{task.dueDate}</p>
                       </td>
                       <td className="p-3 text-slate-700 dark:text-slate-300 font-medium">
