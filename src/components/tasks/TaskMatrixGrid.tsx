@@ -38,7 +38,7 @@ import { ClientReminderModal } from '../reminders/ClientReminderModal';
 import { Send } from 'lucide-react';
 import { exportTasksToExcel } from '../../utils/excelExport';
 import { PDFService } from '../../services/pdfService';
-import { FileSpreadsheet } from 'lucide-react';
+import { FileSpreadsheet, Download, FileText } from 'lucide-react';
 import { VoiceSearchBar } from '../common/VoiceSearchBar';
 
 export const TaskMatrixGrid: React.FC<{
