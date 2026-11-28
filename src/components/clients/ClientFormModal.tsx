@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Client, ClientCategory, CustomField, ClientRepoDoc, ClientRepoDocType, ClientComplianceApplicability, ComplianceApplicabilityKey, ClientIncomeTaxPaymentRecord } from '../../types';
 import { useTasks } from '../../context/TaskContext';
 import { 
@@ -27,7 +27,7 @@ import {
   Receipt
 } from 'lucide-react';
 import { useEscapeKey } from '../../hooks/useEscapeKey';
-import { detectEntityCategoryFromPANAndGSTIN, formatExcelOrStandardDate, findMatchingClientIndex } from '../../utils/masterImportExport';
+import { detectEntityCategoryFromPANAndGSTIN, formatExcelOrStandardDate, toIsoDateForInput, findMatchingClientIndex } from '../../utils/masterImportExport';
 import { COMPLIANCE_APPLICABILITY_ITEMS, resolveClientApplicability, computeTurnoverComplianceApplicability, formatTurnoverShort } from '../../utils/complianceApplicability';
 import { extractDocumentDataDirectly, cleanExtractedEntityName } from '../../services/documentOCRService';
 
@@ -122,6 +122,8 @@ export const ClientFormModal: React.FC<Props> = ({ isOpen, client, onClose, init
   const [aadharNumber, setAadharNumber] = useState('');
   const [dob, setDob] = useState('');
   const [formationDate, setFormationDate] = useState('');
+  const formationDateInputRef = useRef<HTMLInputElement>(null);
+  const dobInputRef = useRef<HTMLInputElement>(null);
   const [assignedTeamId, setAssignedTeamId] = useState(team[0]?.id || '');
   const [portalPassword, setPortalPassword] = useState('client123');
   const [googleDriveFolderId, setGoogleDriveFolderId] = useState('');
@@ -190,7 +192,11 @@ export const ClientFormModal: React.FC<Props> = ({ isOpen, client, onClose, init
       }
       if (extracted.phone) setPhone(extracted.phone);
       if (extracted.email) setEmail(extracted.email);
-      if (extracted.formationDate) setFormationDate(extracted.formationDate);
+      if (extracted.formationDate) {
+        const isoForm = toIsoDateForInput(extracted.formationDate);
+        setFormationDate(isoForm);
+        if (formationDateInputRef.current) formationDateInputRef.current.value = isoForm;
+      }
 
       setScanSuccessBanner(
         `✅ AI Scan Complete! Trade Name: "${cleanTrade || '-'}" | Legal Name: "${cleanLegal || cleanTrade || '-'}"`
@@ -225,10 +231,12 @@ export const ClientFormModal: React.FC<Props> = ({ isOpen, client, onClose, init
       setEmployeeName(client.employeeName || '');
       setEmployeePhone(client.employeePhone || '');
       setAadharNumber(client.aadharNumber || '');
-      const formattedDob = formatExcelOrStandardDate(client.dob);
-      setDob(formattedDob !== 'N/A' ? formattedDob : (client.dob || ''));
-      const formattedForm = formatExcelOrStandardDate(client.formationDate);
-      setFormationDate(formattedForm !== 'N/A' ? formattedForm : (client.formationDate || ''));
+      const isoDob = toIsoDateForInput(client.dob);
+      setDob(isoDob);
+      if (dobInputRef.current) dobInputRef.current.value = isoDob;
+      const isoForm = toIsoDateForInput(client.formationDate);
+      setFormationDate(isoForm);
+      if (formationDateInputRef.current) formationDateInputRef.current.value = isoForm;
       setAssignedTeamId(client.assignedTeamId || team[0]?.id || '');
       setPortalPassword(client.portalPassword || 'client123');
       setGoogleDriveFolderId(client.googleDriveFolderId || '');
@@ -278,7 +286,9 @@ export const ClientFormModal: React.FC<Props> = ({ isOpen, client, onClose, init
       setEmployeePhone('');
       setAadharNumber('');
       setDob('');
+      if (dobInputRef.current) dobInputRef.current.value = '';
       setFormationDate('');
+      if (formationDateInputRef.current) formationDateInputRef.current.value = '';
       setAssignedTeamId(team[0]?.id || '');
       setPortalPassword('client123');
       setGoogleDriveFolderId('');
@@ -644,8 +654,8 @@ export const ClientFormModal: React.FC<Props> = ({ isOpen, client, onClose, init
       employeeName: employeeName.trim(),
       employeePhone: employeePhone.trim(),
       aadharNumber: aadharNumber.trim(),
-      dob: dob.trim(),
-      formationDate: formationDate.trim(),
+      dob: (dobInputRef.current?.value || dob).trim(),
+      formationDate: (formationDateInputRef.current?.value || formationDate).trim(),
       assignedTeamId,
       assignedTeamName: assignedMember?.name || (assignedTeamId ? 'Assigned Partner' : 'Unassigned'),
       portalPassword: portalPassword || 'client123',
@@ -977,10 +987,13 @@ export const ClientFormModal: React.FC<Props> = ({ isOpen, client, onClose, init
                   <div>
                     <label className="block font-bold text-slate-800 dark:text-slate-200 mb-1">Firm Formation Date</label>
                     <input
+                      key={`formation-date-${client?.id || 'new'}-${isOpen}`}
+                      ref={formationDateInputRef}
                       type="date"
-                      value={formationDate}
+                      defaultValue={formationDate}
                       onChange={(e) => setFormationDate(e.target.value)}
-                      className="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white text-xs font-mono"
+                      onBlur={(e) => setFormationDate(e.target.value)}
+                      className="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white text-xs font-mono focus:border-amber-500 focus:outline-none"
                     />
                   </div>
 
@@ -1240,10 +1253,13 @@ export const ClientFormModal: React.FC<Props> = ({ isOpen, client, onClose, init
                   <div>
                     <label className="block font-bold text-slate-800 dark:text-slate-200 mb-1">Date of Birth (DOB)</label>
                     <input
+                      key={`dob-date-${client?.id || 'new'}-${isOpen}`}
+                      ref={dobInputRef}
                       type="date"
-                      value={dob}
+                      defaultValue={dob}
                       onChange={(e) => setDob(e.target.value)}
-                      className="w-full px-3.5 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white text-xs font-mono"
+                      onBlur={(e) => setDob(e.target.value)}
+                      className="w-full px-3.5 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white text-xs font-mono focus:border-amber-500 focus:outline-none"
                     />
                   </div>
                 </div>

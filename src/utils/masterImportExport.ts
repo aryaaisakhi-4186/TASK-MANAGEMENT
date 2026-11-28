@@ -81,6 +81,45 @@ export const formatExcelOrStandardDate = (val?: string | number | null): string 
   return str;
 };
 
+/**
+ * Converts any stored date format (DD-MM-YYYY, DD/MM/YYYY, YYYY-MM-DD, or Excel serial number)
+ * into strict HTML5 <input type="date"> format YYYY-MM-DD (or empty string if invalid/empty).
+ */
+export const toIsoDateForInput = (val?: string | number | null): string => {
+  if (!val && val !== 0) return '';
+  const str = String(val).trim();
+  if (!str || str === 'N/A' || str === '-' || str.toLowerCase() === 'undefined' || str.toLowerCase() === 'null') {
+    return '';
+  }
+
+  // Already YYYY-MM-DD
+  const isoMatch = str.match(/^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})/);
+  if (isoMatch) {
+    const y = isoMatch[1];
+    const m = isoMatch[2].padStart(2, '0');
+    const d = isoMatch[3].padStart(2, '0');
+    return `${y}-${m}-${d}`;
+  }
+
+  // DD-MM-YYYY or DD/MM/YYYY
+  const dmyMatch = str.match(/^(\d{1,2})[\/\-\.](\d{1,2})[\/\-\.](\d{4})/);
+  if (dmyMatch) {
+    const d = dmyMatch[1].padStart(2, '0');
+    const m = dmyMatch[2].padStart(2, '0');
+    const y = dmyMatch[3];
+    return `${y}-${m}-${d}`;
+  }
+
+  // Excel serial number fallback via formatExcelOrStandardDate
+  const formatted = formatExcelOrStandardDate(str);
+  const dmyFromExcel = formatted.match(/^(\d{2})-(\d{2})-(\d{4})$/);
+  if (dmyFromExcel) {
+    return `${dmyFromExcel[3]}-${dmyFromExcel[2]}-${dmyFromExcel[1]}`;
+  }
+
+  return '';
+};
+
 // 1. Accurate PDF Text Extractor using Server Endpoint (pdf-parse)
 export const extractPdfTextFromServer = async (file: File): Promise<string> => {
   return new Promise((resolve) => {
