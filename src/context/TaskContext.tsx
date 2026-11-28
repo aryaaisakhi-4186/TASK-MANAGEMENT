@@ -1244,8 +1244,8 @@ export const TaskProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
     const updatedList = tasks.map(t => {
       if (!isTaskRepeated(t)) return t;
-      // Roll over any REPEATED task that is DONE, or whose dueDate is in the past and completed
-      if (t.status === 'DONE' || (t.dueDate && t.dueDate < todayIso && t.status === 'DONE')) {
+      // Roll over any REPEATED task that is marked DONE to its Next Due Date
+      if (t.status === 'DONE') {
         const nextDue = computeNextCycleDueDate(t.dueDate, t.frequency, t.dueDayOrDate);
         const afterNextDue = computeNextCycleDueDate(nextDue, t.frequency, t.dueDayOrDate);
         rolledCount++;
