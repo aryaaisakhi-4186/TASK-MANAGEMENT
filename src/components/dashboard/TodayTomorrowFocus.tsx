@@ -404,6 +404,38 @@ export const TodayTomorrowFocus: React.FC<{ onOpenTaskModal: (task: TaskItem) =>
                   const tan = client?.tan && client.tan !== 'N/A' ? client.tan : null;
                   const vatNumber = client?.vatNumber && client.vatNumber !== 'N/A' ? client.vatNumber : null;
 
+                  const taxBadgeItems: { label: string; value: string; className: string }[] = [];
+                  if (pan) {
+                    taxBadgeItems.push({ label: 'PAN', value: pan, className: 'text-emerald-700 dark:text-emerald-400 font-semibold' });
+                  }
+                  if (gstin) {
+                    taxBadgeItems.push({ label: 'GST', value: gstin, className: 'text-amber-600 dark:text-amber-400 font-semibold' });
+                  }
+                  if (tan) {
+                    taxBadgeItems.push({ label: 'TAN', value: tan, className: 'text-blue-600 dark:text-blue-400 font-semibold' });
+                  }
+                  if (vatNumber) {
+                    taxBadgeItems.push({ label: 'VAT', value: vatNumber, className: 'text-cyan-600 dark:text-cyan-400 font-semibold' });
+                  }
+                  if (client?.customFields && client.customFields.length > 0) {
+                    client.customFields.forEach(cf => {
+                      const lbl = (cf.label || '').trim();
+                      const val = (cf.value || '').trim();
+                      if (lbl && val && val.toUpperCase() !== 'N/A') {
+                        taxBadgeItems.push({
+                          label: lbl.toUpperCase(),
+                          value: val,
+                          className: 'text-purple-600 dark:text-purple-400 font-semibold',
+                        });
+                      }
+                    });
+                  }
+
+                  const taxIdPairs: { label: string; value: string; className: string }[][] = [];
+                  for (let i = 0; i < taxBadgeItems.length; i += 2) {
+                    taxIdPairs.push(taxBadgeItems.slice(i, i + 2));
+                  }
+
                   return (
                     <tr
                       key={task.id}
@@ -419,17 +451,28 @@ export const TodayTomorrowFocus: React.FC<{ onOpenTaskModal: (task: TaskItem) =>
                         {getPriorityBadge(task.priority)}
                       </td>
 
-                      {/* Client Column with Tax ID */}
+                      {/* Client Column with Tax ID (2-2 Pairs per Line) */}
                       <td className="p-3">
                         <p className="font-bold text-slate-900 dark:text-white group-hover:text-amber-700 dark:group-hover:text-amber-300 transition-colors">
                           {task.clientName}
                         </p>
-                        <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[10px] text-slate-500 font-mono mt-0.5">
-                          <span>{task.financialYear}</span>
-                          {pan && <span className="text-emerald-700 dark:text-emerald-400 font-semibold">• PAN: {pan}</span>}
-                          {gstin && <span className="text-amber-600 dark:text-amber-400 font-semibold">• GST: {gstin}</span>}
-                          {tan && <span className="text-blue-600 dark:text-blue-400 font-semibold">• TAN: {tan}</span>}
-                          {vatNumber && <span className="text-cyan-600 dark:text-cyan-400 font-semibold">• VAT: {vatNumber}</span>}
+                        <div className="space-y-0.5 text-[10px] text-slate-500 font-mono mt-0.5">
+                          {taxIdPairs.length === 0 ? (
+                            <div className="flex items-center gap-x-1.5">
+                              <span>{task.financialYear}</span>
+                            </div>
+                          ) : (
+                            taxIdPairs.map((pair, pairIdx) => (
+                              <div key={pairIdx} className="flex flex-wrap items-center gap-x-1.5 whitespace-nowrap">
+                                {pairIdx === 0 && <span>{task.financialYear}</span>}
+                                {pair.map((item, itemIdx) => (
+                                  <span key={`${pairIdx}-${itemIdx}`} className={item.className}>
+                                    • {item.label}: {item.value}
+                                  </span>
+                                ))}
+                              </div>
+                            ))
+                          )}
                         </div>
                       </td>
 
