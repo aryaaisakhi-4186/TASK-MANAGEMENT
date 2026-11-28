@@ -1,4 +1,79 @@
-import { Client, ClientComplianceApplicability, ComplianceApplicabilityKey, TaskItem } from '../types';
+import { Client, ClientComplianceApplicability, ComplianceApplicabilityKey, TaskItem, TaskFrequency } from '../types';
+
+export function isTaskRepeated(task?: Partial<TaskItem> | null): boolean {
+  if (!task) return true;
+  if (task.recurrenceMode === 'ONE_TIME' || task.isRecurring === false || task.frequency === 'ONE_TIME') {
+    return false;
+  }
+  return true;
+}
+
+/**
+ * Computes the Next Statutory Due Date (YYYY-MM-DD) for a Repeated Compliance Task
+ * based on its frequency (DAILY, WEEKLY, MONTHLY, QUARTERLY, YEARLY).
+ */
+export function computeNextCycleDueDate(
+  currentDueDate?: string | null,
+  frequency: TaskFrequency = 'MONTHLY',
+  dueDayOrDate?: string
+): string {
+  const baseStr = (currentDueDate || '').trim();
+  let year = 2026;
+  let month = 9; // 1-12
+  let day = 20;
+
+  const isoMatch = baseStr.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+  if (isoMatch) {
+    year = parseInt(isoMatch[1], 10);
+    month = parseInt(isoMatch[2], 10);
+    day = parseInt(isoMatch[3], 10);
+  } else {
+    const now = new Date();
+    year = now.getFullYear();
+    month = now.getMonth() + 1;
+    const ruleDay = parseInt(dueDayOrDate || '15', 10);
+    day = !isNaN(ruleDay) && ruleDay >= 1 && ruleDay <= 28 ? Math.min(30, ruleDay + 5) : 20;
+  }
+
+  if (frequency === 'ONE_TIME') {
+    return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+  }
+
+  if (frequency === 'DAILY') {
+    const dt = new Date(Date.UTC(year, month - 1, day + 1));
+    return dt.toISOString().split('T')[0];
+  }
+
+  if (frequency === 'WEEKLY') {
+    const dt = new Date(Date.UTC(year, month - 1, day + 7));
+    return dt.toISOString().split('T')[0];
+  }
+
+  let nextYear = year;
+  let nextMonth = month;
+
+  if (frequency === 'MONTHLY') {
+    nextMonth = month + 1;
+    if (nextMonth > 12) {
+      nextMonth = 1;
+      nextYear += 1;
+    }
+  } else if (frequency === 'QUARTERLY') {
+    nextMonth = month + 3;
+    while (nextMonth > 12) {
+      nextMonth -= 12;
+      nextYear += 1;
+    }
+  } else if (frequency === 'YEARLY') {
+    nextYear = year + 1;
+  }
+
+  // Clamp day to max days in target month (e.g. 31 -> 28/29/30)
+  const maxDaysInTargetMonth = new Date(Date.UTC(nextYear, nextMonth, 0)).getUTCDate();
+  const clampedDay = Math.min(day, maxDaysInTargetMonth);
+
+  return `${nextYear}-${String(nextMonth).padStart(2, '0')}-${String(clampedDay).padStart(2, '0')}`;
+}
 
 export const COMPLIANCE_APPLICABILITY_ITEMS: {
   key: ComplianceApplicabilityKey;

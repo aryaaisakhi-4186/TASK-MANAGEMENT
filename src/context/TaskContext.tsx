@@ -6,7 +6,7 @@ import { OnlineDataService } from '../services/onlineDataService';
 import { AudioService } from '../services/audioService';
 import { GoogleDriveService } from '../services/googleDriveService';
 import { detectEntityCategoryFromPANAndGSTIN, ParsedClientRow, findMatchingClientIndex } from '../utils/masterImportExport';
-import { resolveClientApplicability, generateMissingTasksForClientTaxIds } from '../utils/complianceApplicability';
+import { resolveClientApplicability, generateMissingTasksForClientTaxIds, computeNextCycleDueDate, isTaskRepeated } from '../utils/complianceApplicability';
 import { useAuth } from './AuthContext';
 import { SEED_CLIENTS, SEED_TASKS, SEED_EXTRA_WORK, SEED_DOCUMENTS } from '../data/seedData';
 
@@ -34,6 +34,8 @@ interface TaskContextType {
   deleteTask: (id: string, reason?: string) => void;
   bulkUpdateTasks: (taskIds: string[], status: TaskStatus) => void;
   cleanDuplicateTasks: () => number;
+  rollTaskToNextDueDate: (taskId: string) => TaskItem | null;
+  autoSetupNextCycleRecurringTasks: () => number;
 
   // Team actions
   addTeamMember: (member: Omit<UserProfile, 'id' | 'role'> & { role?: 'ADMIN' | 'TEAM' }) => UserProfile;
@@ -1072,7 +1074,17 @@ export const TaskProvider: React.FC<{ children: React.ReactNode }> = ({ children
     );
 
     if (existingIdx !== -1) {
-      const updated: TaskItem = { ...tasks[existingIdx], ...taskData };
+      const repeated = isTaskRepeated(taskData);
+      const updated: TaskItem = {
+        ...tasks[existingIdx],
+        ...taskData,
+        recurrenceMode: repeated ? 'REPEATED' : 'ONE_TIME',
+        isRecurring: repeated,
+        nextAutoScheduledDate: repeated
+          ? computeNextCycleDueDate(taskData.dueDate, taskData.frequency, taskData.dueDayOrDate)
+          : undefined,
+      };
+      StorageService.saveRecurringTaskTemplate(updated);
       const nextList = [...tasks];
       nextList[existingIdx] = updated;
       const cleanList = deduplicateTasks(nextList, clients);
@@ -1084,10 +1096,17 @@ export const TaskProvider: React.FC<{ children: React.ReactNode }> = ({ children
       return updated;
     }
 
+    const repeated = isTaskRepeated(taskData);
     const newTask: TaskItem = {
       ...taskData,
       id: 'tsk-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+      recurrenceMode: repeated ? 'REPEATED' : 'ONE_TIME',
+      isRecurring: repeated,
+      nextAutoScheduledDate: repeated
+        ? computeNextCycleDueDate(taskData.dueDate, taskData.frequency, taskData.dueDayOrDate)
+        : undefined,
     };
+    StorageService.saveRecurringTaskTemplate(newTask);
     const cleanList = deduplicateTasks([newTask, ...tasks], clients);
     setTasks(cleanList);
     StorageService.saveTasks(cleanList);
@@ -1096,11 +1115,11 @@ export const TaskProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
     StorageService.addAuditLog({
       actorId: 'system',
-      actorName: 'System',
+      actorName: 'CA CompliBot AI',
       role: 'ADMIN',
       action: 'CREATE_TASK',
       category: 'TASK',
-      details: `Added compliance task "${newTask.title}" for ${newTask.clientName}`
+      details: `Added ${repeated ? 'REPEATED (' + newTask.frequency + ')' : 'ONE-TIME'} compliance task "${newTask.title}" for ${newTask.clientName}${repeated ? ' (AI Next Auto-Setup: ' + newTask.nextAutoScheduledDate + ')' : ''}`
     });
     setAuditLogs(StorageService.getAuditLogs());
     return newTask;
@@ -1141,12 +1160,20 @@ export const TaskProvider: React.FC<{ children: React.ReactNode }> = ({ children
       if (t.id === taskId) {
         const isDone = status === 'DONE';
         if (isDone) AudioService.playSuccessSound();
+        const repeated = isTaskRepeated(t);
+        const nextDue = repeated ? computeNextCycleDueDate(t.dueDate, t.frequency, t.dueDayOrDate) : undefined;
         const updatedTask: TaskItem = {
           ...t,
           status,
+          recurrenceMode: repeated ? 'REPEATED' : 'ONE_TIME',
+          isRecurring: repeated,
+          nextAutoScheduledDate: nextDue,
           completedAt: isDone ? new Date().toISOString() : undefined,
           completedBy: isDone ? completedBy : undefined
         };
+        if (repeated) {
+          StorageService.saveRecurringTaskTemplate(updatedTask);
+        }
         if (!(currentUser?.role === 'GUEST' && !!currentUser?.phone) && FirebaseService.isConfigured()) {
           FirebaseService.upsertDoc('tasks', taskId, updatedTask);
         }
@@ -1165,11 +1192,115 @@ export const TaskProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setAuditLogs(StorageService.getAuditLogs());
   };
 
+  const rollTaskToNextDueDate = (taskId: string): TaskItem | null => {
+    if (!checkGuestWriteAllowed()) return null;
+    let rolledTask: TaskItem | null = null;
+    const updatedList = tasks.map(t => {
+      if (t.id === taskId && isTaskRepeated(t)) {
+        const nextDue = computeNextCycleDueDate(t.dueDate, t.frequency, t.dueDayOrDate);
+        const afterNextDue = computeNextCycleDueDate(nextDue, t.frequency, t.dueDayOrDate);
+        const updated: TaskItem = {
+          ...t,
+          status: 'PENDING',
+          lastCompletedDueDate: t.dueDate,
+          dueDate: nextDue,
+          nextAutoScheduledDate: afterNextDue,
+          completionCycleCount: (t.completionCycleCount || 0) + 1,
+          recurrenceMode: 'REPEATED',
+          isRecurring: true,
+          completedAt: undefined,
+          completedBy: undefined,
+        };
+        rolledTask = updated;
+        StorageService.saveRecurringTaskTemplate(updated);
+        if (!(currentUser?.role === 'GUEST' && !!currentUser?.phone) && FirebaseService.isConfigured()) {
+          FirebaseService.upsertDoc('tasks', taskId, updated);
+        }
+        return updated;
+      }
+      return t;
+    });
+
+    if (rolledTask) {
+      setTasks(updatedList);
+      StorageService.saveTasks(updatedList);
+      StorageService.addAuditLog({
+        actorId: 'ca-complibot-ai',
+        actorName: 'CA CompliBot AI',
+        role: 'ADMIN',
+        action: 'AUTO_REPEAT_TASK',
+        category: 'TASK',
+        details: `🤖 CA CompliBot AI auto-setup repeated task "${(rolledTask as TaskItem).title}" for ${(rolledTask as TaskItem).clientName} on Next Due Date: ${(rolledTask as TaskItem).dueDate} (Previous Due: ${(rolledTask as TaskItem).lastCompletedDueDate})`
+      });
+      setAuditLogs(StorageService.getAuditLogs());
+    }
+    return rolledTask;
+  };
+
+  const autoSetupNextCycleRecurringTasks = (): number => {
+    if (!checkGuestWriteAllowed()) return 0;
+    const todayIso = new Date().toISOString().split('T')[0];
+    let rolledCount = 0;
+
+    const updatedList = tasks.map(t => {
+      if (!isTaskRepeated(t)) return t;
+      // Roll over any REPEATED task that is DONE, or whose dueDate is in the past and completed
+      if (t.status === 'DONE' || (t.dueDate && t.dueDate < todayIso && t.status === 'DONE')) {
+        const nextDue = computeNextCycleDueDate(t.dueDate, t.frequency, t.dueDayOrDate);
+        const afterNextDue = computeNextCycleDueDate(nextDue, t.frequency, t.dueDayOrDate);
+        rolledCount++;
+        const updated: TaskItem = {
+          ...t,
+          status: 'PENDING',
+          lastCompletedDueDate: t.dueDate,
+          dueDate: nextDue,
+          nextAutoScheduledDate: afterNextDue,
+          completionCycleCount: (t.completionCycleCount || 0) + 1,
+          recurrenceMode: 'REPEATED',
+          isRecurring: true,
+          completedAt: undefined,
+          completedBy: undefined,
+        };
+        StorageService.saveRecurringTaskTemplate(updated);
+        if (!(currentUser?.role === 'GUEST' && !!currentUser?.phone) && FirebaseService.isConfigured()) {
+          FirebaseService.upsertDoc('tasks', t.id, updated);
+        }
+        return updated;
+      }
+      return t;
+    });
+
+    if (rolledCount > 0) {
+      setTasks(updatedList);
+      StorageService.saveTasks(updatedList);
+      StorageService.addAuditLog({
+        actorId: 'ca-complibot-ai',
+        actorName: 'CA CompliBot AI',
+        role: 'ADMIN',
+        action: 'BULK_AUTO_REPEAT_TASKS',
+        category: 'TASK',
+        details: `🤖 CA CompliBot AI automatically setup ${rolledCount} completed Repeated compliance task(s) for their Next Due Dates.`
+      });
+      setAuditLogs(StorageService.getAuditLogs());
+    }
+    return rolledCount;
+  };
+
   const updateTask = (id: string, updates: Partial<TaskItem>) => {
     if (!checkGuestWriteAllowed()) return;
     setTasks(prev => prev.map(t => {
       if (t.id === id) {
-        const updated = { ...t, ...updates };
+        const merged = { ...t, ...updates };
+        const repeated = isTaskRepeated(merged);
+        const updated: TaskItem = {
+          ...merged,
+          recurrenceMode: repeated ? 'REPEATED' : 'ONE_TIME',
+          isRecurring: repeated,
+          nextAutoScheduledDate: repeated
+            ? computeNextCycleDueDate(merged.dueDate, merged.frequency, merged.dueDayOrDate)
+            : undefined,
+        };
+        StorageService.saveRecurringTaskTemplate(updated);
         if (!(currentUser?.role === 'GUEST' && !!currentUser?.phone) && FirebaseService.isConfigured()) {
           FirebaseService.upsertDoc('tasks', id, updated);
         }
@@ -1183,6 +1314,9 @@ export const TaskProvider: React.FC<{ children: React.ReactNode }> = ({ children
     if (!checkGuestWriteAllowed()) return;
     StorageService.recordDeletedTaskId(id);
     const taskToDelete = tasks.find(t => t.id === id);
+    if (taskToDelete) {
+      StorageService.removeRecurringTaskTemplate(id, taskToDelete.clientId, taskToDelete.title);
+    }
     if (taskToDelete && taskToDelete.clientId && taskToDelete.title) {
       const sig = `sig:${taskToDelete.clientId}::${taskToDelete.title.trim().toLowerCase().replace(/[^a-z0-9]/g, '')}`;
       StorageService.recordDeletedTaskId(sig);
@@ -1732,6 +1866,8 @@ export const TaskProvider: React.FC<{ children: React.ReactNode }> = ({ children
       deleteTask,
       bulkUpdateTasks,
       cleanDuplicateTasks,
+      rollTaskToNextDueDate,
+      autoSetupNextCycleRecurringTasks,
       addTeamMember,
       updateTeamMember,
       deleteTeamMember,

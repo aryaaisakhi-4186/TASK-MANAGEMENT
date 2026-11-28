@@ -3,7 +3,7 @@ import { useTasks } from '../../context/TaskContext';
 import { useAuth } from '../../context/AuthContext';
 import { TaskItem, TaskStatus, Client, ComplianceApplicabilityKey } from '../../types';
 import { GoogleDriveService } from '../../services/googleDriveService';
-import { COMPLIANCE_APPLICABILITY_ITEMS, resolveClientApplicability } from '../../utils/complianceApplicability';
+import { COMPLIANCE_APPLICABILITY_ITEMS, resolveClientApplicability, computeNextCycleDueDate, isTaskRepeated } from '../../utils/complianceApplicability';
 import { 
   CalendarCheck2, 
   Copy, 
@@ -53,6 +53,8 @@ export const TaskMatrixGrid: React.FC<{
     deleteTask,
     bulkUpdateTasks, 
     cleanDuplicateTasks,
+    rollTaskToNextDueDate,
+    autoSetupNextCycleRecurringTasks,
     settings, 
     recordPunchIn, 
     recordPunchOut, 
@@ -1028,8 +1030,21 @@ export const TaskMatrixGrid: React.FC<{
                                 </td>
 
                                 <td className="p-3 font-mono text-[11px]">
-                                  <span className="font-bold text-slate-800 dark:text-slate-200">{task.frequency}</span>
-                                  <p className="text-[10px] text-slate-500">{task.dueDayOrDate} • {task.dueDate}</p>
+                                  <div className="flex items-center gap-1">
+                                    <span className={`px-1.5 py-0.2 rounded text-[9px] font-bold uppercase border ${
+                                      isTaskRepeated(task)
+                                        ? 'bg-blue-500/15 text-blue-700 dark:text-blue-300 border-blue-500/30'
+                                        : 'bg-amber-500/15 text-amber-800 dark:text-amber-300 border-amber-500/30'
+                                    }`}>
+                                      {isTaskRepeated(task) ? `🔁 ${task.frequency}` : '1️⃣ ONE-TIME'}
+                                    </span>
+                                  </div>
+                                  <p className="text-[10px] text-slate-500 mt-0.5">Rule: {task.dueDayOrDate} • {task.dueDate}</p>
+                                  {isTaskRepeated(task) && (
+                                    <p className="text-[9px] text-blue-600 dark:text-blue-400 font-semibold">
+                                      Next Due: {task.nextAutoScheduledDate || computeNextCycleDueDate(task.dueDate, task.frequency, task.dueDayOrDate)}
+                                    </p>
+                                  )}
                                 </td>
 
                                 <td className="p-3 text-slate-700 dark:text-slate-300 font-semibold">
@@ -1047,9 +1062,24 @@ export const TaskMatrixGrid: React.FC<{
                                   </button>
                                 </td>
 
-                                {/* Actions: Copy, Edit, Delete */}
+                                {/* Actions: Next Due (if DONE & Repeated), Copy, Edit, Delete */}
                                 <td className="p-3 text-right">
                                   <div className="flex items-center justify-end gap-1.5">
+                                    {task.status === 'DONE' && isTaskRepeated(task) && (
+                                      <button
+                                        onClick={() => {
+                                          const rolled = rollTaskToNextDueDate(task.id);
+                                          if (rolled) {
+                                            setActionNotice(`🤖 CA CompliBot AI: "${rolled.title}" (${rolled.clientName}) ko Next Due Date (${rolled.dueDate}) par PENDING setup kar diya gaya hai!`);
+                                            setTimeout(() => setActionNotice(null), 4000);
+                                          }
+                                        }}
+                                        title="CA CompliBot AI: Setup this Repeated task for its Next Statutory Due Date"
+                                        className="p-1.5 px-2 rounded-lg bg-emerald-500/15 hover:bg-emerald-600 text-emerald-800 dark:text-emerald-300 hover:text-white font-bold text-[10px] border border-emerald-500/30 shadow-xs inline-flex items-center gap-1 transition-all active:scale-95 cursor-pointer"
+                                      >
+                                        🔁 Next Due
+                                      </button>
+                                    )}
                                     <button
                                       onClick={() => handleDuplicateTask(task)}
                                       title="Copy / Duplicate this task"

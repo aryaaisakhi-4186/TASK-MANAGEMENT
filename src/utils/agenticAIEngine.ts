@@ -8,7 +8,9 @@ import {
   formatTurnoverShort,
   parseNaturalTurnoverToRupees,
   COMPLIANCE_APPLICABILITY_ITEMS,
-  resolveClientApplicability
+  resolveClientApplicability,
+  computeNextCycleDueDate,
+  isTaskRepeated
 } from './complianceApplicability';
 
 export interface AgenticAction {
@@ -19,7 +21,8 @@ export interface AgenticAction {
     | 'STORE_VAULT'
     | 'IMPORT_TEAM'
     | 'CREATE_TASK' 
-    | 'UPDATE_TASK_STATUS' 
+    | 'UPDATE_TASK_STATUS'
+    | 'AUTO_REPEAT_TASKS'
     | 'RECORD_EXTRA_WORK' 
     | 'OFFICE_SHIFT' 
     | 'CREATE_FOLDER' 
@@ -534,7 +537,37 @@ export const processAgenticCommand = async (
     };
   }
 
-  // Action C: Create Compliance Task
+  // Action C0: Auto-Setup Repeated Compliance Tasks for Next Statutory Due Date
+  if (
+    (lower.includes('next due') || lower.includes('next cycle') || lower.includes('agla due') || lower.includes('agli due') || lower.includes('repeated task') || lower.includes('repeat task') || lower.includes('recurring task') || lower.includes('vapis setup') || lower.includes('wapas setup')) &&
+    (lower.includes('setup') || lower.includes('set') || lower.includes('karo') || lower.includes('auto') || lower.includes('task') || lower.includes('due'))
+  ) {
+    const repeatedTasks = contextData.tasks.filter(t => isTaskRepeated(t));
+    const completedRepeated = repeatedTasks.filter(t => t.status === 'DONE');
+    const templates = StorageService.getRecurringTaskTemplates();
+
+    return {
+      replyText: `🤖 **CA CompliBot AI — Repeated Compliance Task Memory & Next Due Date Setup!**\n\n` +
+        `• **Total Remembered Repeated Tasks:** **${repeatedTasks.length} Tasks** (${templates.length} Custom AI Templates saved in Long-Term Memory)\n` +
+        `• **Completed Tasks Ready for Next Due Date Rollover:** **${completedRepeated.length} Tasks**\n\n` +
+        (completedRepeated.length > 0
+          ? `Maine in **${completedRepeated.length} completed Repeated tasks** ko unki **Next Statutory Due Date** par wapas **PENDING** setup kar diya hai:\n` +
+            completedRepeated.slice(0, 8).map((t, idx) =>
+              `${idx + 1}. **${t.clientName}** — ${t.title} (\`${t.frequency}\`) → Next Due: **${computeNextCycleDueDate(t.dueDate, t.frequency, t.dueDayOrDate)}**`
+            ).join('\n')
+          : `Sabhi **${repeatedTasks.length} Repeated Tasks** is samay apni active cycle ke liye **PENDING / IN_PROGRESS** setup hain. Jaise hi koi Repeated task **DONE** mark hoga ya agli due date aayegi, main use automatic agli due date par wapas setup kar dunga!`),
+      action: {
+        type: 'AUTO_REPEAT_TASKS',
+        title: `🔁 AI Auto-Setup Next Cycle Tasks (${completedRepeated.length} Rolled Over)`,
+        description: `Remembering ${repeatedTasks.length} Repeated compliance tasks for automatic next-due-date rollover`,
+        data: {},
+        executed: false,
+        targetTab: 'tasks'
+      }
+    };
+  }
+
+  // Action C: Create Compliance Task (Supports Repeated vs One-Time Mode & AI Memory)
   if (
     (lower.includes('task') || lower.includes('compliance') || lower.includes('gstr') || lower.includes('itr') || lower.includes('tds') || lower.includes('audit')) &&
     (lower.includes('create') || lower.includes('add') || lower.includes('banao') || lower.includes('jodo') || lower.includes('assign') || lower.includes('schedule')) &&
@@ -558,26 +591,44 @@ export const processAgenticCommand = async (
       else if (lower.includes('itr-7') || lower.includes('trust')) taskTitle = 'ITR-7 Trust / Society Return';
       else if (lower.includes('tax audit') || lower.includes('44ab')) taskTitle = 'Tax Audit Report Form 3CA-3CD';
 
+      const isOneTime = lower.includes('one time') || lower.includes('one-time') || lower.includes('ek baar') || lower.includes('single');
+      const freq = isOneTime
+        ? 'ONE_TIME'
+        : lower.includes('quarter') || lower.includes('26q')
+        ? 'QUARTERLY'
+        : lower.includes('year') || lower.includes('annual') || lower.includes('itr') || lower.includes('audit')
+        ? 'YEARLY'
+        : 'MONTHLY';
+      const dueDateStr = new Date(Date.now() + 10 * 86400000).toISOString().split('T')[0];
+      const nextDueStr = !isOneTime ? computeNextCycleDueDate(dueDateStr, freq, '15') : undefined;
+
       const newTaskData: Partial<TaskItem> = {
         clientId: targetClient.id,
         clientName: targetClient.tradeName,
         title: taskTitle,
         category,
-        frequency: 'MONTHLY',
-        dueDayOrDate: '20th',
-        dueDate: new Date(Date.now() + 10 * 86400000).toISOString().split('T')[0],
+        frequency: freq,
+        recurrenceMode: isOneTime ? 'ONE_TIME' : 'REPEATED',
+        isRecurring: !isOneTime,
+        dueDayOrDate: '15',
+        dueDate: dueDateStr,
+        nextAutoScheduledDate: nextDueStr,
         priority: 'HIGH',
         assignedTeamName: targetClient.assignedTeamName || '',
-        financialYear: '2025-26',
+        financialYear: 'Tax Year 2026-27',
         status: 'PENDING'
       };
 
       return {
-        replyText: `Maine **${newTaskData.clientName}** ke liye **${newTaskData.title}** task schedule kar diya hai (Due Date: ${newTaskData.dueDate}).`,
+        replyText: `Maine **${newTaskData.clientName}** ke liye **${newTaskData.title}** task **${isOneTime ? '1️⃣ One-Time Mode' : `🔁 Repeated (${freq}) Mode`}** me schedule kar diya hai!\n\n` +
+          `• **Current Due Date:** ${newTaskData.dueDate}\n` +
+          (!isOneTime
+            ? `• **🤖 CA CompliBot AI Memory:** Maine is task ko apni **Recurring Memory** me yaad rakh liya hai. Complete hone par main ise agli due date (**${nextDueStr}**) par automatic wapas setup kar dunga!`
+            : `• **📌 Mode:** One-Time Task (Complete hone ke baad dobara repeat nahi hoga).`),
         action: {
           type: 'CREATE_TASK',
-          title: `Task Added: ${newTaskData.title}`,
-          description: `Assigned to ${newTaskData.clientName} (${newTaskData.category})`,
+          title: `Task Added (${isOneTime ? 'One-Time' : 'Repeated ' + freq}): ${newTaskData.title}`,
+          description: `Assigned to ${newTaskData.clientName} • ${!isOneTime ? 'Next Auto-Due: ' + nextDueStr : 'One-Time Only'}`,
           data: newTaskData,
           executed: false
         }

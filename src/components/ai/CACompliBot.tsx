@@ -75,6 +75,7 @@ export const CACompliBot: React.FC<{
     addDocument, 
     addTask, 
     updateTaskStatus, 
+    autoSetupNextCycleRecurringTasks,
     addExtraWork, 
     addTeamMember,
     loginOffice,
@@ -257,6 +258,8 @@ export const CACompliBot: React.FC<{
         addTask(action.data);
       } else if (action.type === 'UPDATE_TASK_STATUS') {
         updateTaskStatus(action.data.taskId, action.data.status);
+      } else if (action.type === 'AUTO_REPEAT_TASKS') {
+        autoSetupNextCycleRecurringTasks();
       } else if (action.type === 'RECORD_EXTRA_WORK') {
         addExtraWork(action.data);
       } else if (action.type === 'OFFICE_SHIFT') {
@@ -1174,10 +1177,10 @@ export const CACompliBot: React.FC<{
         {/* Suggested Quick Agentic Commands */}
         <div className="flex flex-wrap gap-1.5 py-2 border-t border-slate-200 dark:border-slate-800">
           {[
+            '🔁 Next due date ke repeated tasks auto setup karo',
             '🤖 Rakhi Agency ka turnover 6 crore kar do (Auto E-Invoice ON)',
             '📊 Balaji Filling Station ka turnover 1.2 crore aur income tax paid 1.5 lakh set karo (TDS ON)',
             '⚡ Sabhi clients ki compliance applicability turnover ke base par auto setup karo',
-            '📄 Read GST Certificate & Setup Client',
             '✅ Create GSTR-3B Task for Client',
             '💰 Record ₹15,000 Extra ROC Work'
           ].map((q, idx) => (

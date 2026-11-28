@@ -1,11 +1,12 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useTasks } from '../../context/TaskContext';
 import { useAuth } from '../../context/AuthContext';
-import { TaskItem, ComplianceCategory, TaskFrequency, TaskStatus } from '../../types';
-import { X, Calendar, Copy, User, Tag, Clock, AlertTriangle, CheckCircle2 } from 'lucide-react';
+import { TaskItem, ComplianceCategory, TaskFrequency, TaskStatus, TaskRecurrenceMode } from '../../types';
+import { X, Calendar, Copy, User, Tag, Clock, AlertTriangle, CheckCircle2, Repeat, Bot, Pin } from 'lucide-react';
 import { GlassCard } from '../common/GlassCard';
 import { useEscapeKey } from '../../hooks/useEscapeKey';
 import { toIsoDateForInput } from '../../utils/masterImportExport';
+import { computeNextCycleDueDate, isTaskRepeated } from '../../utils/complianceApplicability';
 
 interface TaskModalProps {
   isOpen: boolean;
@@ -27,6 +28,9 @@ export const TaskModal: React.FC<TaskModalProps> = ({ isOpen, task, initialClien
   const [title, setTitle] = useState(task?.title || '');
   const [description, setDescription] = useState(task?.description || '');
   const [category, setCategory] = useState<ComplianceCategory>(task?.category || 'GST');
+  const [recurrenceMode, setRecurrenceMode] = useState<TaskRecurrenceMode>(() =>
+    task ? (isTaskRepeated(task) ? 'REPEATED' : 'ONE_TIME') : 'REPEATED'
+  );
   const [frequency, setFrequency] = useState<TaskFrequency>(task?.frequency || 'MONTHLY');
   const [dueDayOrDate, setDueDayOrDate] = useState(task?.dueDayOrDate || '20');
   const [dueDate, setDueDate] = useState(toIsoDateForInput(task?.dueDate) || new Date().toISOString().split('T')[0]);
@@ -43,7 +47,9 @@ export const TaskModal: React.FC<TaskModalProps> = ({ isOpen, task, initialClien
       setTitle(task.title);
       setDescription(task.description || '');
       setCategory(task.category);
-      setFrequency(task.frequency);
+      const repeated = isTaskRepeated(task);
+      setRecurrenceMode(repeated ? 'REPEATED' : 'ONE_TIME');
+      setFrequency(repeated ? (task.frequency === 'ONE_TIME' ? 'MONTHLY' : task.frequency) : 'ONE_TIME');
       setDueDayOrDate(task.dueDayOrDate);
       const isoDue = toIsoDateForInput(task.dueDate) || new Date().toISOString().split('T')[0];
       setDueDate(isoDue);
@@ -59,6 +65,7 @@ export const TaskModal: React.FC<TaskModalProps> = ({ isOpen, task, initialClien
       setTitle('');
       setDescription('');
       setCategory('GST');
+      setRecurrenceMode('REPEATED');
       setFrequency('MONTHLY');
       const today = new Date().toISOString().split('T')[0];
       setDueDate(today);
@@ -74,10 +81,26 @@ export const TaskModal: React.FC<TaskModalProps> = ({ isOpen, task, initialClien
 
   if (!isOpen) return null;
 
+  const effectiveFrequency: TaskFrequency = recurrenceMode === 'ONE_TIME' ? 'ONE_TIME' : (frequency === 'ONE_TIME' ? 'MONTHLY' : frequency);
+  const nextAutoDueDate = recurrenceMode === 'REPEATED'
+    ? computeNextCycleDueDate(dueDate, effectiveFrequency, dueDayOrDate)
+    : undefined;
+
+  const handleSelectRecurrenceTab = (mode: TaskRecurrenceMode) => {
+    setRecurrenceMode(mode);
+    if (mode === 'ONE_TIME') {
+      setFrequency('ONE_TIME');
+    } else if (frequency === 'ONE_TIME') {
+      setFrequency('MONTHLY');
+    }
+  };
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const selectedClient = clients.find(c => c.id === clientId);
     const selectedTeamMember = team.find(t => t.id === assignedTeamId);
+    const finalDueDate = (dueDateInputRef.current?.value || dueDate).trim();
+    const isRepeatedTask = recurrenceMode === 'REPEATED' && effectiveFrequency !== 'ONE_TIME';
 
     const taskPayload = {
       clientId,
@@ -85,15 +108,20 @@ export const TaskModal: React.FC<TaskModalProps> = ({ isOpen, task, initialClien
       title,
       description,
       category,
-      frequency,
+      frequency: effectiveFrequency,
+      recurrenceMode: isRepeatedTask ? ('REPEATED' as const) : ('ONE_TIME' as const),
+      isRecurring: isRepeatedTask,
       dueDayOrDate,
-      dueDate,
+      dueDate: finalDueDate,
+      nextAutoScheduledDate: isRepeatedTask
+        ? computeNextCycleDueDate(finalDueDate, effectiveFrequency, dueDayOrDate)
+        : undefined,
       status,
       assignedTeamId,
       assignedTeamName: selectedTeamMember?.name || 'Staff',
       priority,
       financialYear,
-      period: frequency === 'MONTHLY' ? `Month: ${dueDayOrDate}` : frequency,
+      period: effectiveFrequency === 'MONTHLY' ? `Month: ${dueDayOrDate}` : effectiveFrequency,
       completedAt: status === 'DONE' ? new Date().toISOString() : undefined,
       completedBy: status === 'DONE' ? currentUser?.name : undefined,
     };
@@ -145,6 +173,56 @@ export const TaskModal: React.FC<TaskModalProps> = ({ isOpen, task, initialClien
 
         <form onSubmit={handleSubmit} className="space-y-4">
           
+          {/* Task Recurrence Mode Tab: Repeated vs One-Time */}
+          <div className="space-y-2">
+            <label className="block text-xs font-bold text-slate-800 dark:text-slate-200">
+              Task Recurrence Type (Repeated vs One-Time)
+            </label>
+            <div className="grid grid-cols-2 gap-2 p-1.5 rounded-2xl bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+              <button
+                type="button"
+                onClick={() => handleSelectRecurrenceTab('REPEATED')}
+                className={`py-2.5 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-all cursor-pointer ${
+                  recurrenceMode === 'REPEATED'
+                    ? 'bg-blue-600 text-white shadow-md shadow-blue-600/20'
+                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                }`}
+              >
+                <Repeat size={15} />
+                <span>🔁 Repeated Task (Auto-Next Due)</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => handleSelectRecurrenceTab('ONE_TIME')}
+                className={`py-2.5 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-all cursor-pointer ${
+                  recurrenceMode === 'ONE_TIME'
+                    ? 'bg-amber-500 text-slate-950 shadow-md shadow-amber-500/20'
+                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                }`}
+              >
+                <Pin size={15} />
+                <span>1️⃣ One-Time Task (Single Only)</span>
+              </button>
+            </div>
+
+            {recurrenceMode === 'REPEATED' ? (
+              <div className="p-2.5 rounded-xl bg-blue-500/10 border border-blue-500/30 text-blue-800 dark:text-blue-300 text-[11px] flex items-start gap-2">
+                <Bot size={16} className="text-blue-600 dark:text-blue-400 shrink-0 mt-0.5" />
+                <div>
+                  <span className="font-bold">🤖 CA CompliBot AI Memory Active:</span> Is task ko AI yaad rakhega aur complete hone / agli cycle aane par <strong>Next Due Date ({nextAutoDueDate})</strong> ke liye automatic wapas <strong>PENDING</strong> setup kar dega.
+                </div>
+              </div>
+            ) : (
+              <div className="p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-900 dark:text-amber-300 text-[11px] flex items-start gap-2">
+                <Pin size={15} className="text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
+                <div>
+                  <span className="font-bold">1️⃣ One-Time Task Mode:</span> Ye task kewal ek baar ke liye hai. Complete (DONE) hone ke baad CA CompliBot AI ise next due date par repeat nahi karega.
+                </div>
+              </div>
+            )}
+          </div>
+
           {/* Client Selection */}
           <div>
             <label className="block text-xs font-bold text-slate-800 dark:text-slate-200 mb-1">Select Client Entity</label>
@@ -196,12 +274,19 @@ export const TaskModal: React.FC<TaskModalProps> = ({ isOpen, task, initialClien
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-slate-800 dark:text-slate-200 mb-1">Frequency</label>
+              <label className="block text-xs font-bold text-slate-800 dark:text-slate-200 mb-1">
+                {recurrenceMode === 'REPEATED' ? 'Repeat Frequency (Monthly / Quarterly / Yearly)' : 'Frequency (One-Time Locked)'}
+              </label>
               <select
-                value={frequency}
+                value={effectiveFrequency}
                 onChange={(e) => {
                   const newFreq = e.target.value as TaskFrequency;
                   setFrequency(newFreq);
+                  if (newFreq === 'ONE_TIME') {
+                    setRecurrenceMode('ONE_TIME');
+                  } else {
+                    setRecurrenceMode('REPEATED');
+                  }
                   if (newFreq === 'DAILY') {
                     setDueDayOrDate('Daily');
                   } else if ((newFreq === 'MONTHLY' || newFreq === 'QUARTERLY') && dueDate) {
@@ -213,12 +298,17 @@ export const TaskModal: React.FC<TaskModalProps> = ({ isOpen, task, initialClien
                 }}
                 className="w-full px-3.5 py-2 rounded-xl bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white text-xs font-semibold"
               >
-                <option value="DAILY">Daily (Daily Task)</option>
-                <option value="WEEKLY">Weekly (Days)</option>
-                <option value="MONTHLY">Monthly (Specific Date)</option>
-                <option value="QUARTERLY">Quarterly (After Quarter End)</option>
-                <option value="YEARLY">Yearly (Annual Due Date)</option>
-                <option value="ONE_TIME">One-Time Assignment</option>
+                {recurrenceMode === 'REPEATED' ? (
+                  <>
+                    <option value="MONTHLY">Monthly (Har Mahine Repeat)</option>
+                    <option value="QUARTERLY">Quarterly (Har Quarter Repeat)</option>
+                    <option value="YEARLY">Yearly (Har Saal Repeat)</option>
+                    <option value="WEEKLY">Weekly (Har Hafte Repeat)</option>
+                    <option value="DAILY">Daily (Har Din Repeat)</option>
+                  </>
+                ) : (
+                  <option value="ONE_TIME">One-Time Assignment (Sirf Ek Baar)</option>
+                )}
               </select>
             </div>
           </div>
@@ -373,22 +463,30 @@ export const TaskModal: React.FC<TaskModalProps> = ({ isOpen, task, initialClien
             <div>
               <label className="block text-xs font-bold text-slate-800 dark:text-slate-200 mb-1">Target Due Date</label>
               <input
+                key={`task-due-date-${task?.id || 'new'}-${isOpen}`}
+                ref={dueDateInputRef}
                 type="date"
-                value={dueDate}
+                defaultValue={dueDate}
                 onChange={(e) => {
                   const newDate = e.target.value;
                   setDueDate(newDate);
-                  if ((frequency === 'MONTHLY' || frequency === 'QUARTERLY') && newDate) {
+                  if ((effectiveFrequency === 'MONTHLY' || effectiveFrequency === 'QUARTERLY') && newDate) {
                     const day = parseInt(newDate.split('-')[2] || '0', 10);
                     if (day > 0) {
                       setDueDayOrDate(Math.max(1, day - 5).toString());
                     }
-                  } else if (frequency === 'DAILY') {
+                  } else if (effectiveFrequency === 'DAILY') {
                     setDueDayOrDate('Daily');
                   }
                 }}
+                onBlur={(e) => setDueDate(e.target.value)}
                 className="w-full px-3.5 py-2 rounded-xl bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white text-xs font-mono"
               />
+              {recurrenceMode === 'REPEATED' && nextAutoDueDate && (
+                <p className="text-[10px] font-mono text-blue-600 dark:text-blue-400 font-bold mt-1">
+                  🔁 Next Auto-Setup: {nextAutoDueDate}
+                </p>
+              )}
             </div>
 
             <div>

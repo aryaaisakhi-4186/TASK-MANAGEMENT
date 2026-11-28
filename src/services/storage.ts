@@ -1,6 +1,6 @@
 import { Client, TaskItem, UserProfile, ExtraWorkItem, DocumentItem, AuditLog, SystemSettings, AttendanceRecord, AIMemoryItem, GuestLead } from '../types';
 import { SEED_CLIENTS, SEED_TASKS, SEED_TEAM_MEMBERS, SEED_EXTRA_WORK, SEED_DOCUMENTS, SEED_AUDIT_LOGS, INITIAL_SYSTEM_SETTINGS } from '../data/seedData';
-import { resolveClientApplicability, isTaskAllowedForClientTaxIds, generateMissingTasksForClientTaxIds } from '../utils/complianceApplicability';
+import { resolveClientApplicability, isTaskAllowedForClientTaxIds, generateMissingTasksForClientTaxIds, computeNextCycleDueDate, isTaskRepeated } from '../utils/complianceApplicability';
 
 const KEYS = {
   CLIENTS: 'taskvaani_clients_v1',
@@ -15,6 +15,7 @@ const KEYS = {
   THEME: 'taskvaani_theme_v1',
   CLIENT_REMINDERS: 'taskvaani_client_reminders_v1',
   AI_LEARNED_MEMORY: 'taskvaani_ai_learned_memory_v1',
+  AI_RECURRING_TEMPLATES: 'taskvaani_ai_recurring_task_templates_v1',
   GUEST_LEADS: 'taskvaani_guest_leads_v1',
   ADMIN_PASSWORD: 'taskvaani_admin_master_password_v1',
   DELETED_TEAM_IDS: 'taskvaani_deleted_team_ids_v1',
@@ -182,9 +183,77 @@ export const deduplicateTasks = (taskList: TaskItem[], currentClients?: Client[]
         }
       }
     }
+
+    // Restore any CA CompliBot AI remembered Repeated compliance tasks if missing
+    const savedRecurringTemplates = safeGet<TaskItem[]>(KEYS.AI_RECURRING_TEMPLATES, []);
+    for (const tpl of savedRecurringTemplates) {
+      if (!tpl || !tpl.title || !isTaskRepeated(tpl)) continue;
+      if (deletedTaskSet.has(tpl.id)) continue;
+      const matchedClient =
+        (tpl.clientId ? clientByIdMap.get(tpl.clientId) : undefined) ||
+        (tpl.clientName ? clientByNameMap.get(normalizeTaskKey(tpl.clientName)) : undefined);
+      if (!matchedClient) continue;
+      const sig = `sig:${matchedClient.id}::${normalizeTaskKey(tpl.title)}`;
+      if (deletedTaskSet.has(sig)) continue;
+      if (!isTaskAllowedForClientTaxIds(tpl, matchedClient)) continue;
+
+      const normTitle = normalizeTaskKey(tpl.title);
+      const normCategory = normalizeTaskKey(tpl.category);
+      const normDate = normalizeTaskKey(tpl.dueDate || tpl.dueDayOrDate || tpl.financialYear);
+      const isMonthly = tpl.frequency === 'MONTHLY' || normTitle.includes('monthly') || normTitle.includes('gstr') || normTitle.includes('challan 281');
+      const dateKey = isMonthly ? '' : `::${normDate}`;
+      const compositeKey = `${normalizeTaskKey(matchedClient.tradeName) || normalizeTaskKey(matchedClient.id)}::${normCategory}::${normTitle}${dateKey}`;
+
+      if (!uniqueMap.has(compositeKey)) {
+        const nextDue = tpl.status === 'DONE'
+          ? computeNextCycleDueDate(tpl.dueDate, tpl.frequency, tpl.dueDayOrDate)
+          : tpl.dueDate;
+        uniqueMap.set(compositeKey, {
+          ...tpl,
+          clientId: matchedClient.id,
+          clientName: matchedClient.tradeName,
+          status: 'PENDING',
+          dueDate: nextDue,
+          recurrenceMode: 'REPEATED',
+          isRecurring: true,
+          nextAutoScheduledDate: computeNextCycleDueDate(nextDue, tpl.frequency, tpl.dueDayOrDate),
+        });
+      }
+    }
   }
 
-  return Array.from(uniqueMap.values());
+  // CA CompliBot AI Automatic Next-Due-Date Rollover for Repeated Tasks:
+  // If a REPEATED task was marked DONE on a previous day and its dueDate has passed, automatically roll it over to the Next Due Date as PENDING
+  const todayIso = new Date().toISOString().split('T')[0];
+  const finalTasks = Array.from(uniqueMap.values()).map(t => {
+    const repeated = isTaskRepeated(t);
+    const nextSched = repeated ? computeNextCycleDueDate(t.dueDate, t.frequency, t.dueDayOrDate) : undefined;
+    if (repeated && t.status === 'DONE' && t.dueDate && t.dueDate < todayIso) {
+      const completedDateOnly = t.completedAt ? t.completedAt.split('T')[0] : '';
+      // If completed before today (or no completedAt timestamp), automatically setup for next due date!
+      if (!completedDateOnly || completedDateOnly < todayIso) {
+        const rolledDue = computeNextCycleDueDate(t.dueDate, t.frequency, t.dueDayOrDate);
+        return {
+          ...t,
+          status: 'PENDING' as const,
+          lastCompletedDueDate: t.dueDate,
+          dueDate: rolledDue,
+          nextAutoScheduledDate: computeNextCycleDueDate(rolledDue, t.frequency, t.dueDayOrDate),
+          completionCycleCount: (t.completionCycleCount || 0) + 1,
+          completedAt: undefined,
+          completedBy: undefined,
+        };
+      }
+    }
+    return {
+      ...t,
+      recurrenceMode: repeated ? ('REPEATED' as const) : ('ONE_TIME' as const),
+      isRecurring: repeated,
+      nextAutoScheduledDate: nextSched,
+    };
+  });
+
+  return finalTasks;
 };
 
 /**
@@ -814,6 +883,79 @@ export const StorageService = {
   },
   clearLearnedMemory: () => {
     StorageService.saveLearnedMemory([]);
+  },
+
+  // CA CompliBot AI Recurring Compliance Task Templates Memory
+  getRecurringTaskTemplates: (): TaskItem[] => {
+    return safeGet<TaskItem[]>(KEYS.AI_RECURRING_TEMPLATES, []);
+  },
+  saveRecurringTaskTemplate: (task: TaskItem) => {
+    if (!task || !task.title) return;
+    if (!isTaskRepeated(task)) {
+      StorageService.removeRecurringTaskTemplate(task.id, task.clientId, task.title);
+      return;
+    }
+    const list = safeGet<TaskItem[]>(KEYS.AI_RECURRING_TEMPLATES, []);
+    const normTitle = normalizeTaskKey(task.title);
+    const normClient = normalizeTaskKey(task.clientId || task.clientName);
+    const sigId = `mem-rec-${normClient}-${normTitle}`;
+    const nextDue = computeNextCycleDueDate(task.dueDate, task.frequency, task.dueDayOrDate);
+
+    const enriched: TaskItem = {
+      ...task,
+      recurrenceMode: 'REPEATED',
+      isRecurring: true,
+      nextAutoScheduledDate: nextDue,
+    };
+
+    const existingIdx = list.findIndex(item =>
+      item.id === task.id ||
+      (normalizeTaskKey(item.clientId || item.clientName) === normClient && normalizeTaskKey(item.title) === normTitle)
+    );
+
+    if (existingIdx >= 0) {
+      list[existingIdx] = enriched;
+    } else {
+      list.unshift(enriched);
+    }
+    safeSet(KEYS.AI_RECURRING_TEMPLATES, list);
+
+    // Also store in CA CompliBot AI Learned Memory so it is visible in 🧠 AI Memory Hub
+    const memList = StorageService.getLearnedMemory();
+    const memEntry: AIMemoryItem = {
+      id: sigId,
+      category: 'CLIENT_RULE',
+      topic: `🔁 Auto-Repeat Task: ${task.clientName}`,
+      content: `"${task.title}" [${task.frequency}] • Due Rule: ${task.dueDayOrDate} • Current Due: ${task.dueDate} → CA CompliBot AI Next Auto-Setup Due Date: ${nextDue}`,
+      source: 'USER_CHAT',
+      learnedAt: new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })
+    };
+    const memIdx = memList.findIndex(m => m.id === sigId);
+    if (memIdx >= 0) {
+      memList[memIdx] = memEntry;
+      StorageService.saveLearnedMemory(memList);
+    } else {
+      StorageService.saveLearnedMemory([memEntry, ...memList]);
+    }
+  },
+  removeRecurringTaskTemplate: (taskId: string, clientId?: string, title?: string) => {
+    const list = safeGet<TaskItem[]>(KEYS.AI_RECURRING_TEMPLATES, []);
+    const normTitle = title ? normalizeTaskKey(title) : '';
+    const normClient = clientId ? normalizeTaskKey(clientId) : '';
+    const filtered = list.filter(item => {
+      if (item.id === taskId) return false;
+      if (normClient && normTitle && normalizeTaskKey(item.clientId || item.clientName) === normClient && normalizeTaskKey(item.title) === normTitle) {
+        return false;
+      }
+      return true;
+    });
+    safeSet(KEYS.AI_RECURRING_TEMPLATES, filtered);
+
+    if (normClient && normTitle) {
+      const sigId = `mem-rec-${normClient}-${normTitle}`;
+      const memList = StorageService.getLearnedMemory().filter(m => m.id !== sigId);
+      StorageService.saveLearnedMemory(memList);
+    }
   },
   // Reset to initial seed data (App Reset)
   resetToDefaults: () => {

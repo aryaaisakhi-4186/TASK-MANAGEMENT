@@ -135,6 +135,8 @@ export type TaskFrequency = 'DAILY' | 'WEEKLY' | 'MONTHLY' | 'QUARTERLY' | 'YEAR
 export type TaskStatus = 'PENDING' | 'IN_PROGRESS' | 'DONE' | 'NOT_APPLICABLE';
 export type ComplianceCategory = 'GST' | 'TDS' | 'INCOME_TAX' | 'ROC' | 'AUDIT' | 'BOOKKEEPING' | 'PF_ESIC' | 'ADVANCE_TAX' | 'VAT';
 
+export type TaskRecurrenceMode = 'REPEATED' | 'ONE_TIME';
+
 export interface TaskItem {
   id: string;
   clientId: string;
@@ -143,6 +145,8 @@ export interface TaskItem {
   description?: string;
   category: ComplianceCategory;
   frequency: TaskFrequency;
+  recurrenceMode?: TaskRecurrenceMode; // 'REPEATED' (AI Auto-Repeat on Next Due Date) vs 'ONE_TIME'
+  isRecurring?: boolean;               // true if Repeated, false if One-Time
   dueDayOrDate: string;
   dueDate: string;
   status: TaskStatus;
@@ -151,6 +155,9 @@ export interface TaskItem {
   priority: TaskPriority;
   completedAt?: string;
   completedBy?: string;
+  lastCompletedDueDate?: string;       // Previous due date completed before AI auto-rollover
+  nextAutoScheduledDate?: string;      // Next due date computed by CA CompliBot AI
+  completionCycleCount?: number;       // Number of recurring cycles completed
   notes?: string;
   financialYear: string;
   period?: string;

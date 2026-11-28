@@ -25,9 +25,10 @@ import { GlassCard } from '../common/GlassCard';
 import { useTasks } from '../../context/TaskContext';
 import { useAuth } from '../../context/AuthContext';
 import { TaskItem, TaskPriority, TaskStatus, Client } from '../../types';
+import { computeNextCycleDueDate, isTaskRepeated } from '../../utils/complianceApplicability';
 
 export const TodayTomorrowFocus: React.FC<{ onOpenTaskModal: (task: TaskItem) => void }> = ({ onOpenTaskModal }) => {
-  const { tasks, clients, updateTaskStatus, addTask } = useTasks();
+  const { tasks, clients, updateTaskStatus, addTask, rollTaskToNextDueDate, autoSetupNextCycleRecurringTasks } = useTasks();
   const { currentRole, currentUser } = useAuth();
   
   const [activeFilter, setActiveFilter] = useState<'ALL' | 'CRITICAL' | 'PENDING' | 'IN_PROGRESS'>('ALL');
@@ -317,17 +318,34 @@ export const TodayTomorrowFocus: React.FC<{ onOpenTaskModal: (task: TaskItem) =>
 
         {/* Category & Status Filter Controls */}
         <div className="flex flex-wrap items-center gap-1.5 justify-end">
-          {/* Frequency Dropdown (Monthly / Quarterly / Yearly) */}
+          {/* Frequency Dropdown (Monthly / Quarterly / Yearly / One-Time) */}
           <select
             value={selectedFrequency}
             onChange={(e) => setSelectedFrequency(e.target.value)}
             className="px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 text-xs font-semibold focus:border-amber-500 focus:outline-none shadow-xs"
           >
             <option value="ALL">All Frequencies</option>
-            <option value="MONTHLY">Monthly</option>
-            <option value="QUARTERLY">Quarterly</option>
-            <option value="YEARLY">Yearly</option>
+            <option value="MONTHLY">Monthly (Repeated)</option>
+            <option value="QUARTERLY">Quarterly (Repeated)</option>
+            <option value="YEARLY">Yearly (Repeated)</option>
+            <option value="ONE_TIME">One-Time Only</option>
           </select>
+
+          <button
+            type="button"
+            onClick={() => {
+              const count = autoSetupNextCycleRecurringTasks();
+              if (count > 0) {
+                alert(`🤖 CA CompliBot AI:\n${count} Completed Repeated Compliance Task(s) ko unki Next Statutory Due Date par automatic PENDING setup kar diya gaya hai!`);
+              } else {
+                alert('🤖 CA CompliBot AI:\nSabhi Repeated Compliance Tasks already apni active Due Date par setup hain. Jab koi Repeated task DONE hoga, AI use next due date par automatic setup kar dega!');
+              }
+            }}
+            title="CA CompliBot AI: Auto-setup completed Repeated tasks for their Next Due Date"
+            className="px-2.5 py-1.5 rounded-xl bg-blue-600/15 hover:bg-blue-600 text-blue-700 dark:text-blue-300 hover:text-white border border-blue-500/30 text-[11px] font-bold transition-all cursor-pointer shadow-xs"
+          >
+            🔁 AI Next-Due Setup
+          </button>
 
           {/* Category Dropdown */}
           <select
@@ -512,19 +530,26 @@ export const TodayTomorrowFocus: React.FC<{ onOpenTaskModal: (task: TaskItem) =>
                       <td className="p-3 font-mono">
                         <div className="flex flex-wrap items-center gap-1.5 mb-0.5">
                           <span className={`px-1.5 py-0.2 rounded text-[9px] font-bold uppercase tracking-wide border ${
-                            (task.frequency || 'MONTHLY') === 'YEARLY'
+                            !isTaskRepeated(task)
+                              ? 'bg-amber-500/15 text-amber-800 dark:text-amber-300 border-amber-500/30'
+                              : (task.frequency || 'MONTHLY') === 'YEARLY'
                               ? 'bg-purple-500/15 text-purple-700 dark:text-purple-300 border-purple-500/30'
                               : (task.frequency || 'MONTHLY') === 'QUARTERLY'
                               ? 'bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 border-cyan-500/30'
                               : 'bg-blue-500/15 text-blue-700 dark:text-blue-300 border-blue-500/30'
                           }`}>
-                            {task.frequency || 'MONTHLY'}
+                            {isTaskRepeated(task) ? `🔁 ${task.frequency || 'MONTHLY'}` : '1️⃣ ONE-TIME'}
                           </span>
                           <span className="font-bold text-slate-900 dark:text-white flex items-center gap-1">
                             <Calendar size={11} className="text-amber-500" /> Rule: {task.dueDayOrDate}
                           </span>
                         </div>
                         <p className="text-[10px] text-slate-500">{task.dueDate}</p>
+                        {isTaskRepeated(task) && (
+                          <p className="text-[9px] text-blue-600 dark:text-blue-400 font-semibold">
+                            Next: {task.nextAutoScheduledDate || computeNextCycleDueDate(task.dueDate, task.frequency, task.dueDayOrDate)}
+                          </p>
+                        )}
                       </td>
 
                       {/* Assigned Staff */}
@@ -546,7 +571,7 @@ export const TodayTomorrowFocus: React.FC<{ onOpenTaskModal: (task: TaskItem) =>
                       {/* Actions (Mark Done / Copy / Open Modal) */}
                       <td className="p-3 text-right">
                         <div className="flex items-center justify-end gap-1.5">
-                          {task.status !== 'DONE' && (
+                          {task.status !== 'DONE' ? (
                             <button
                               onClick={() => updateTaskStatus(task.id, 'DONE', currentUser?.name || 'Staff')}
                               title="Mark this task as completed"
@@ -554,7 +579,15 @@ export const TodayTomorrowFocus: React.FC<{ onOpenTaskModal: (task: TaskItem) =>
                             >
                               ✓ Done
                             </button>
-                          )}
+                          ) : isTaskRepeated(task) ? (
+                            <button
+                              onClick={() => rollTaskToNextDueDate(task.id)}
+                              title="CA CompliBot AI: Setup this Repeated task for its Next Statutory Due Date"
+                              className="px-2 py-1 rounded-lg bg-blue-500/15 hover:bg-blue-600 text-blue-700 dark:text-blue-300 hover:text-white text-[10px] font-bold transition-all border border-blue-500/30 cursor-pointer"
+                            >
+                              🔁 Next Due
+                            </button>
+                          ) : null}
                           <button
                             onClick={() => {
                               addTask({
