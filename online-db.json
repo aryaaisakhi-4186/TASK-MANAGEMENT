@@ -5908,24 +5908,6 @@
       "assignedClientIds": []
     },
     {
-      "id": "team-8",
-      "name": "ISHAN",
-      "role": "TEAM",
-      "designation": "Data Entry & Return Operator",
-      "phone": "+91 9039868172",
-      "email": "ishan@aryaassociates.in",
-      "assignedClientIds": []
-    },
-    {
-      "id": "team-9",
-      "name": "VIJAY",
-      "role": "TEAM",
-      "designation": "Accounts & Tax Specialist",
-      "phone": "+91 9407884781",
-      "email": "vijay@aryaassociates.in",
-      "assignedClientIds": []
-    },
-    {
       "id": "team-10",
       "name": "SANTOSH",
       "role": "TEAM",
@@ -5959,6 +5941,6 @@
   },
   "guestLeads": [],
   "firebaseConfig": null,
-  "updatedAt": "2026-11-12T15:44:22.145Z",
+  "updatedAt": "2026-11-28T13:29:06.231Z",
   "updatedAtIST": "1/11/2026, 9:07:16 pm"
 }
