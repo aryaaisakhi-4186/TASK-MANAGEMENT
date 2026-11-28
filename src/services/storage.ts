@@ -1,6 +1,6 @@
 import { Client, TaskItem, UserProfile, ExtraWorkItem, DocumentItem, AuditLog, SystemSettings, AttendanceRecord, AIMemoryItem, GuestLead } from '../types';
 import { SEED_CLIENTS, SEED_TASKS, SEED_TEAM_MEMBERS, SEED_EXTRA_WORK, SEED_DOCUMENTS, SEED_AUDIT_LOGS, INITIAL_SYSTEM_SETTINGS } from '../data/seedData';
-import { resolveClientApplicability, isTaskAllowedForClientTaxIds, generateMissingTasksForClientTaxIds, computeNextCycleDueDate, isTaskRepeated } from '../utils/complianceApplicability';
+import { resolveClientApplicability, isTaskAllowedForClientTaxIds, generateMissingTasksForClientTaxIds, computeNextCycleDueDate, isTaskRepeated, computeAutoCreateTriggerInfo } from '../utils/complianceApplicability';
 
 const KEYS = {
   CLIENTS: 'taskvaani_clients_v1',
@@ -222,16 +222,18 @@ export const deduplicateTasks = (taskList: TaskItem[], currentClients?: Client[]
     }
   }
 
-  // CA CompliBot AI Automatic Next-Due-Date Rollover for Repeated Tasks:
-  // If a REPEATED task was marked DONE on a previous day and its dueDate has passed, automatically roll it over to the Next Due Date as PENDING
-  const todayIso = new Date().toISOString().split('T')[0];
+  // CA CompliBot AI Frequency-Based Automatic Task Creation / Rollover for Repeated Tasks:
+  // - DAILY     -> Automatically re-created at Midnight (00:00 AM of next day)
+  // - WEEKLY    -> Automatically re-created on Week-End Last Date (Sunday)
+  // - MONTHLY   -> Automatically re-created on Month-End Last Date (28th/29th/30th/31st)
+  // - QUARTERLY -> Automatically re-created on Quarter-End Last Date (30 Jun / 30 Sep / 31 Dec / 31 Mar)
+  // - YEARLY    -> Automatically re-created on Financial Year-End Last Date (31 Mar)
   const finalTasks = Array.from(uniqueMap.values()).map(t => {
     const repeated = isTaskRepeated(t);
     const nextSched = repeated ? computeNextCycleDueDate(t.dueDate, t.frequency, t.dueDayOrDate) : undefined;
-    if (repeated && t.status === 'DONE' && t.dueDate && t.dueDate < todayIso) {
-      const completedDateOnly = t.completedAt ? t.completedAt.split('T')[0] : '';
-      // If completed before today (or no completedAt timestamp), automatically setup for next due date!
-      if (!completedDateOnly || completedDateOnly < todayIso) {
+    if (repeated && t.status === 'DONE') {
+      const triggerInfo = computeAutoCreateTriggerInfo(t.dueDate, t.frequency, t.completedAt);
+      if (triggerInfo.shouldAutoCreateNow) {
         const rolledDue = computeNextCycleDueDate(t.dueDate, t.frequency, t.dueDayOrDate);
         return {
           ...t,
@@ -931,12 +933,13 @@ export const StorageService = {
     safeSet(KEYS.AI_RECURRING_TEMPLATES, list);
 
     // Also store in CA CompliBot AI Learned Memory so it is visible in 🧠 AI Memory Hub
+    const triggerInfo = computeAutoCreateTriggerInfo(task.dueDate, task.frequency, task.completedAt);
     const memList = StorageService.getLearnedMemory();
     const memEntry: AIMemoryItem = {
       id: sigId,
       category: 'CLIENT_RULE',
       topic: `🔁 Auto-Repeat Task: ${task.clientName}`,
-      content: `"${task.title}" [${task.frequency}] • Due Rule: ${task.dueDayOrDate} • Current Due: ${task.dueDate} → CA CompliBot AI Next Auto-Setup Due Date: ${nextDue}`,
+      content: `"${task.title}" [${task.frequency}] • Due Rule: ${task.dueDayOrDate} • Auto-Create Trigger: ${triggerInfo.triggerShortLabel} → Next Due Date: ${nextDue}`,
       source: 'USER_CHAT',
       learnedAt: new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })
     };

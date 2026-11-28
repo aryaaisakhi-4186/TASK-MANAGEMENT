@@ -3,7 +3,7 @@ import { useTasks } from '../../context/TaskContext';
 import { useAuth } from '../../context/AuthContext';
 import { TaskItem, TaskStatus, Client, ComplianceApplicabilityKey } from '../../types';
 import { GoogleDriveService } from '../../services/googleDriveService';
-import { COMPLIANCE_APPLICABILITY_ITEMS, resolveClientApplicability, computeNextCycleDueDate, isTaskRepeated } from '../../utils/complianceApplicability';
+import { COMPLIANCE_APPLICABILITY_ITEMS, resolveClientApplicability, computeNextCycleDueDate, isTaskRepeated, computeAutoCreateTriggerInfo } from '../../utils/complianceApplicability';
 import { 
   CalendarCheck2, 
   Copy, 
@@ -1060,7 +1060,7 @@ export const TaskMatrixGrid: React.FC<{
                                   <p className="text-[10px] text-slate-500 mt-0.5">Rule: {task.dueDayOrDate} • {task.dueDate}</p>
                                   {isTaskRepeated(task) && (
                                     <p className="text-[9px] text-blue-600 dark:text-blue-400 font-semibold">
-                                      Next Due: {task.nextAutoScheduledDate || computeNextCycleDueDate(task.dueDate, task.frequency, task.dueDayOrDate)}
+                                      Auto-Create: {computeAutoCreateTriggerInfo(task.dueDate, task.frequency, task.completedAt).triggerShortLabel}
                                     </p>
                                   )}
                                 </td>

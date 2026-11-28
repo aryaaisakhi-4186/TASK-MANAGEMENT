@@ -6,7 +6,7 @@ import { X, Calendar, Copy, User, Tag, Clock, AlertTriangle, CheckCircle2, Repea
 import { GlassCard } from '../common/GlassCard';
 import { useEscapeKey } from '../../hooks/useEscapeKey';
 import { toIsoDateForInput } from '../../utils/masterImportExport';
-import { computeNextCycleDueDate, isTaskRepeated } from '../../utils/complianceApplicability';
+import { computeNextCycleDueDate, isTaskRepeated, computeAutoCreateTriggerInfo } from '../../utils/complianceApplicability';
 
 interface TaskModalProps {
   isOpen: boolean;
@@ -84,6 +84,9 @@ export const TaskModal: React.FC<TaskModalProps> = ({ isOpen, task, initialClien
   const effectiveFrequency: TaskFrequency = recurrenceMode === 'ONE_TIME' ? 'ONE_TIME' : (frequency === 'ONE_TIME' ? 'MONTHLY' : frequency);
   const nextAutoDueDate = recurrenceMode === 'REPEATED'
     ? computeNextCycleDueDate(dueDate, effectiveFrequency, dueDayOrDate)
+    : undefined;
+  const autoCreateTriggerInfo = recurrenceMode === 'REPEATED'
+    ? computeAutoCreateTriggerInfo(dueDate, effectiveFrequency)
     : undefined;
 
   const handleSelectRecurrenceTab = (mode: TaskRecurrenceMode) => {
@@ -209,8 +212,14 @@ export const TaskModal: React.FC<TaskModalProps> = ({ isOpen, task, initialClien
             {recurrenceMode === 'REPEATED' ? (
               <div className="p-2.5 rounded-xl bg-blue-500/10 border border-blue-500/30 text-blue-800 dark:text-blue-300 text-[11px] flex items-start gap-2">
                 <Bot size={16} className="text-blue-600 dark:text-blue-400 shrink-0 mt-0.5" />
-                <div>
-                  <span className="font-bold">🤖 CA CompliBot AI Memory Active:</span> Is task ko AI yaad rakhega aur complete hone / agli cycle aane par <strong>Next Due Date ({nextAutoDueDate})</strong> ke liye automatic wapas <strong>PENDING</strong> setup kar dega.
+                <div className="space-y-0.5">
+                  <div>
+                    <span className="font-bold">🤖 CA CompliBot AI Auto-Create Schedule ({effectiveFrequency}):</span>{' '}
+                    <strong>{autoCreateTriggerInfo?.triggerRuleDescription}</strong>
+                  </div>
+                  <div className="text-[10px] font-mono text-blue-700 dark:text-blue-300">
+                    • Auto-Create Trigger: <strong>{autoCreateTriggerInfo?.triggerShortLabel}</strong> → Next Statutory Due Date: <strong>{nextAutoDueDate}</strong>
+                  </div>
                 </div>
               </div>
             ) : (

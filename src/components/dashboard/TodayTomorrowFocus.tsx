@@ -28,7 +28,7 @@ import { GlassCard } from '../common/GlassCard';
 import { useTasks } from '../../context/TaskContext';
 import { useAuth } from '../../context/AuthContext';
 import { TaskItem, TaskPriority, TaskStatus, Client } from '../../types';
-import { computeNextCycleDueDate, isTaskRepeated } from '../../utils/complianceApplicability';
+import { computeNextCycleDueDate, isTaskRepeated, computeAutoCreateTriggerInfo } from '../../utils/complianceApplicability';
 import { exportTasksToExcel } from '../../utils/excelExport';
 import { PDFService } from '../../services/pdfService';
 
@@ -592,7 +592,7 @@ export const TodayTomorrowFocus: React.FC<{ onOpenTaskModal: (task: TaskItem | '
                         <p className="text-[10px] text-slate-500">{task.dueDate}</p>
                         {isTaskRepeated(task) && (
                           <p className="text-[9px] text-blue-600 dark:text-blue-400 font-semibold">
-                            Next: {task.nextAutoScheduledDate || computeNextCycleDueDate(task.dueDate, task.frequency, task.dueDayOrDate)}
+                            Auto: {computeAutoCreateTriggerInfo(task.dueDate, task.frequency, task.completedAt).triggerShortLabel}
                           </p>
                         )}
                       </td>

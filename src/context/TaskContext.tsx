@@ -6,7 +6,7 @@ import { OnlineDataService } from '../services/onlineDataService';
 import { AudioService } from '../services/audioService';
 import { GoogleDriveService } from '../services/googleDriveService';
 import { detectEntityCategoryFromPANAndGSTIN, ParsedClientRow, findMatchingClientIndex } from '../utils/masterImportExport';
-import { resolveClientApplicability, generateMissingTasksForClientTaxIds, computeNextCycleDueDate, isTaskRepeated } from '../utils/complianceApplicability';
+import { resolveClientApplicability, generateMissingTasksForClientTaxIds, computeNextCycleDueDate, isTaskRepeated, computeAutoCreateTriggerInfo } from '../utils/complianceApplicability';
 import { useAuth } from './AuthContext';
 import { SEED_CLIENTS, SEED_TASKS, SEED_EXTRA_WORK, SEED_DOCUMENTS } from '../data/seedData';
 
@@ -627,6 +627,39 @@ export const TaskProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setTasks(syncedTasks);
       StorageService.saveTasks(syncedTasks);
     }
+
+    // Live Background Watcher for Midnight (Daily Tasks) & Month-End / Quarter-End / Year-End Auto-Creation
+    const autoCreateWatcher = setInterval(() => {
+      setTasks(prevTasks => {
+        let changed = false;
+        const nextTasks = prevTasks.map(t => {
+          if (!isTaskRepeated(t) || t.status !== 'DONE') return t;
+          const info = computeAutoCreateTriggerInfo(t.dueDate, t.frequency, t.completedAt);
+          if (info.shouldAutoCreateNow) {
+            changed = true;
+            const nextDue = computeNextCycleDueDate(t.dueDate, t.frequency, t.dueDayOrDate);
+            return {
+              ...t,
+              status: 'PENDING' as const,
+              lastCompletedDueDate: t.dueDate,
+              dueDate: nextDue,
+              nextAutoScheduledDate: computeNextCycleDueDate(nextDue, t.frequency, t.dueDayOrDate),
+              completionCycleCount: (t.completionCycleCount || 0) + 1,
+              completedAt: undefined,
+              completedBy: undefined,
+            };
+          }
+          return t;
+        });
+        if (changed) {
+          StorageService.saveTasks(nextTasks);
+          return nextTasks;
+        }
+        return prevTasks;
+      });
+    }, 60000);
+
+    return () => clearInterval(autoCreateWatcher);
   }, []);
 
   // Clients

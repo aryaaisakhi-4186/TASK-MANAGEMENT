@@ -75,6 +75,145 @@ export function computeNextCycleDueDate(
   return `${nextYear}-${String(nextMonth).padStart(2, '0')}-${String(clampedDay).padStart(2, '0')}`;
 }
 
+/**
+ * Computes the exact Frequency-Based Automatic Task Creation Schedule for a Repeated Compliance Task:
+ * - DAILY     -> Created at Midnight (00:00 AM of next day)
+ * - WEEKLY    -> Created on Week-End Last Date (Sunday)
+ * - MONTHLY   -> Created on Month-End Last Date (28th/29th/30th/31st of the month)
+ * - QUARTERLY -> Created on Quarter-End Last Date (30 Jun / 30 Sep / 31 Dec / 31 Mar)
+ * - YEARLY    -> Created on Financial Year-End Last Date (31 Mar)
+ */
+export function computeAutoCreateTriggerInfo(
+  currentDueDate?: string | null,
+  frequency: TaskFrequency = 'MONTHLY',
+  completedAt?: string | null
+): {
+  triggerDateIso: string;
+  triggerShortLabel: string;
+  triggerRuleDescription: string;
+  shouldAutoCreateNow: boolean;
+} {
+  const now = new Date();
+  const todayIso = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+  const completedDay = completedAt ? completedAt.split('T')[0] : '';
+  const dueDay = (currentDueDate || '').trim().substring(0, 10);
+
+  // Use the later of completedDay and dueDay (or todayIso if neither valid) as the cycle anchor
+  let anchorIso = todayIso;
+  if (/^\d{4}-\d{2}-\d{2}$/.test(completedDay) && /^\d{4}-\d{2}-\d{2}$/.test(dueDay)) {
+    anchorIso = completedDay > dueDay ? completedDay : dueDay;
+  } else if (/^\d{4}-\d{2}-\d{2}$/.test(completedDay)) {
+    anchorIso = completedDay;
+  } else if (/^\d{4}-\d{2}-\d{2}$/.test(dueDay)) {
+    anchorIso = dueDay;
+  }
+
+  const parts = anchorIso.split('-');
+  const y = parseInt(parts[0], 10) || now.getFullYear();
+  const m = parseInt(parts[1], 10) || (now.getMonth() + 1); // 1-12
+  const d = parseInt(parts[2], 10) || now.getDate();
+
+  if (frequency === 'DAILY') {
+    // Next Midnight (00:00 AM of the next calendar day after completion/anchor)
+    const refForDaily = /^\d{4}-\d{2}-\d{2}$/.test(completedDay) ? completedDay : anchorIso;
+    const dp = refForDaily.split('-').map(n => parseInt(n, 10));
+    const nextDt = new Date(Date.UTC(dp[0], dp[1] - 1, dp[2] + 1));
+    const triggerDateIso = nextDt.toISOString().split('T')[0];
+    const shouldAutoCreateNow = Boolean(completedDay && todayIso >= triggerDateIso) || (!completedDay && todayIso > anchorIso);
+
+    return {
+      triggerDateIso,
+      triggerShortLabel: `Midnight 00:00 (${triggerDateIso})`,
+      triggerRuleDescription: `Daily Task: Har roz Midnight (12:00 AM • ${triggerDateIso}) ko naya task automatic create hoga`,
+      shouldAutoCreateNow,
+    };
+  }
+
+  if (frequency === 'WEEKLY') {
+    const dt = new Date(Date.UTC(y, m - 1, d));
+    const dayOfWeek = dt.getUTCDay(); // 0 = Sunday
+    const daysUntilSunday = dayOfWeek === 0 ? 0 : 7 - dayOfWeek;
+    const sunDt = new Date(Date.UTC(y, m - 1, d + daysUntilSunday));
+    const triggerDateIso = sunDt.toISOString().split('T')[0];
+    const shouldAutoCreateNow =
+      (Boolean(completedDay) && ((todayIso >= triggerDateIso && completedDay < triggerDateIso) || todayIso > triggerDateIso)) ||
+      (!completedDay && todayIso > triggerDateIso);
+
+    return {
+      triggerDateIso,
+      triggerShortLabel: `Week-End (${triggerDateIso})`,
+      triggerRuleDescription: `Weekly Task: Week-End Last Date (Sunday • ${triggerDateIso}) ko naya task automatic create hoga`,
+      shouldAutoCreateNow,
+    };
+  }
+
+  if (frequency === 'MONTHLY') {
+    // Month-End Last Date of the cycle month (28/29/30/31)
+    const lastDayOfMonth = new Date(Date.UTC(y, m, 0)).getUTCDate();
+    const triggerDateIso = `${y}-${String(m).padStart(2, '0')}-${String(lastDayOfMonth).padStart(2, '0')}`;
+    const shouldAutoCreateNow =
+      (Boolean(completedDay) && ((todayIso >= triggerDateIso && completedDay < triggerDateIso) || todayIso > triggerDateIso)) ||
+      (!completedDay && todayIso > triggerDateIso);
+
+    return {
+      triggerDateIso,
+      triggerShortLabel: `Month-End (${triggerDateIso})`,
+      triggerRuleDescription: `Monthly Task: Month-End Last Date (${triggerDateIso}) ko agle mahine ka task automatic create hoga`,
+      shouldAutoCreateNow,
+    };
+  }
+
+  if (frequency === 'QUARTERLY') {
+    // Indian FY Quarters: Q1 -> 30 Jun, Q2 -> 30 Sep, Q3 -> 31 Dec, Q4 -> 31 Mar
+    let qMonth = 6;
+    let qDay = 30;
+    let qYear = y;
+    if (m >= 4 && m <= 6) {
+      qMonth = 6; qDay = 30;
+    } else if (m >= 7 && m <= 9) {
+      qMonth = 9; qDay = 30;
+    } else if (m >= 10 && m <= 12) {
+      qMonth = 12; qDay = 31;
+    } else {
+      qMonth = 3; qDay = 31;
+    }
+    const triggerDateIso = `${qYear}-${String(qMonth).padStart(2, '0')}-${String(qDay).padStart(2, '0')}`;
+    const shouldAutoCreateNow =
+      (Boolean(completedDay) && ((todayIso >= triggerDateIso && completedDay < triggerDateIso) || todayIso > triggerDateIso)) ||
+      (!completedDay && todayIso > triggerDateIso);
+
+    return {
+      triggerDateIso,
+      triggerShortLabel: `Quarter-End (${triggerDateIso})`,
+      triggerRuleDescription: `Quarterly Task: Quarter-End Last Date (${triggerDateIso}) ko agle quarter ka task automatic create hoga`,
+      shouldAutoCreateNow,
+    };
+  }
+
+  if (frequency === 'YEARLY') {
+    // Financial Year End: 31st March
+    const fyEndYear = m >= 4 ? y + 1 : y;
+    const triggerDateIso = `${fyEndYear}-03-31`;
+    const shouldAutoCreateNow =
+      (Boolean(completedDay) && ((todayIso >= triggerDateIso && completedDay < triggerDateIso) || todayIso > triggerDateIso)) ||
+      (!completedDay && todayIso > triggerDateIso);
+
+    return {
+      triggerDateIso,
+      triggerShortLabel: `FY-End (${triggerDateIso})`,
+      triggerRuleDescription: `Yearly Task: Financial Year-End Last Date (${triggerDateIso}) ko agle saal ka task automatic create hoga`,
+      shouldAutoCreateNow,
+    };
+  }
+
+  return {
+    triggerDateIso: anchorIso,
+    triggerShortLabel: 'One-Time Only',
+    triggerRuleDescription: 'One-Time Task: Automatic repeat nahi hoga',
+    shouldAutoCreateNow: false,
+  };
+}
+
 export const COMPLIANCE_APPLICABILITY_ITEMS: {
   key: ComplianceApplicabilityKey;
   label: string;
