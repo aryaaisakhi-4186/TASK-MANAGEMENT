@@ -318,25 +318,170 @@ export function generateMissingTasksForClientTaxIds(
   return created;
 }
 
+export function formatTurnoverShort(amount?: number | null): string {
+  if (amount === undefined || amount === null || isNaN(amount) || amount <= 0) return '';
+  if (amount >= 1_00_00_000) {
+    const cr = amount / 1_00_00_000;
+    return `₹${Number(cr.toFixed(2))} Cr`;
+  }
+  if (amount >= 1_00_000) {
+    const lac = amount / 1_00_000;
+    return `₹${Number(lac.toFixed(2))} L`;
+  }
+  return `₹${Math.round(amount).toLocaleString('en-IN')}`;
+}
+
+export function parseNaturalTurnoverToRupees(rawText: string | number): number | null {
+  if (typeof rawText === 'number') {
+    return !isNaN(rawText) && rawText >= 0 ? rawText : null;
+  }
+  const s = (rawText || '').toString().trim().toLowerCase().replace(/,/g, '');
+  if (!s) return null;
+
+  const crMatch = s.match(/(\d+(?:\.\d+)?)\s*(?:crore|crores|cr|c)\b/i);
+  if (crMatch) {
+    return Math.round(parseFloat(crMatch[1]) * 1_00_00_000);
+  }
+
+  const lakhMatch = s.match(/(\d+(?:\.\d+)?)\s*(?:lakh|lakhs|lac|lacs|l)\b/i);
+  if (lakhMatch) {
+    return Math.round(parseFloat(lakhMatch[1]) * 1_00_000);
+  }
+
+  const kMatch = s.match(/(\d+(?:\.\d+)?)\s*(?:thousand|hazar|k)\b/i);
+  if (kMatch) {
+    return Math.round(parseFloat(kMatch[1]) * 1_000);
+  }
+
+  const numMatch = s.match(/(\d+(?:\.\d+)?)/);
+  if (numMatch) {
+    const val = parseFloat(numMatch[1]);
+    return !isNaN(val) ? Math.round(val) : null;
+  }
+  return null;
+}
+
+/**
+ * CA CompliBot AI Turnover-Based Compliance Applicability Engine:
+ * - Turnover >= 5 Crore (₹5,00,00,000): E_INVOICE = ON, GSTR_9C = ON (else OFF)
+ * - Turnover >= 2 Crore (₹2,00,00,000): GSTR_9 = ON (else OFF)
+ * - Turnover >= 1 Crore (₹1,00,00,000): TDS = ON, AUDIT = ON (else OFF unless TAN/Corporate)
+ * - Turnover >= 6 Crore (₹6,00,00,000) & Last Year IT Paid < ₹1 Lakh: RULE_86B = ON (else OFF)
+ * - Turnover >= 40 Lakh (₹40,00,000) or GSTIN exists: GST = ON
+ */
+export function computeTurnoverComplianceApplicability(
+  turnoverRupees: number | undefined | null,
+  client?: Partial<Client> | null,
+  lastYearItPaid?: number | null
+): {
+  applicability: ClientComplianceApplicability;
+  onList: ComplianceApplicabilityKey[];
+  offList: ComplianceApplicabilityKey[];
+  explanation: string[];
+} {
+  const hasPan = hasValidPan(client?.pan);
+  const hasGst = hasValidGstin(client?.gstin);
+  const hasTan = hasValidTan(client?.tan);
+  const hasVat = hasValidVat(client?.vatNumber);
+  const isCorp = client?.category === 'PVT_LTD' || client?.category === 'LLP';
+  const turnover = typeof turnoverRupees === 'number' && !isNaN(turnoverRupees) ? turnoverRupees : 0;
+  const itPaid = typeof lastYearItPaid === 'number' && !isNaN(lastYearItPaid)
+    ? lastYearItPaid
+    : (client?.previousYearIncomeTaxPaid || 0);
+
+  const isAbove5Cr = turnover >= 5_00_00_000;
+  const isAbove2Cr = turnover >= 2_00_00_000;
+  const isAbove1Cr = turnover >= 1_00_00_000;
+  const isAbove6Cr = turnover >= 6_00_00_000;
+  const isAbove40L = turnover >= 40_00_000;
+
+  const applicability: ClientComplianceApplicability = {
+    AUDIT: isAbove1Cr || isCorp,
+    GST: hasGst || isAbove40L,
+    GSTR_9: isAbove2Cr,
+    GSTR_9C: isAbove5Cr,
+    TDS: isAbove1Cr || hasTan,
+    ITR: hasPan || turnover > 0,
+    VAT: hasVat,
+    E_INVOICE: isAbove5Cr,
+    RCM: isAbove5Cr || (hasGst && isCorp),
+    RULE_86B: isAbove6Cr && itPaid < 1_00_000,
+  };
+
+  const explanation: string[] = [];
+  if (isAbove5Cr) {
+    explanation.push(`Turnover ${formatTurnoverShort(turnover)} (≥ ₹5 Cr) → E-INVOICE [ON], GSTR-9C [ON], RCM [ON]`);
+  } else {
+    explanation.push(`Turnover ${formatTurnoverShort(turnover) || '₹0'} (< ₹5 Cr) → E-INVOICE [OFF], GSTR-9C [OFF]`);
+  }
+
+  if (isAbove2Cr) {
+    explanation.push(`Turnover ≥ ₹2 Cr → GSTR-9 Annual Return [ON]`);
+  } else {
+    explanation.push(`Turnover < ₹2 Cr → GSTR-9 Annual Return [OFF]`);
+  }
+
+  if (isAbove1Cr) {
+    explanation.push(`Turnover ≥ ₹1 Cr → TDS [ON] & Tax Audit 44AB [ON]`);
+  } else {
+    explanation.push(`Turnover < ₹1 Cr → TDS [${hasTan ? 'ON (TAN Saved)' : 'OFF'}], Audit [${isCorp ? 'ON (Corporate)' : 'OFF'}]`);
+  }
+
+  if (isAbove6Cr) {
+    if (itPaid >= 1_00_000) {
+      explanation.push(`Income Tax Paid ${formatTurnoverShort(itPaid)} (≥ ₹1 Lakh) → Rule 86B Exempt [OFF]`);
+    } else {
+      explanation.push(`Turnover ≥ ₹6 Cr & IT Paid < ₹1 Lakh → Rule 86B [ON]`);
+    }
+  }
+
+  const allKeys: ComplianceApplicabilityKey[] = ['AUDIT', 'GST', 'GSTR_9', 'GSTR_9C', 'TDS', 'ITR', 'VAT', 'E_INVOICE', 'RCM', 'RULE_86B'];
+  const onList = allKeys.filter(k => Boolean(applicability[k]));
+  const offList = allKeys.filter(k => !applicability[k]);
+
+  return { applicability, onList, offList, explanation };
+}
+
 export function resolveClientApplicability(client?: Partial<Client> | null): ClientComplianceApplicability {
   const hasPan = hasValidPan(client?.pan);
   const hasGst = hasValidGstin(client?.gstin);
   const hasTan = hasValidTan(client?.tan);
   const hasVat = hasValidVat(client?.vatNumber);
   const isCorp = client?.category === 'PVT_LTD' || client?.category === 'LLP';
+  const turnover = typeof client?.previousYearTurnover === 'number' && client.previousYearTurnover > 0
+    ? client.previousYearTurnover
+    : 0;
+
+  // If client has Previous Year Turnover entered, CA CompliBot AI rules auto-compute applicability
+  // while still allowing manual overrides if explicitly present on complianceApplicability
+  if (turnover > 0) {
+    const auto = computeTurnoverComplianceApplicability(turnover, client, client?.previousYearIncomeTaxPaid).applicability;
+    return {
+      AUDIT: auto.AUDIT,
+      GST: auto.GST || Boolean(client?.complianceApplicability?.GST),
+      GSTR_9: auto.GSTR_9,
+      GSTR_9C: auto.GSTR_9C,
+      TDS: auto.TDS,
+      ITR: auto.ITR,
+      VAT: auto.VAT || Boolean(client?.complianceApplicability?.VAT),
+      E_INVOICE: auto.E_INVOICE,
+      RCM: auto.RCM || Boolean(client?.complianceApplicability?.RCM),
+      RULE_86B: auto.RULE_86B,
+    };
+  }
 
   if (client?.complianceApplicability) {
     return {
       AUDIT: !!client.complianceApplicability.AUDIT,
-      GST: hasGst,
+      GST: client.complianceApplicability.GST !== undefined ? (!!client.complianceApplicability.GST || hasGst) : hasGst,
       GSTR_9: hasGst ? (client.complianceApplicability.GSTR_9 !== undefined ? !!client.complianceApplicability.GSTR_9 : false) : false,
       GSTR_9C: hasGst ? (client.complianceApplicability.GSTR_9C !== undefined ? !!client.complianceApplicability.GSTR_9C : false) : false,
-      TDS: hasTan,
-      ITR: hasPan,
-      VAT: hasVat,
-      E_INVOICE: hasGst ? !!client.complianceApplicability.E_INVOICE : false,
-      RCM: hasGst ? !!client.complianceApplicability.RCM : false,
-      RULE_86B: hasGst ? !!client.complianceApplicability.RULE_86B : false,
+      TDS: client.complianceApplicability.TDS !== undefined ? (!!client.complianceApplicability.TDS || hasTan) : hasTan,
+      ITR: client.complianceApplicability.ITR !== undefined ? (!!client.complianceApplicability.ITR || hasPan) : hasPan,
+      VAT: client.complianceApplicability.VAT !== undefined ? (!!client.complianceApplicability.VAT || hasVat) : hasVat,
+      E_INVOICE: !!client.complianceApplicability.E_INVOICE,
+      RCM: !!client.complianceApplicability.RCM,
+      RULE_86B: !!client.complianceApplicability.RULE_86B,
     };
   }
 

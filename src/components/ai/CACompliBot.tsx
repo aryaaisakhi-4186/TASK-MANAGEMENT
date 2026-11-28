@@ -58,7 +58,7 @@ const CHAT_STORAGE_KEY = 'taskvaani_agentic_ai_chat_history';
 const INITIAL_BOT_MESSAGE: ChatMessage = {
   id: '1',
   sender: 'bot',
-  text: 'Namaste! Main **TASK-VAANI Agentic AI Assistant** hoon. Main aapke kahne par app ke andar direct kaam kar sakta hoon:\n\n• **📄 GST Registration / PDF se Client Profile banana**: GST certificate (REG-06) ya PAN card ka PDF attach karein, main pehle live preview dikhaunga fir bina duplicate kiye import kar dunga.\n• **✅ Task Create & Update**: "Apex Tools ka GSTR-3B task banao" ya "Bharat Logistics ka GST done mark karo".\n• **💰 Extra Billing Record**: "Client X ka ₹15,000 ka extra ROC work record karo".\n• **⏱️ Office Shift & Lunch**: "Office login karo" / "Lunch break start karo".',
+  text: 'Namaste! Main **TASK-VAANI Agentic AI Assistant (CA CompliBot)** hoon. Main aapke kahne par app ke andar direct kaam kar sakta hoon:\n\n• **📊 Turnover-Based Auto Compliance Switch**: *"Rakhi Agency ka turnover 6 crore kar do"* (≥5 Cr par **E-Invoice & GSTR-9C** automatic ON, ≥2 Cr par **GSTR-9** ON, ≥1 Cr par **TDS & Audit** ON, aur kam hone par automatic OFF!).\n• **💰 Last Year Income Tax Paid**: *"Balaji Filling Station ka turnover 1.5 crore aur income tax paid 1.2 lakh set karo"*.\n• **📄 GST Registration / PDF se Client Profile banana**: GST certificate (REG-06) ya PAN card ka PDF attach karein.\n• **✅ Task Create & Update**: *"Apex Tools ka GSTR-3B task banao"* ya *"GST done mark karo"*.',
   timestamp: new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })
 };
 
@@ -203,11 +203,19 @@ export const CACompliBot: React.FC<{
       if (action.type === 'CREATE_CLIENT' || action.type === 'PREVIEW_CLIENT') {
         addClient(action.data);
       } else if (action.type === 'UPDATE_CLIENT') {
-        const clientId = action.data.id || action.data.matchedClientId;
-        if (clientId) {
-          updateClient(clientId, action.data);
+        if (Array.isArray(action.data?.bulkClientUpdates)) {
+          action.data.bulkClientUpdates.forEach((item: { id: string; updates: Partial<Client> }) => {
+            if (item.id && item.updates) {
+              updateClient(item.id, item.updates);
+            }
+          });
         } else {
-          addClient(action.data);
+          const clientId = action.data.id || action.data.matchedClientId;
+          if (clientId) {
+            updateClient(clientId, action.data);
+          } else {
+            addClient(action.data);
+          }
         }
       } else if (action.type === 'STORE_VAULT') {
         addDocument({
@@ -1166,16 +1174,17 @@ export const CACompliBot: React.FC<{
         {/* Suggested Quick Agentic Commands */}
         <div className="flex flex-wrap gap-1.5 py-2 border-t border-slate-200 dark:border-slate-800">
           {[
+            '🤖 Rakhi Agency ka turnover 6 crore kar do (Auto E-Invoice ON)',
+            '📊 Balaji Filling Station ka turnover 1.2 crore aur income tax paid 1.5 lakh set karo (TDS ON)',
+            '⚡ Sabhi clients ki compliance applicability turnover ke base par auto setup karo',
             '📄 Read GST Certificate & Setup Client',
             '✅ Create GSTR-3B Task for Client',
-            '⏱️ Office Login (Shift IN)',
-            '🍽️ Start Lunch Break',
             '💰 Record ₹15,000 Extra ROC Work'
           ].map((q, idx) => (
             <button
               key={idx}
-              onClick={() => { setInput(q.replace(/^[^s]+s/, '')); }}
-              className="text-[10px] px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:text-amber-600 hover:border-amber-400 font-semibold transition-all shadow-sm"
+              onClick={() => { sendUserPrompt(q.replace(/^[^\s]+\s/, '')); }}
+              className="text-[10px] px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:text-amber-600 hover:border-amber-400 font-semibold transition-all shadow-sm cursor-pointer"
             >
               {q}
             </button>

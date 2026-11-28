@@ -4,7 +4,7 @@ import { useAuth } from '../../context/AuthContext';
 import { Client, ComplianceApplicabilityKey } from '../../types';
 import { ExcelService } from '../../services/excelService';
 import { PDFService } from '../../services/pdfService';
-import { COMPLIANCE_APPLICABILITY_ITEMS, resolveClientApplicability } from '../../utils/complianceApplicability';
+import { COMPLIANCE_APPLICABILITY_ITEMS, resolveClientApplicability, computeTurnoverComplianceApplicability, formatTurnoverShort } from '../../utils/complianceApplicability';
 import { formatExcelOrStandardDate } from '../../utils/masterImportExport';
 import { 
   Building, 
@@ -19,7 +19,9 @@ import {
   FolderKanban,
   X,
   RotateCcw,
-  Filter
+  Filter,
+  IndianRupee,
+  Bot
 } from 'lucide-react';
 import { GlassCard } from '../common/GlassCard';
 import { ClientFormModal } from './ClientFormModal';
@@ -67,9 +69,26 @@ export const ClientMasterTable: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string>('ALL');
   const [selectedClientForEdit, setSelectedClientForEdit] = useState<Client | null | 'NEW'>(null);
-  const [modalInitialTab, setModalInitialTab] = useState<'DETAILS' | 'REPOSITORY'>('DETAILS');
+  const [modalInitialTab, setModalInitialTab] = useState<'DETAILS' | 'INCOME_TAX' | 'REPOSITORY'>('DETAILS');
   const [isImportModalOpen, setIsImportModalOpen] = useState(false);
   const [colFilters, setColFilters] = useState<ColumnFilters>(INITIAL_COLUMN_FILTERS);
+
+  const handleBulkAutoSyncTurnoverCompliances = () => {
+    const clientsWithTurnover = clients.filter(c => typeof c.previousYearTurnover === 'number' && c.previousYearTurnover > 0);
+    if (clientsWithTurnover.length === 0) {
+      alert('🤖 CA CompliBot AI Note:\nAbhi kisi client me Previous Year Turnover saved nahi hai.\n\nKisi bhi client ke "₹ Tax/TO" ya "Edit" button par click karke Previous Year Turnover (e.g. ₹1.2 Cr ya ₹5.5 Cr) enter karein — AI automatic TDS, Tax Audit, GSTR-9, E-Invoice aur GSTR-9C buttons ON/OFF kar dega!');
+      return;
+    }
+
+    let updatedCount = 0;
+    clientsWithTurnover.forEach(c => {
+      const res = computeTurnoverComplianceApplicability(c.previousYearTurnover, c, c.previousYearIncomeTaxPaid);
+      updateClient(c.id, { complianceApplicability: res.applicability });
+      updatedCount++;
+    });
+
+    alert(`🤖 CA CompliBot AI Turnover Sync Complete!\n\nTotal ${updatedCount} client(s) ki Compliance Applicability unke Previous Year Turnover ke hisab se automatic ON/OFF kar di gayi hai:\n• ≥ ₹5 Crore → E-INVOICE [ON], GSTR-9C [ON]\n• ≥ ₹2 Crore → GSTR-9 [ON]\n• ≥ ₹1 Crore → TDS [ON], AUDIT [ON]\n• < Threshold → Automatic [OFF]`);
+  };
 
   const handleColFilterChange = (key: keyof ColumnFilters, value: string) => {
     setColFilters(prev => ({ ...prev, [key]: value }));
@@ -286,6 +305,25 @@ export const ClientMasterTable: React.FC = () => {
               className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-xs shadow-md shadow-amber-500/20 transition-all"
             >
               <Plus size={16} /> Add New Client
+            </button>
+
+            <button
+              onClick={() => {
+                setModalInitialTab('INCOME_TAX');
+                setSelectedClientForEdit(clients[0] || 'NEW');
+              }}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-blue-600/15 hover:bg-blue-600 border border-blue-500/40 text-blue-800 dark:text-blue-300 hover:text-white font-bold text-xs shadow-sm transition-all cursor-pointer"
+              title="Open Turnover & Last Year Income Tax Payment Tab"
+            >
+              <IndianRupee size={15} /> Turnover & Income Tax Tab
+            </button>
+
+            <button
+              onClick={handleBulkAutoSyncTurnoverCompliances}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs shadow-sm transition-all cursor-pointer"
+              title="CA CompliBot AI: Auto-Set Compliance Applicability buttons based on Turnover"
+            >
+              <Bot size={15} /> 🤖 AI Turnover Auto-Sync
             </button>
 
             <button
@@ -682,6 +720,28 @@ export const ClientMasterTable: React.FC = () => {
                           </span>
                         )}
                       </div>
+
+                      {(client.previousYearTurnover || client.previousYearIncomeTaxPaid) ? (
+                        <div
+                          onClick={() => {
+                            setModalInitialTab('INCOME_TAX');
+                            setSelectedClientForEdit(client);
+                          }}
+                          title="Click to edit Previous Year Turnover & Income Tax Paid"
+                          className="flex flex-wrap items-center gap-1 pt-0.5 cursor-pointer"
+                        >
+                          {client.previousYearTurnover && client.previousYearTurnover > 0 ? (
+                            <span className="px-1.5 py-0.2 rounded bg-blue-500/15 text-blue-800 dark:text-blue-300 border border-blue-500/30 text-[9px] font-mono font-bold">
+                              TO ({client.turnoverFinancialYear || 'FY 25-26'}): {formatTurnoverShort(client.previousYearTurnover)}
+                            </span>
+                          ) : null}
+                          {client.previousYearIncomeTaxPaid && client.previousYearIncomeTaxPaid > 0 ? (
+                            <span className="px-1.5 py-0.2 rounded bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 border border-emerald-500/30 text-[9px] font-mono font-bold">
+                              IT Paid: {formatTurnoverShort(client.previousYearIncomeTaxPaid)}
+                            </span>
+                          ) : null}
+                        </div>
+                      ) : null}
                     </div>
                   </td>
 
@@ -754,6 +814,17 @@ export const ClientMasterTable: React.FC = () => {
                   {/* Actions */}
                   <td className="px-2.5 py-2 text-right">
                     <div className="flex items-center justify-end gap-1.5">
+                      <button
+                        onClick={() => {
+                          setModalInitialTab('INCOME_TAX');
+                          setSelectedClientForEdit(client);
+                        }}
+                        title="Open Previous Year Turnover & Last Year Income Tax Payment Tab"
+                        className="p-1.5 rounded-lg bg-blue-500/15 hover:bg-blue-600 text-blue-800 dark:text-blue-300 hover:text-white font-bold transition-all border border-blue-500/30 flex items-center gap-1 text-[11px] px-2 cursor-pointer"
+                      >
+                        <IndianRupee size={12} /> {client.previousYearTurnover ? formatTurnoverShort(client.previousYearTurnover) : 'Tax/TO'}
+                      </button>
+
                       <button
                         onClick={() => {
                           setModalInitialTab('REPOSITORY');

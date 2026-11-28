@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Client, ClientCategory, CustomField, ClientRepoDoc, ClientRepoDocType, ClientComplianceApplicability, ComplianceApplicabilityKey } from '../../types';
+import { Client, ClientCategory, CustomField, ClientRepoDoc, ClientRepoDocType, ClientComplianceApplicability, ComplianceApplicabilityKey, ClientIncomeTaxPaymentRecord } from '../../types';
 import { useTasks } from '../../context/TaskContext';
 import { 
   X, 
@@ -20,18 +20,22 @@ import {
   Zap, 
   FileText, 
   Link as LinkIcon,
-  CheckCircle2
+  CheckCircle2,
+  IndianRupee,
+  Bot,
+  TrendingUp,
+  Receipt
 } from 'lucide-react';
 import { useEscapeKey } from '../../hooks/useEscapeKey';
 import { detectEntityCategoryFromPANAndGSTIN, formatExcelOrStandardDate, findMatchingClientIndex } from '../../utils/masterImportExport';
-import { COMPLIANCE_APPLICABILITY_ITEMS, resolveClientApplicability } from '../../utils/complianceApplicability';
+import { COMPLIANCE_APPLICABILITY_ITEMS, resolveClientApplicability, computeTurnoverComplianceApplicability, formatTurnoverShort } from '../../utils/complianceApplicability';
 import { extractDocumentDataDirectly, cleanExtractedEntityName } from '../../services/documentOCRService';
 
 interface Props {
   isOpen: boolean;
   client: Client | null;
   onClose: () => void;
-  initialTab?: 'DETAILS' | 'REPOSITORY';
+  initialTab?: 'DETAILS' | 'INCOME_TAX' | 'REPOSITORY';
 }
 
 const DOC_TYPE_OPTIONS: { value: ClientRepoDocType; label: string; badge: string }[] = [
@@ -100,7 +104,7 @@ export const ClientFormModal: React.FC<Props> = ({ isOpen, client, onClose, init
 
   useEscapeKey(onClose, isOpen);
 
-  const [activeTab, setActiveTab] = useState<'DETAILS' | 'REPOSITORY'>(initialTab);
+  const [activeTab, setActiveTab] = useState<'DETAILS' | 'INCOME_TAX' | 'REPOSITORY'>(initialTab);
 
   const [tradeName, setTradeName] = useState('');
   const [legalName, setLegalName] = useState('');
@@ -127,6 +131,30 @@ export const ClientFormModal: React.FC<Props> = ({ isOpen, client, onClose, init
   const [complianceApplicability, setComplianceApplicability] = useState<ClientComplianceApplicability>(() =>
     resolveClientApplicability(client)
   );
+
+  // Previous Year Turnover & Income Tax Payment State
+  const [previousYearTurnover, setPreviousYearTurnover] = useState<number>(0);
+  const [turnoverUnit, setTurnoverUnit] = useState<'CRORE' | 'LAKH' | 'RUPEES'>('CRORE');
+  const [turnoverInputDisplay, setTurnoverInputDisplay] = useState<string>('');
+  const [turnoverFinancialYear, setTurnoverFinancialYear] = useState<string>('FY 2025-26');
+  const [previousYearIncomeTaxPaid, setPreviousYearIncomeTaxPaid] = useState<number>(0);
+  const [incomeTaxPaidInputDisplay, setIncomeTaxPaidInputDisplay] = useState<string>('');
+  const [incomeTaxPaidYear, setIncomeTaxPaidYear] = useState<string>('FY 2025-26 (AY 2026-27)');
+  const [incomeTaxChallanNo, setIncomeTaxChallanNo] = useState<string>('');
+  const [incomeTaxPaymentDate, setIncomeTaxPaymentDate] = useState<string>('');
+  const [incomeTaxHistory, setIncomeTaxHistory] = useState<ClientIncomeTaxPaymentRecord[]>([]);
+  const [aiAutoComplianceBanner, setAiAutoComplianceBanner] = useState<string | null>(null);
+
+  // New Income Tax Ledger Entry Form State
+  const [newLedgerFy, setNewLedgerFy] = useState<string>('FY 2025-26 (AY 2026-27)');
+  const [newLedgerTurnover, setNewLedgerTurnover] = useState<string>('');
+  const [newLedgerAdvanceTax, setNewLedgerAdvanceTax] = useState<string>('');
+  const [newLedgerSelfAssessment, setNewLedgerSelfAssessment] = useState<string>('');
+  const [newLedgerTdsCredit, setNewLedgerTdsCredit] = useState<string>('');
+  const [newLedgerTotalItPaid, setNewLedgerTotalItPaid] = useState<string>('');
+  const [newLedgerChallan, setNewLedgerChallan] = useState<string>('');
+  const [newLedgerDate, setNewLedgerDate] = useState<string>('');
+  const [newLedgerRemarks, setNewLedgerRemarks] = useState<string>('');
 
   // Repository Upload Form State
   const [selectedDocType, setSelectedDocType] = useState<ClientRepoDocType>('GST_REG');
@@ -208,6 +236,32 @@ export const ClientFormModal: React.FC<Props> = ({ isOpen, client, onClose, init
       setCustomFields(client.customFields && Array.isArray(client.customFields) ? [...client.customFields] : []);
       setRepositoryDocs(client.repositoryDocs && Array.isArray(client.repositoryDocs) ? [...client.repositoryDocs] : []);
       setComplianceApplicability(resolveClientApplicability(client));
+
+      const savedTurnover = typeof client.previousYearTurnover === 'number' && client.previousYearTurnover > 0 ? client.previousYearTurnover : 0;
+      setPreviousYearTurnover(savedTurnover);
+      if (savedTurnover >= 1_00_00_000) {
+        setTurnoverUnit('CRORE');
+        setTurnoverInputDisplay(String(Number((savedTurnover / 1_00_00_000).toFixed(4))));
+      } else if (savedTurnover >= 1_00_000) {
+        setTurnoverUnit('LAKH');
+        setTurnoverInputDisplay(String(Number((savedTurnover / 1_00_000).toFixed(4))));
+      } else if (savedTurnover > 0) {
+        setTurnoverUnit('RUPEES');
+        setTurnoverInputDisplay(String(savedTurnover));
+      } else {
+        setTurnoverUnit('CRORE');
+        setTurnoverInputDisplay('');
+      }
+      setTurnoverFinancialYear(client.turnoverFinancialYear || 'FY 2025-26');
+
+      const savedItPaid = typeof client.previousYearIncomeTaxPaid === 'number' && client.previousYearIncomeTaxPaid > 0 ? client.previousYearIncomeTaxPaid : 0;
+      setPreviousYearIncomeTaxPaid(savedItPaid);
+      setIncomeTaxPaidInputDisplay(savedItPaid > 0 ? String(savedItPaid) : '');
+      setIncomeTaxPaidYear(client.incomeTaxPaidYear || 'FY 2025-26 (AY 2026-27)');
+      setIncomeTaxChallanNo(client.incomeTaxChallanNo || '');
+      setIncomeTaxPaymentDate(client.incomeTaxPaymentDate || '');
+      setIncomeTaxHistory(client.incomeTaxHistory && Array.isArray(client.incomeTaxHistory) ? [...client.incomeTaxHistory] : []);
+      setAiAutoComplianceBanner(null);
     } else {
       setTradeName('');
       setLegalName('');
@@ -232,8 +286,137 @@ export const ClientFormModal: React.FC<Props> = ({ isOpen, client, onClose, init
       setCustomFields([]);
       setRepositoryDocs([]);
       setComplianceApplicability(resolveClientApplicability(null));
+      setPreviousYearTurnover(0);
+      setTurnoverUnit('CRORE');
+      setTurnoverInputDisplay('');
+      setTurnoverFinancialYear('FY 2025-26');
+      setPreviousYearIncomeTaxPaid(0);
+      setIncomeTaxPaidInputDisplay('');
+      setIncomeTaxPaidYear('FY 2025-26 (AY 2026-27)');
+      setIncomeTaxChallanNo('');
+      setIncomeTaxPaymentDate('');
+      setIncomeTaxHistory([]);
+      setAiAutoComplianceBanner(null);
     }
   }, [client?.id, isOpen]);
+
+  const convertToRupees = (valStr: string, unit: 'CRORE' | 'LAKH' | 'RUPEES'): number => {
+    const clean = valStr.replace(/,/g, '').trim();
+    if (!clean) return 0;
+    const num = parseFloat(clean);
+    if (isNaN(num) || num <= 0) return 0;
+    if (unit === 'CRORE') return Math.round(num * 1_00_00_000);
+    if (unit === 'LAKH') return Math.round(num * 1_00_000);
+    return Math.round(num);
+  };
+
+  const triggerAIComplianceFromTurnover = (rupees: number, itPaidRupees: number = previousYearIncomeTaxPaid) => {
+    if (rupees > 0) {
+      const result = computeTurnoverComplianceApplicability(
+        rupees,
+        { pan, gstin, tan, vatNumber, category },
+        itPaidRupees
+      );
+      setComplianceApplicability(result.applicability);
+      const activeLabels = COMPLIANCE_APPLICABILITY_ITEMS
+        .filter(item => result.applicability[item.key])
+        .map(item => item.label)
+        .join(', ');
+      setAiAutoComplianceBanner(
+        `🤖 CA CompliBot AI: Turnover ${formatTurnoverShort(rupees)} (${turnoverFinancialYear}) ke hisab se Compliances Auto-Set ho gayi hain → ON: [${activeLabels || 'None'}]`
+      );
+    } else {
+      const fallback = resolveClientApplicability({ pan, gstin, tan, vatNumber, category });
+      setComplianceApplicability(fallback);
+      setAiAutoComplianceBanner(null);
+    }
+  };
+
+  const handleTurnoverValueChange = (rawVal: string, unitOverride?: 'CRORE' | 'LAKH' | 'RUPEES') => {
+    const activeUnit = unitOverride || turnoverUnit;
+    setTurnoverInputDisplay(rawVal);
+    if (unitOverride) setTurnoverUnit(unitOverride);
+    const rupees = convertToRupees(rawVal, activeUnit);
+    setPreviousYearTurnover(rupees);
+    triggerAIComplianceFromTurnover(rupees, previousYearIncomeTaxPaid);
+  };
+
+  const handleIncomeTaxPaidChange = (rawVal: string) => {
+    setIncomeTaxPaidInputDisplay(rawVal);
+    const clean = rawVal.replace(/,/g, '').trim();
+    const num = clean ? parseFloat(clean) : 0;
+    const validRupees = !isNaN(num) && num > 0 ? Math.round(num) : 0;
+    setPreviousYearIncomeTaxPaid(validRupees);
+    if (previousYearTurnover > 0) {
+      triggerAIComplianceFromTurnover(previousYearTurnover, validRupees);
+    }
+  };
+
+  const handleAddIncomeTaxLedgerRow = () => {
+    const adv = parseFloat(newLedgerAdvanceTax.replace(/,/g, '')) || 0;
+    const sa = parseFloat(newLedgerSelfAssessment.replace(/,/g, '')) || 0;
+    const tds = parseFloat(newLedgerTdsCredit.replace(/,/g, '')) || 0;
+    const explicitTotal = parseFloat(newLedgerTotalItPaid.replace(/,/g, '')) || 0;
+    const totalIt = explicitTotal > 0 ? explicitTotal : (adv + sa + tds);
+    const turnVal = parseFloat(newLedgerTurnover.replace(/,/g, '')) || 0;
+
+    if (totalIt <= 0 && turnVal <= 0) {
+      alert('Kripya Turnover ya Income Tax Paid amount enter karein.');
+      return;
+    }
+
+    const newRecord: ClientIncomeTaxPaymentRecord = {
+      id: 'it-rec-' + Date.now() + '-' + Math.random().toString(36).substring(2, 6),
+      financialYear: newLedgerFy,
+      turnover: turnVal > 0 ? Math.round(turnVal) : (previousYearTurnover || undefined),
+      incomeTaxPaid: Math.round(totalIt),
+      advanceTaxPaid: adv > 0 ? Math.round(adv) : undefined,
+      selfAssessmentTax: sa > 0 ? Math.round(sa) : undefined,
+      tdsTcsCredit: tds > 0 ? Math.round(tds) : undefined,
+      challanOrAckNo: newLedgerChallan.trim() || undefined,
+      paymentDate: newLedgerDate || undefined,
+      remarks: newLedgerRemarks.trim() || undefined,
+    };
+
+    setIncomeTaxHistory(prev => [newRecord, ...prev]);
+
+    // Also update primary Last Year Income Tax Paid & Turnover if entered
+    if (totalIt > 0) {
+      setPreviousYearIncomeTaxPaid(Math.round(totalIt));
+      setIncomeTaxPaidInputDisplay(String(Math.round(totalIt)));
+      setIncomeTaxPaidYear(newLedgerFy);
+    }
+    if (newLedgerChallan.trim()) setIncomeTaxChallanNo(newLedgerChallan.trim());
+    if (newLedgerDate) setIncomeTaxPaymentDate(newLedgerDate);
+
+    if (turnVal > 0) {
+      setPreviousYearTurnover(Math.round(turnVal));
+      if (turnVal >= 1_00_00_000) {
+        setTurnoverUnit('CRORE');
+        setTurnoverInputDisplay(String(Number((turnVal / 1_00_00_000).toFixed(4))));
+      } else if (turnVal >= 1_00_000) {
+        setTurnoverUnit('LAKH');
+        setTurnoverInputDisplay(String(Number((turnVal / 1_00_000).toFixed(4))));
+      } else {
+        setTurnoverUnit('RUPEES');
+        setTurnoverInputDisplay(String(Math.round(turnVal)));
+      }
+      triggerAIComplianceFromTurnover(Math.round(turnVal), Math.round(totalIt));
+    }
+
+    setNewLedgerTurnover('');
+    setNewLedgerAdvanceTax('');
+    setNewLedgerSelfAssessment('');
+    setNewLedgerTdsCredit('');
+    setNewLedgerTotalItPaid('');
+    setNewLedgerChallan('');
+    setNewLedgerDate('');
+    setNewLedgerRemarks('');
+  };
+
+  const handleDeleteIncomeTaxLedgerRow = (id: string) => {
+    setIncomeTaxHistory(prev => prev.filter(r => r.id !== id));
+  };
 
   const handleToggleApplicability = (key: ComplianceApplicabilityKey, forcedVal?: boolean) => {
     setComplianceApplicability(prev => ({
@@ -468,6 +651,13 @@ export const ClientFormModal: React.FC<Props> = ({ isOpen, client, onClose, init
       portalPassword: portalPassword || 'client123',
       googleDriveFolderId: googleDriveFolderId.trim(),
       googleDriveFolderUrl: googleDriveFolderUrl.trim(),
+      previousYearTurnover: previousYearTurnover > 0 ? previousYearTurnover : undefined,
+      turnoverFinancialYear: previousYearTurnover > 0 ? turnoverFinancialYear : undefined,
+      previousYearIncomeTaxPaid: previousYearIncomeTaxPaid > 0 ? previousYearIncomeTaxPaid : undefined,
+      incomeTaxPaidYear: previousYearIncomeTaxPaid > 0 ? incomeTaxPaidYear : undefined,
+      incomeTaxChallanNo: incomeTaxChallanNo.trim() || undefined,
+      incomeTaxPaymentDate: incomeTaxPaymentDate.trim() || undefined,
+      incomeTaxHistory,
       customFields: validCustomFields,
       repositoryDocs,
       complianceApplicability,
@@ -559,33 +749,55 @@ export const ClientFormModal: React.FC<Props> = ({ isOpen, client, onClose, init
           </div>
         </div>
 
-        {/* Navigation Tabs: Client Master Details vs Document Repository */}
-        <div className="flex items-center gap-2 p-1.5 rounded-2xl bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 mb-5">
+        {/* Navigation Tabs: Client Master Details vs Income Tax Payment & Turnover vs Document Repository */}
+        <div className="flex flex-wrap sm:flex-nowrap items-center gap-1.5 p-1.5 rounded-2xl bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 mb-5">
           <button
             type="button"
             onClick={() => setActiveTab('DETAILS')}
-            className={`flex-1 py-2.5 px-4 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-all ${
+            className={`flex-1 py-2.5 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-all ${
               activeTab === 'DETAILS'
                 ? 'bg-amber-500 text-slate-950 shadow-md'
                 : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
             }`}
           >
-            <Building size={15} />
-            <span>1. Client Details & Statutory KYC</span>
+            <Building size={14} />
+            <span>1. Client Details & KYC</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setActiveTab('INCOME_TAX')}
+            className={`flex-1 py-2.5 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-all ${
+              activeTab === 'INCOME_TAX'
+                ? 'bg-blue-600 text-white shadow-md'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+            }`}
+          >
+            <IndianRupee size={14} />
+            <span>2. Turnover & Income Tax Payment</span>
+            {(previousYearTurnover > 0 || previousYearIncomeTaxPaid > 0) && (
+              <span className={`px-1.5 py-0.5 rounded-full text-[9px] font-black font-mono ${
+                activeTab === 'INCOME_TAX'
+                  ? 'bg-slate-950 text-amber-400'
+                  : 'bg-blue-500/15 text-blue-700 dark:text-blue-300'
+              }`}>
+                {previousYearTurnover > 0 ? formatTurnoverShort(previousYearTurnover) : formatTurnoverShort(previousYearIncomeTaxPaid)}
+              </span>
+            )}
           </button>
 
           <button
             type="button"
             onClick={() => setActiveTab('REPOSITORY')}
-            className={`flex-1 py-2.5 px-4 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-all ${
+            className={`flex-1 py-2.5 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-all ${
               activeTab === 'REPOSITORY'
                 ? 'bg-emerald-500 text-slate-950 shadow-md'
                 : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
             }`}
           >
-            <FolderKanban size={15} />
-            <span>2. Document Repository (GST / PAN / Aadhar / TAN)</span>
-            <span className={`px-2 py-0.5 rounded-full text-[10px] font-black ${
+            <FolderKanban size={14} />
+            <span>3. Document Repository</span>
+            <span className={`px-1.5 py-0.5 rounded-full text-[10px] font-black ${
               activeTab === 'REPOSITORY'
                 ? 'bg-slate-950 text-emerald-400'
                 : 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-300'
@@ -813,12 +1025,132 @@ export const ClientFormModal: React.FC<Props> = ({ isOpen, client, onClose, init
                   </p>
                 </div>
 
+                {/* Previous Year Turnover (with Year) & Last Year Income Tax Paid + CA CompliBot AI Auto-Compliance */}
+                <div className="pt-3 border-t border-slate-200 dark:border-slate-800/80 space-y-2.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <label className="text-[11px] font-black text-blue-700 dark:text-blue-400 uppercase tracking-wider flex items-center gap-1.5">
+                      <TrendingUp size={14} className="text-blue-500" />
+                      <span>Previous Year Turnover & Income Tax Paid (CA CompliBot AI Auto-Sync)</span>
+                    </label>
+                    <button
+                      type="button"
+                      onClick={() => setActiveTab('INCOME_TAX')}
+                      className="text-[10px] font-bold text-blue-600 dark:text-blue-400 hover:underline flex items-center gap-1"
+                    >
+                      <Receipt size={11} /> Open Full Income Tax Payment Tab →
+                    </button>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+                    {/* 1. Financial Year of Turnover */}
+                    <div className="sm:col-span-3">
+                      <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1 text-[11px]">Turnover Fin. Year</label>
+                      <select
+                        value={turnoverFinancialYear}
+                        onChange={(e) => setTurnoverFinancialYear(e.target.value)}
+                        className="w-full px-2.5 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white text-xs font-bold focus:border-blue-500 focus:outline-none"
+                      >
+                        <option value="FY 2025-26">FY 2025-26</option>
+                        <option value="FY 2024-25">FY 2024-25</option>
+                        <option value="FY 2023-24">FY 2023-24</option>
+                        <option value="FY 2022-23">FY 2022-23</option>
+                      </select>
+                    </div>
+
+                    {/* 2. Previous Year Turnover Amount + Unit Selector (Crore / Lakh / ₹) */}
+                    <div className="sm:col-span-5">
+                      <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1 text-[11px] flex items-center justify-between">
+                        <span>Previous Year Turnover</span>
+                        {previousYearTurnover > 0 && (
+                          <span className="text-[10px] font-mono text-emerald-600 dark:text-emerald-400 font-black">
+                            = {formatTurnoverShort(previousYearTurnover)} (₹{previousYearTurnover.toLocaleString('en-IN')})
+                          </span>
+                        )}
+                      </label>
+                      <div className="flex items-center gap-1.5">
+                        <input
+                          type="number"
+                          step="any"
+                          min="0"
+                          value={turnoverInputDisplay}
+                          onChange={(e) => handleTurnoverValueChange(e.target.value)}
+                          placeholder={turnoverUnit === 'CRORE' ? 'e.g. 5.5 or 1.2' : turnoverUnit === 'LAKH' ? 'e.g. 85' : 'e.g. 55000000'}
+                          className="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-blue-300 dark:border-blue-700 text-slate-900 dark:text-white text-xs font-mono font-bold focus:border-blue-500 focus:outline-none"
+                        />
+                        <select
+                          value={turnoverUnit}
+                          onChange={(e) => {
+                            const nextUnit = e.target.value as 'CRORE' | 'LAKH' | 'RUPEES';
+                            handleTurnoverValueChange(turnoverInputDisplay, nextUnit);
+                          }}
+                          className="px-2.5 py-2 rounded-xl bg-blue-50 dark:bg-slate-800 border border-blue-300 dark:border-blue-700 text-blue-800 dark:text-blue-300 text-xs font-bold shrink-0 focus:outline-none"
+                        >
+                          <option value="CRORE">Crore (Cr)</option>
+                          <option value="LAKH">Lakh (L)</option>
+                          <option value="RUPEES">₹ Rupees</option>
+                        </select>
+                      </div>
+                    </div>
+
+                    {/* 3. Last Year Income Tax Paid (₹) */}
+                    <div className="sm:col-span-4">
+                      <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1 text-[11px] flex items-center justify-between">
+                        <span>Last Year Income Tax Paid (₹)</span>
+                        {previousYearIncomeTaxPaid > 0 && (
+                          <span className="text-[10px] font-mono text-amber-600 dark:text-amber-400 font-bold">
+                            {formatTurnoverShort(previousYearIncomeTaxPaid)}
+                          </span>
+                        )}
+                      </label>
+                      <input
+                        type="number"
+                        step="any"
+                        min="0"
+                        value={incomeTaxPaidInputDisplay}
+                        onChange={(e) => handleIncomeTaxPaidChange(e.target.value)}
+                        placeholder="e.g. 150000 (₹ Paid)"
+                        className="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white text-xs font-mono font-bold focus:border-amber-500 focus:outline-none"
+                      />
+                    </div>
+                  </div>
+                </div>
+
                 {/* Compliances Applicability in a Single Horizontal Line Left to Right */}
                 <div className="pt-3 border-t border-slate-200 dark:border-slate-800/80 space-y-1.5">
-                  <label className="text-[11px] font-black text-slate-900 dark:text-white uppercase tracking-wider flex items-center gap-1.5">
-                    <ShieldCheck size={14} className="text-emerald-500" />
-                    <span>Compliances Applicability</span>
-                  </label>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <label className="text-[11px] font-black text-slate-900 dark:text-white uppercase tracking-wider flex items-center gap-1.5">
+                      <ShieldCheck size={14} className="text-emerald-500" />
+                      <span>Compliances Applicability</span>
+                      {previousYearTurnover > 0 && (
+                        <span className="px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-700 dark:text-blue-300 border border-blue-500/30 text-[9px] font-mono font-bold normal-case">
+                          🤖 AI Turnover Auto-Rule Active ({formatTurnoverShort(previousYearTurnover)})
+                        </span>
+                      )}
+                    </label>
+
+                    <button
+                      type="button"
+                      onClick={() => triggerAIComplianceFromTurnover(previousYearTurnover, previousYearIncomeTaxPaid)}
+                      title="CA CompliBot AI: Turnover ke hisab se Compliances Applicability ON/OFF karein"
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-bold text-[10px] shadow-xs transition-all cursor-pointer"
+                    >
+                      <Bot size={12} />
+                      <span>🤖 CA CompliBot: Auto-Set by Turnover</span>
+                    </button>
+                  </div>
+
+                  {aiAutoComplianceBanner && (
+                    <div className="px-2.5 py-1.5 rounded-xl bg-blue-500/10 border border-blue-500/30 text-blue-800 dark:text-blue-300 text-[10px] font-semibold flex items-center justify-between gap-2">
+                      <span>{aiAutoComplianceBanner}</span>
+                      <button
+                        type="button"
+                        onClick={() => setAiAutoComplianceBanner(null)}
+                        className="text-[9px] font-bold hover:underline shrink-0"
+                      >
+                        OK
+                      </button>
+                    </div>
+                  )}
 
                   <div className="flex items-center gap-1.5 flex-nowrap overflow-x-auto scrollbar-none py-1 max-w-full">
                     {COMPLIANCE_APPLICABILITY_ITEMS.map(item => {
@@ -1013,8 +1345,416 @@ export const ClientFormModal: React.FC<Props> = ({ isOpen, client, onClose, init
                 )}
               </div>
             </>
+          ) : activeTab === 'INCOME_TAX' ? (
+            /* TAB 2: PREVIOUS YEAR TURNOVER & LAST YEAR INCOME TAX PAYMENT LEDGER */
+            <div className="space-y-4">
+              {/* Banner */}
+              <div className="p-3.5 rounded-2xl bg-gradient-to-r from-blue-600/15 via-indigo-500/10 to-amber-500/15 border border-blue-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div className="flex items-start gap-2.5">
+                  <Bot size={20} className="text-blue-500 shrink-0 mt-0.5" />
+                  <div>
+                    <h4 className="font-bold text-slate-900 dark:text-white text-xs">
+                      🤖 CA CompliBot AI — Turnover-Based Compliance Auto-Switch & Income Tax Payment Ledger
+                    </h4>
+                    <p className="text-[11px] text-slate-600 dark:text-slate-300">
+                      Previous Year Turnover enter karte hi AI automatic compliances ON/OFF karta hai: <strong>≥ ₹1 Cr → TDS & Tax Audit ON</strong> | <strong>≥ ₹2 Cr → GSTR-9 ON</strong> | <strong>≥ ₹5 Cr → E-Invoice & GSTR-9C ON</strong>.
+                    </p>
+                  </div>
+                </div>
+                {previousYearTurnover > 0 && (
+                  <div className="px-3 py-1.5 rounded-xl bg-slate-900 text-amber-400 font-mono font-bold text-[11px] shrink-0 text-center border border-amber-500/30">
+                    {turnoverFinancialYear}: {formatTurnoverShort(previousYearTurnover)}
+                  </div>
+                )}
+              </div>
+
+              {/* Card 1: Previous Year Turnover with Year & Live Compliance Auto-Switch */}
+              <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h4 className="font-bold text-slate-900 dark:text-white uppercase tracking-wider text-[11px] flex items-center gap-1.5">
+                    <TrendingUp size={15} className="text-blue-500" /> 1. Previous Year Turnover (With Financial Year)
+                  </h4>
+
+                  <div className="flex flex-wrap items-center gap-1">
+                    <span className="text-[10px] text-slate-500 font-semibold mr-1">Quick Presets:</span>
+                    {[
+                      { label: '₹50 Lakh (<1Cr)', val: '50', unit: 'LAKH' as const },
+                      { label: '₹1.20 Cr (TDS+Audit ON)', val: '1.2', unit: 'CRORE' as const },
+                      { label: '₹2.50 Cr (+GSTR-9 ON)', val: '2.5', unit: 'CRORE' as const },
+                      { label: '₹5.50 Cr (+E-Invoice ON)', val: '5.5', unit: 'CRORE' as const },
+                    ].map((preset) => (
+                      <button
+                        key={preset.label}
+                        type="button"
+                        onClick={() => handleTurnoverValueChange(preset.val, preset.unit)}
+                        className="px-2 py-0.5 rounded-lg bg-white dark:bg-slate-900 hover:bg-blue-600 hover:text-white text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-700 text-[10px] font-bold transition-all cursor-pointer"
+                      >
+                        {preset.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                  <div>
+                    <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">Financial Year (Turnover Year)</label>
+                    <select
+                      value={turnoverFinancialYear}
+                      onChange={(e) => setTurnoverFinancialYear(e.target.value)}
+                      className="w-full px-3 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white text-xs font-bold focus:border-blue-500 focus:outline-none"
+                    >
+                      <option value="FY 2025-26">FY 2025-26</option>
+                      <option value="FY 2024-25">FY 2024-25</option>
+                      <option value="FY 2023-24">FY 2023-24</option>
+                      <option value="FY 2022-23">FY 2022-23</option>
+                    </select>
+                  </div>
+
+                  <div className="md:col-span-2">
+                    <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1 flex items-center justify-between">
+                      <span>Previous Year Gross Turnover</span>
+                      {previousYearTurnover > 0 && (
+                        <span className="text-[11px] font-mono font-black text-emerald-600 dark:text-emerald-400">
+                          Exact: ₹{previousYearTurnover.toLocaleString('en-IN')} ({formatTurnoverShort(previousYearTurnover)})
+                        </span>
+                      )}
+                    </label>
+                    <div className="flex items-center gap-2">
+                      <input
+                        type="number"
+                        step="any"
+                        min="0"
+                        value={turnoverInputDisplay}
+                        onChange={(e) => handleTurnoverValueChange(e.target.value)}
+                        placeholder={turnoverUnit === 'CRORE' ? 'Enter Turnover in Crores (e.g. 5.5)' : turnoverUnit === 'LAKH' ? 'Enter Turnover in Lakhs (e.g. 85)' : 'Enter Turnover in Rupees (e.g. 55000000)'}
+                        className="flex-1 px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-blue-400 dark:border-blue-600 text-slate-900 dark:text-white text-xs font-mono font-bold focus:border-blue-500 focus:outline-none"
+                      />
+                      <select
+                        value={turnoverUnit}
+                        onChange={(e) => {
+                          const nextUnit = e.target.value as 'CRORE' | 'LAKH' | 'RUPEES';
+                          handleTurnoverValueChange(turnoverInputDisplay, nextUnit);
+                        }}
+                        className="px-3 py-2.5 rounded-xl bg-blue-50 dark:bg-slate-800 border border-blue-300 dark:border-blue-700 text-blue-900 dark:text-blue-300 text-xs font-bold shrink-0"
+                      >
+                        <option value="CRORE">Crore (Cr)</option>
+                        <option value="LAKH">Lakh (L)</option>
+                        <option value="RUPEES">₹ Rupees</option>
+                      </select>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Live AI Threshold Status Cards */}
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1">
+                  <div className={`p-2.5 rounded-xl border text-[10px] ${
+                    previousYearTurnover >= 1_00_00_000
+                      ? 'bg-emerald-500/10 border-emerald-500/40 text-emerald-800 dark:text-emerald-300'
+                      : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-500'
+                  }`}>
+                    <div className="font-black uppercase flex items-center justify-between">
+                      <span>≥ ₹1 Crore Rule</span>
+                      <span className={`px-1.5 py-0.2 rounded text-[9px] font-mono ${previousYearTurnover >= 1_00_00_000 ? 'bg-emerald-500 text-slate-950 font-black' : 'bg-slate-200 dark:bg-slate-800'}`}>
+                        {previousYearTurnover >= 1_00_00_000 ? 'ON' : 'OFF'}
+                      </span>
+                    </div>
+                    <p className="mt-0.5 font-semibold">TDS & Tax Audit (44AB)</p>
+                  </div>
+
+                  <div className={`p-2.5 rounded-xl border text-[10px] ${
+                    previousYearTurnover >= 2_00_00_000
+                      ? 'bg-emerald-500/10 border-emerald-500/40 text-emerald-800 dark:text-emerald-300'
+                      : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-500'
+                  }`}>
+                    <div className="font-black uppercase flex items-center justify-between">
+                      <span>≥ ₹2 Crore Rule</span>
+                      <span className={`px-1.5 py-0.2 rounded text-[9px] font-mono ${previousYearTurnover >= 2_00_00_000 ? 'bg-emerald-500 text-slate-950 font-black' : 'bg-slate-200 dark:bg-slate-800'}`}>
+                        {previousYearTurnover >= 2_00_00_000 ? 'ON' : 'OFF'}
+                      </span>
+                    </div>
+                    <p className="mt-0.5 font-semibold">GSTR-9 Annual Return</p>
+                  </div>
+
+                  <div className={`p-2.5 rounded-xl border text-[10px] ${
+                    previousYearTurnover >= 5_00_00_000
+                      ? 'bg-emerald-500/10 border-emerald-500/40 text-emerald-800 dark:text-emerald-300'
+                      : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-500'
+                  }`}>
+                    <div className="font-black uppercase flex items-center justify-between">
+                      <span>≥ ₹5 Crore Rule</span>
+                      <span className={`px-1.5 py-0.2 rounded text-[9px] font-mono ${previousYearTurnover >= 5_00_00_000 ? 'bg-emerald-500 text-slate-950 font-black' : 'bg-slate-200 dark:bg-slate-800'}`}>
+                        {previousYearTurnover >= 5_00_00_000 ? 'ON' : 'OFF'}
+                      </span>
+                    </div>
+                    <p className="mt-0.5 font-semibold">E-Invoice & GSTR-9C</p>
+                  </div>
+
+                  <div className={`p-2.5 rounded-xl border text-[10px] ${
+                    previousYearTurnover >= 6_00_00_000 && previousYearIncomeTaxPaid < 1_00_000
+                      ? 'bg-emerald-500/10 border-emerald-500/40 text-emerald-800 dark:text-emerald-300'
+                      : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-500'
+                  }`}>
+                    <div className="font-black uppercase flex items-center justify-between">
+                      <span>Rule 86B (1% Cash)</span>
+                      <span className={`px-1.5 py-0.2 rounded text-[9px] font-mono ${previousYearTurnover >= 6_00_00_000 && previousYearIncomeTaxPaid < 1_00_000 ? 'bg-emerald-500 text-slate-950 font-black' : 'bg-slate-200 dark:bg-slate-800'}`}>
+                        {previousYearTurnover >= 6_00_00_000 && previousYearIncomeTaxPaid < 1_00_000 ? 'ON' : 'EXEMPT'}
+                      </span>
+                    </div>
+                    <p className="mt-0.5 font-semibold">Exempt if IT Paid ≥ ₹1L</p>
+                  </div>
+                </div>
+
+                {/* Live Compliances Applicability Line inside Tab 2 as well */}
+                <div className="pt-2 border-t border-slate-200 dark:border-slate-800 space-y-1.5">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[10px] font-black uppercase text-slate-700 dark:text-slate-300 flex items-center gap-1">
+                      <ShieldCheck size={13} className="text-emerald-500" /> Live Compliances Applicability Status (Auto-Synced with Turnover)
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-1.5 flex-nowrap overflow-x-auto scrollbar-none py-1 max-w-full">
+                    {COMPLIANCE_APPLICABILITY_ITEMS.map(item => {
+                      const isApp = complianceApplicability[item.key];
+                      return (
+                        <button
+                          key={item.key}
+                          type="button"
+                          onClick={() => handleToggleApplicability(item.key)}
+                          title={item.fullTitle}
+                          className={`px-2 py-1 rounded-lg border transition-all flex items-center gap-1.5 cursor-pointer whitespace-nowrap leading-none shrink-0 shadow-2xs ${
+                            isApp
+                              ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-300 dark:border-emerald-700/80 text-emerald-800 dark:text-emerald-300'
+                              : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:border-slate-400'
+                          }`}
+                        >
+                          <span className="font-mono font-bold text-[9px] leading-none uppercase whitespace-nowrap">
+                            {item.label}
+                          </span>
+                          <span
+                            className={`w-3.5 h-2 rounded-full p-[1px] flex items-center shrink-0 transition-colors duration-200 ${
+                              isApp ? 'bg-emerald-500 justify-end' : 'bg-red-500 justify-start'
+                            }`}
+                          >
+                            <span className="w-1.5 h-1.5 rounded-full bg-white shadow-xs block" />
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
+
+              {/* Card 2: Last Year Income Tax Payment Summary */}
+              <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 space-y-3">
+                <h4 className="font-bold text-amber-900 dark:text-amber-300 uppercase tracking-wider text-[11px] flex items-center gap-1.5">
+                  <IndianRupee size={15} className="text-amber-600" /> 2. Last Year Income Tax Paid Summary
+                </h4>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
+                  <div>
+                    <label className="block font-bold text-slate-800 dark:text-slate-200 mb-1">Tax Paid Year (FY / AY)</label>
+                    <select
+                      value={incomeTaxPaidYear}
+                      onChange={(e) => setIncomeTaxPaidYear(e.target.value)}
+                      className="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white text-xs font-bold"
+                    >
+                      <option value="FY 2025-26 (AY 2026-27)">FY 2025-26 (AY 2026-27)</option>
+                      <option value="FY 2024-25 (AY 2025-26)">FY 2024-25 (AY 2025-26)</option>
+                      <option value="FY 2023-24 (AY 2024-25)">FY 2023-24 (AY 2024-25)</option>
+                      <option value="FY 2022-23 (AY 2023-24)">FY 2022-23 (AY 2023-24)</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="block font-bold text-slate-800 dark:text-slate-200 mb-1 flex items-center justify-between">
+                      <span>Income Tax Paid (₹)</span>
+                      {previousYearIncomeTaxPaid > 0 && (
+                        <span className="text-[10px] font-mono text-emerald-700 dark:text-emerald-400 font-black">
+                          {formatTurnoverShort(previousYearIncomeTaxPaid)}
+                        </span>
+                      )}
+                    </label>
+                    <input
+                      type="number"
+                      step="any"
+                      min="0"
+                      value={incomeTaxPaidInputDisplay}
+                      onChange={(e) => handleIncomeTaxPaidChange(e.target.value)}
+                      placeholder="e.g. 145000"
+                      className="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-amber-400 dark:border-amber-600 text-slate-900 dark:text-white text-xs font-mono font-bold focus:outline-none"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block font-bold text-slate-800 dark:text-slate-200 mb-1">Challan 280 / ITR Ack No.</label>
+                    <input
+                      type="text"
+                      value={incomeTaxChallanNo}
+                      onChange={(e) => setIncomeTaxChallanNo(e.target.value)}
+                      placeholder="e.g. BSR-0210045 / Ack No"
+                      className="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white text-xs font-mono"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block font-bold text-slate-800 dark:text-slate-200 mb-1">Tax Payment Date</label>
+                    <input
+                      type="date"
+                      value={incomeTaxPaymentDate}
+                      onChange={(e) => setIncomeTaxPaymentDate(e.target.value)}
+                      className="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white text-xs font-mono"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* Card 3: Multi-Year Turnover & Income Tax Payment History Ledger */}
+              <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 space-y-3">
+                <div className="flex items-center justify-between">
+                  <h4 className="font-bold text-slate-900 dark:text-white uppercase tracking-wider text-[11px] flex items-center gap-1.5">
+                    <Receipt size={15} className="text-emerald-500" /> 3. Year-Wise Turnover & Income Tax Payment Ledger ({incomeTaxHistory.length})
+                  </h4>
+                  <span className="text-[10px] text-slate-500">Record Advance Tax, Self-Assessment Tax & TDS Credit year-wise</span>
+                </div>
+
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                  <div>
+                    <label className="block text-[10px] font-bold text-slate-600 dark:text-slate-400 mb-0.5">Financial Year</label>
+                    <select
+                      value={newLedgerFy}
+                      onChange={(e) => setNewLedgerFy(e.target.value)}
+                      className="w-full px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-xs font-bold"
+                    >
+                      <option value="FY 2025-26 (AY 2026-27)">FY 2025-26 (AY 2026-27)</option>
+                      <option value="FY 2024-25 (AY 2025-26)">FY 2024-25 (AY 2025-26)</option>
+                      <option value="FY 2023-24 (AY 2024-25)">FY 2023-24 (AY 2024-25)</option>
+                      <option value="FY 2022-23 (AY 2023-24)">FY 2022-23 (AY 2023-24)</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="block text-[10px] font-bold text-slate-600 dark:text-slate-400 mb-0.5">Year Turnover (₹)</label>
+                    <input
+                      type="number"
+                      value={newLedgerTurnover}
+                      onChange={(e) => setNewLedgerTurnover(e.target.value)}
+                      placeholder="e.g. 55000000"
+                      className="w-full px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-xs font-mono"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-[10px] font-bold text-slate-600 dark:text-slate-400 mb-0.5">Advance Tax Paid (₹)</label>
+                    <input
+                      type="number"
+                      value={newLedgerAdvanceTax}
+                      onChange={(e) => setNewLedgerAdvanceTax(e.target.value)}
+                      placeholder="e.g. 100000"
+                      className="w-full px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-xs font-mono"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-[10px] font-bold text-slate-600 dark:text-slate-400 mb-0.5">Self-Assessment Tax (₹)</label>
+                    <input
+                      type="number"
+                      value={newLedgerSelfAssessment}
+                      onChange={(e) => setNewLedgerSelfAssessment(e.target.value)}
+                      placeholder="e.g. 45000"
+                      className="w-full px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-xs font-mono"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-[10px] font-bold text-slate-600 dark:text-slate-400 mb-0.5">TDS / TCS Credit (₹)</label>
+                    <input
+                      type="number"
+                      value={newLedgerTdsCredit}
+                      onChange={(e) => setNewLedgerTdsCredit(e.target.value)}
+                      placeholder="e.g. 25000"
+                      className="w-full px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-xs font-mono"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-[10px] font-bold text-slate-600 dark:text-slate-400 mb-0.5">Total Income Tax Paid (₹)</label>
+                    <input
+                      type="number"
+                      value={newLedgerTotalItPaid}
+                      onChange={(e) => setNewLedgerTotalItPaid(e.target.value)}
+                      placeholder="Auto or enter total ₹"
+                      className="w-full px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-emerald-400 dark:border-emerald-600 text-xs font-mono font-bold"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-[10px] font-bold text-slate-600 dark:text-slate-400 mb-0.5">Challan / Ack No.</label>
+                    <input
+                      type="text"
+                      value={newLedgerChallan}
+                      onChange={(e) => setNewLedgerChallan(e.target.value)}
+                      placeholder="Challan / BSR No"
+                      className="w-full px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-xs font-mono"
+                    />
+                  </div>
+
+                  <div className="flex items-end">
+                    <button
+                      type="button"
+                      onClick={handleAddIncomeTaxLedgerRow}
+                      className="w-full py-1.5 px-3 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs flex items-center justify-center gap-1 shadow-xs cursor-pointer"
+                    >
+                      <Plus size={14} /> Add Tax Record
+                    </button>
+                  </div>
+                </div>
+
+                {incomeTaxHistory.length > 0 && (
+                  <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 mt-2">
+                    <table className="w-full text-left text-[11px] border-collapse">
+                      <thead>
+                        <tr className="bg-slate-100 dark:bg-slate-800/80 text-slate-700 dark:text-slate-300 font-bold uppercase text-[10px]">
+                          <th className="p-2">Year (FY / AY)</th>
+                          <th className="p-2">Turnover</th>
+                          <th className="p-2">Adv. Tax / SA / TDS</th>
+                          <th className="p-2">Total IT Paid</th>
+                          <th className="p-2">Challan / Ack No</th>
+                          <th className="p-2 text-right">Action</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-slate-100 dark:divide-slate-800 font-mono">
+                        {incomeTaxHistory.map((rec) => (
+                          <tr key={rec.id}>
+                            <td className="p-2 font-sans font-bold text-slate-900 dark:text-white">{rec.financialYear}</td>
+                            <td className="p-2 text-blue-600 dark:text-blue-400 font-bold">
+                              {rec.turnover ? `${formatTurnoverShort(rec.turnover)} (₹${rec.turnover.toLocaleString('en-IN')})` : '-'}
+                            </td>
+                            <td className="p-2 text-[10px] text-slate-500">
+                              Adv: ₹{(rec.advanceTaxPaid || 0).toLocaleString('en-IN')} | SA: ₹{(rec.selfAssessmentTax || 0).toLocaleString('en-IN')} | TDS: ₹{(rec.tdsTcsCredit || 0).toLocaleString('en-IN')}
+                            </td>
+                            <td className="p-2 font-bold text-emerald-700 dark:text-emerald-400">
+                              ₹{(rec.incomeTaxPaid || 0).toLocaleString('en-IN')} ({formatTurnoverShort(rec.incomeTaxPaid)})
+                            </td>
+                            <td className="p-2 text-slate-600 dark:text-slate-400">{rec.challanOrAckNo || '-'}</td>
+                            <td className="p-2 text-right">
+                              <button
+                                type="button"
+                                onClick={() => handleDeleteIncomeTaxLedgerRow(rec.id)}
+                                className="p-1 rounded text-slate-400 hover:text-red-500"
+                                title="Delete Record"
+                              >
+                                <Trash2 size={13} />
+                              </button>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </div>
+            </div>
           ) : (
-            /* TAB 2: CLIENT STATUTORY DOCUMENT REPOSITORY (ULTRA-LIGHT STORAGE & SHARE) */
+            /* TAB 3: CLIENT STATUTORY DOCUMENT REPOSITORY (ULTRA-LIGHT STORAGE & SHARE) */
             <div className="space-y-4">
               
               {/* Ultra-Low Storage Banner */}

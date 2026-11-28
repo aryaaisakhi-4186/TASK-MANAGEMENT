@@ -3,6 +3,13 @@ import { Client, TaskItem, ExtraWorkItem, UserProfile, ComplianceCategory, Clien
 import { StorageService } from '../services/storage';
 import { detectEntityCategoryFromPANAndGSTIN } from './masterImportExport';
 import { callClientGeminiAI, AppContextData } from '../services/clientAIService';
+import {
+  computeTurnoverComplianceApplicability,
+  formatTurnoverShort,
+  parseNaturalTurnoverToRupees,
+  COMPLIANCE_APPLICABILITY_ITEMS,
+  resolveClientApplicability
+} from './complianceApplicability';
 
 export interface AgenticAction {
   type: 
@@ -204,7 +211,8 @@ export const findBestMatchingClient = (query: string, clients: Client[]): { clie
     'batao', 'dikhao', 'profile', 'details', 'poori', 'karo', 'hai', 'hain', 'status', 'kya', 'info', 
     'check', 'ka', 'ki', 'ke', 'aur', 'ko', 'par', 'se', 'the', 'for', 'about', 'show', 'give', 
     'me', 'please', 'sir', 'madam', 'search', 'find', 'view', 'full', 'all', 'information',
-    'extra', 'work', 'tracker', 'fee', 'total', 'payable', 'jod', 'do', 'add', 'provisional', 'balance', 'sheet'
+    'extra', 'work', 'tracker', 'fee', 'total', 'payable', 'jod', 'do', 'add', 'provisional', 'balance', 'sheet',
+    'turnover', 'crore', 'cr', 'lakh', 'lac', 'income', 'tax', 'paid', 'compliance', 'applicability', 'set', 'auto', 'on', 'off', 'einvoice', 'invoice'
   ]);
   const qTokens = qClean.split(/\s+/).filter(w => w.length >= 2 && !stopWords.has(w));
 
@@ -278,6 +286,136 @@ export const processAgenticCommand = async (
   // =========================================================================
   // 1. DIRECT ACTION RECOGNITION (COMMANDS TO EXECUTE IN APP)
   // =========================================================================
+
+  // Action A0: CA CompliBot AI Turnover-Based Auto Compliance Switch & Income Tax Paid Update
+  // Examples:
+  // - "Rakhi Agency ka turnover 6 crore kar do"
+  // - "Balaji Filling Station ka FY 2025-26 turnover 1.2 crore aur income tax paid 1.5 lakh set karo"
+  // - "Sabhi clients ki compliance applicability turnover ke base par auto setup karo"
+  if (
+    lower.includes('turnover') ||
+    lower.includes('turn over') ||
+    lower.includes('income tax paid') ||
+    lower.includes('tax paid') ||
+    (lower.includes('compliance') && (lower.includes('auto') || lower.includes('turnover') || lower.includes('crore') || lower.includes('cr') || lower.includes('lakh'))) ||
+    ((lower.includes('crore') || /\b\d+(?:\.\d+)?\s*cr\b/i.test(q)) && !lower.includes('extra work'))
+  ) {
+    // Check if user wants bulk auto-sync across all clients with turnover
+    const isBulkSync =
+      (lower.includes('sabhi') || lower.includes('all client') || lower.includes('sare client') || lower.includes('bulk')) &&
+      (lower.includes('turnover') || lower.includes('compliance') || lower.includes('auto'));
+
+    if (isBulkSync) {
+      const clientsWithTo = contextData.clients.filter(c => typeof c.previousYearTurnover === 'number' && c.previousYearTurnover > 0);
+      if (clientsWithTo.length === 0) {
+        return {
+          replyText: `🤖 **CA CompliBot AI — Turnover Compliance Engine:**\n\nAbhi kisi client me Previous Year Turnover entered nahi hai. Aap kisi bhi client ka turnover direct chat me bolkar set kar sakte hain, jaise:\n• *"Rakhi Agency ka turnover 6 crore kar do"* (E-Invoice, GSTR-9C, GSTR-9, TDS, Audit → **ON**)\n• *"Balaji Filling Station ka turnover 1.2 crore set karo"* (TDS, Audit → **ON** | E-Invoice → **OFF**)\n• *"Kamakhya Filling Station ka turnover 50 lakh kar do"* (E-Invoice, GSTR-9, TDS → **OFF**)`
+        };
+      }
+
+      const bulkClientUpdates = clientsWithTo.map(c => {
+        const computed = computeTurnoverComplianceApplicability(c.previousYearTurnover, c, c.previousYearIncomeTaxPaid);
+        return {
+          id: c.id,
+          tradeName: c.tradeName,
+          turnover: c.previousYearTurnover,
+          updates: {
+            complianceApplicability: computed.applicability
+          },
+          onList: computed.onList
+        };
+      });
+
+      const summaryLines = bulkClientUpdates.slice(0, 8).map((u, idx) =>
+        `${idx + 1}. **${u.tradeName}** (${formatTurnoverShort(u.turnover)}) → 🟢 ON: \`${u.onList.join(', ')}\``
+      ).join('\n');
+
+      return {
+        replyText: `🤖 **CA CompliBot AI — Bulk Turnover Compliance Auto-Sync Complete!**\n\nMaine **${bulkClientUpdates.length} clients** ki Compliance Applicability unke Previous Year Turnover ke hisab se automatic ON/OFF kar di hai:\n\n${summaryLines}\n\n**Applied Statutory Threshold Rules:**\n• **≥ ₹5 Crore:** E-INVOICE [ON], GSTR-9C [ON]\n• **≥ ₹2 Crore:** GSTR-9 Annual Return [ON]\n• **≥ ₹1 Crore:** TDS [ON] & Tax Audit 44AB [ON]\n• **< Threshold:** Automatic [OFF]`,
+        action: {
+          type: 'UPDATE_CLIENT',
+          title: `🤖 Auto-Synced ${bulkClientUpdates.length} Clients by Turnover`,
+          description: `E-Invoice (≥5Cr), GSTR-9 (≥2Cr), TDS & Audit (≥1Cr) automatically switched ON/OFF`,
+          data: { bulkClientUpdates },
+          executed: false,
+          targetTab: 'clients'
+        }
+      };
+    }
+
+    const match = findBestMatchingClient(q, contextData.clients);
+    const targetClient = match ? match.client : contextData.clients[0];
+
+    if (targetClient) {
+      // Extract Financial Year if mentioned (e.g. 2025-26, 2024-25)
+      const fyMatch = q.match(/\b(20\d{2}\s*-\s*\d{2,4})\b/);
+      const detectedFy = fyMatch ? `FY ${fyMatch[1].replace(/\s+/g, '')}` : (targetClient.turnoverFinancialYear || 'FY 2025-26');
+
+      // Extract Turnover and/or Income Tax Paid from query
+      let newTurnover = targetClient.previousYearTurnover || 0;
+      let newItPaid = targetClient.previousYearIncomeTaxPaid || 0;
+
+      // Check if query has specific turnover clause and income tax clause
+      const itPaidClauseMatch = q.match(/(?:income\s*tax(?:\s*paid)?|tax\s*paid|it\s*paid)[^0-9]*(\d+(?:\.\d+)?\s*(?:crore|cr|lakh|lac|thousand|k)?)/i);
+      if (itPaidClauseMatch && itPaidClauseMatch[1]) {
+        const parsedIt = parseNaturalTurnoverToRupees(itPaidClauseMatch[1]);
+        if (parsedIt !== null) newItPaid = parsedIt;
+      }
+
+      // Remove FY and IT paid clause before parsing turnover so numbers don't collide
+      let textForTurnover = q.replace(/\b20\d{2}\s*-\s*\d{2,4}\b/g, '');
+      if (itPaidClauseMatch) {
+        textForTurnover = textForTurnover.replace(itPaidClauseMatch[0], '');
+      }
+
+      const turnoverClauseMatch = textForTurnover.match(/(?:turnover|turn\s*over|to|sale|gross)?[^0-9]*(\d+(?:\.\d+)?\s*(?:crore|crores|cr|lakh|lakhs|lac|lacs|thousand|k)?)/i);
+      if (turnoverClauseMatch && turnoverClauseMatch[1] && (lower.includes('turnover') || lower.includes('crore') || lower.includes('cr') || lower.includes('lakh') || lower.includes('lac'))) {
+        let rawToStr = turnoverClauseMatch[1].trim();
+        // If user just wrote "5.5" without unit but mentioned crore in sentence
+        if (!/[a-z]/i.test(rawToStr)) {
+          if (lower.includes('crore') || /\bcr\b/i.test(lower)) rawToStr += ' crore';
+          else if (lower.includes('lakh') || lower.includes('lac')) rawToStr += ' lakh';
+        }
+        const parsedTo = parseNaturalTurnoverToRupees(rawToStr);
+        if (parsedTo !== null && parsedTo > 0) {
+          newTurnover = parsedTo;
+        }
+      }
+
+      const computed = computeTurnoverComplianceApplicability(newTurnover, targetClient, newItPaid);
+      const onLabels = COMPLIANCE_APPLICABILITY_ITEMS.filter(i => computed.applicability[i.key]).map(i => `🟢 **${i.label} [ON]**`).join(' • ');
+      const offLabels = COMPLIANCE_APPLICABILITY_ITEMS.filter(i => !computed.applicability[i.key]).map(i => `🔴 ${i.label} [OFF]`).join(' • ');
+
+      const updatedPayload: Partial<Client> & { id: string } = {
+        id: targetClient.id,
+        previousYearTurnover: newTurnover > 0 ? newTurnover : undefined,
+        turnoverFinancialYear: detectedFy,
+        previousYearIncomeTaxPaid: newItPaid > 0 ? newItPaid : undefined,
+        incomeTaxPaidYear: `${detectedFy}`,
+        complianceApplicability: computed.applicability
+      };
+
+      return {
+        replyText: `🤖 **CA CompliBot AI — Turnover & Compliance Auto-Switch Executed!**\n\n` +
+          `🏢 **Client:** **${targetClient.tradeName}** (PAN: \`${targetClient.pan}\`)\n` +
+          `📊 **Previous Year Turnover (${detectedFy}):** **${newTurnover > 0 ? `${formatTurnoverShort(newTurnover)} (₹${newTurnover.toLocaleString('en-IN')})` : 'Not Set'}**\n` +
+          `💰 **Last Year Income Tax Paid:** **${newItPaid > 0 ? `₹${newItPaid.toLocaleString('en-IN')} (${formatTurnoverShort(newItPaid)})` : '₹0'}**\n\n` +
+          `⚡ **Automatic Compliance Applicability Buttons Updated:**\n` +
+          `• **Turned ON:** ${onLabels || 'None'}\n` +
+          `• **Turned OFF:** ${offLabels || 'None'}\n\n` +
+          `⚖️ **AI Statutory Rules Applied:**\n` +
+          computed.explanation.map(line => `  • ${line}`).join('\n'),
+        action: {
+          type: 'UPDATE_CLIENT',
+          title: `🤖 Compliance Auto-Set: ${targetClient.tradeName} (${formatTurnoverShort(newTurnover) || 'Updated'})`,
+          description: `ON: ${COMPLIANCE_APPLICABILITY_ITEMS.filter(i => computed.applicability[i.key]).map(i => i.label).join(', ')}`,
+          data: updatedPayload,
+          executed: false,
+          targetTab: 'clients'
+        }
+      };
+    }
+  }
 
   // Action A: Record Financial Extra Work / Ad-hoc Billing (e.g. "cloud wave ka extra work provisional balance sheet ki fee total 10000 payable jod do")
   if (
@@ -854,6 +992,9 @@ Batayein, aaj kaunsa task process karein?`
         clientExtra.map(e => `  • ${e.taskTitle} (Agreed: ₹${e.agreedFee}, Balance: ₹${e.balanceDue})`).join('\n');
     }
 
+    const app = resolveClientApplicability(c);
+    const activeAppLabels = COMPLIANCE_APPLICABILITY_ITEMS.filter(i => app[i.key]).map(i => i.label).join(', ');
+
     return {
       replyText: `🏢 **Client Profile: ${c.tradeName}**
 • **Legal Registered Name:** ${c.legalName || c.tradeName}
@@ -861,6 +1002,9 @@ Batayein, aaj kaunsa task process karein?`
 • **PAN Number:** ${c.pan || 'Not provided'}
 • **GSTIN Number:** ${c.gstin || 'Unregistered / None'}
 • **TAN Number:** ${c.tan || 'None'}
+• **Previous Year Turnover (${c.turnoverFinancialYear || 'FY 2025-26'}):** ${c.previousYearTurnover ? `${formatTurnoverShort(c.previousYearTurnover)} (₹${c.previousYearTurnover.toLocaleString('en-IN')})` : 'Not entered'}
+• **Last Year Income Tax Paid:** ${c.previousYearIncomeTaxPaid ? `₹${c.previousYearIncomeTaxPaid.toLocaleString('en-IN')} (${formatTurnoverShort(c.previousYearIncomeTaxPaid)})` : 'Not entered'}
+• **Active Compliances (ON):** ${activeAppLabels || 'None'}
 • **Authorized Contact Person:** ${c.contactPerson || 'Not provided'}
 • **Mobile / Phone:** ${c.phone ? `📞 ${c.phone}` : 'Not provided'}
 • **Email Address:** ${c.email || 'Not provided'}
@@ -868,7 +1012,7 @@ Batayein, aaj kaunsa task process karein?`
 • **Assigned Staff / Partner:** ${c.assignedTeamName || 'Unassigned'}
 • **Google Drive Cloud Vault:** ${c.googleDriveFolderId ? `🟢 Linked (${c.googleDriveFolderId})` : '⚪ Not Connected'}${taskSummaryText}${extraWorkText}
 
-Kya aap inka koi naya compliance task schedule karna chahte hain ya details update karna chahte hain?`
+Kya aap inka Turnover update karke compliance applicability auto-set karna chahte hain ya naya task schedule karna chahte hain?`
     };
   }
 

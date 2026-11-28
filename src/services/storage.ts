@@ -269,6 +269,13 @@ export const deduplicateClients = (clients: Client[]): Client[] => {
         assignedTeamName: c.assignedTeamName || u.assignedTeamName,
         googleDriveFolderId: c.googleDriveFolderId || u.googleDriveFolderId,
         googleDriveFolderUrl: c.googleDriveFolderUrl || u.googleDriveFolderUrl,
+        previousYearTurnover: c.previousYearTurnover !== undefined ? c.previousYearTurnover : u.previousYearTurnover,
+        turnoverFinancialYear: c.turnoverFinancialYear || u.turnoverFinancialYear,
+        previousYearIncomeTaxPaid: c.previousYearIncomeTaxPaid !== undefined ? c.previousYearIncomeTaxPaid : u.previousYearIncomeTaxPaid,
+        incomeTaxPaidYear: c.incomeTaxPaidYear || u.incomeTaxPaidYear,
+        incomeTaxChallanNo: c.incomeTaxChallanNo || u.incomeTaxChallanNo,
+        incomeTaxPaymentDate: c.incomeTaxPaymentDate || u.incomeTaxPaymentDate,
+        incomeTaxHistory: (c.incomeTaxHistory && c.incomeTaxHistory.length > 0) ? c.incomeTaxHistory : u.incomeTaxHistory,
         repositoryDocs: (c.repositoryDocs && c.repositoryDocs.length > 0) ? c.repositoryDocs : u.repositoryDocs,
         customFields: (c.customFields && c.customFields.length > 0) ? c.customFields : u.customFields,
       };
@@ -356,6 +363,13 @@ export const mergeClients = (localClients: Client[], incomingClients: Client[]):
         assignedTeamName: existing.assignedTeamName || inc.assignedTeamName,
         googleDriveFolderId: existing.googleDriveFolderId || inc.googleDriveFolderId,
         googleDriveFolderUrl: existing.googleDriveFolderUrl || inc.googleDriveFolderUrl,
+        previousYearTurnover: existing.previousYearTurnover !== undefined ? existing.previousYearTurnover : inc.previousYearTurnover,
+        turnoverFinancialYear: existing.turnoverFinancialYear || inc.turnoverFinancialYear,
+        previousYearIncomeTaxPaid: existing.previousYearIncomeTaxPaid !== undefined ? existing.previousYearIncomeTaxPaid : inc.previousYearIncomeTaxPaid,
+        incomeTaxPaidYear: existing.incomeTaxPaidYear || inc.incomeTaxPaidYear,
+        incomeTaxChallanNo: existing.incomeTaxChallanNo || inc.incomeTaxChallanNo,
+        incomeTaxPaymentDate: existing.incomeTaxPaymentDate || inc.incomeTaxPaymentDate,
+        incomeTaxHistory: (existing.incomeTaxHistory && existing.incomeTaxHistory.length > 0) ? existing.incomeTaxHistory : inc.incomeTaxHistory,
       };
       mergedRecord.complianceApplicability = resolveClientApplicability(mergedRecord);
       mergedList[existingIdx] = mergedRecord;

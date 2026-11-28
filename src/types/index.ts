@@ -79,6 +79,20 @@ export interface ClientComplianceApplicability {
   RULE_86B: boolean;
 }
 
+export interface ClientIncomeTaxPaymentRecord {
+  id: string;
+  financialYear: string;      // e.g. 'FY 2025-26 (AY 2026-27)'
+  turnover?: number;          // Turnover in Rupees (₹) for that year
+  incomeTaxPaid: number;      // Total Income Tax Paid in Rupees (₹)
+  advanceTaxPaid?: number;    // Advance Tax Component (₹)
+  selfAssessmentTax?: number; // Self Assessment Tax Component (₹)
+  tdsTcsCredit?: number;      // TDS / TCS Credit Claimed (₹)
+  challanOrAckNo?: string;    // Challan / BSR / ITR-V Ack No
+  paymentDate?: string;       // Date of Tax Payment / Filing
+  paymentMode?: string;       // Net Banking / NEFT / RTGS / UPI / Challan 280
+  remarks?: string;
+}
+
 export interface Client {
   id: string;
   serialNumber?: number;    // Master Sequential Serial Number (S.No.)
@@ -88,6 +102,13 @@ export interface Client {
   gstin?: string;
   tan?: string;             // Tax Deduction & Collection Account No
   vatNumber?: string;       // VAT / State Registration No
+  previousYearTurnover?: number;           // Previous Year Turnover in Rupees (₹)
+  turnoverFinancialYear?: string;          // Financial Year of Turnover (e.g. 'FY 2025-26')
+  previousYearIncomeTaxPaid?: number;      // Last Year Income Tax Paid in Rupees (₹)
+  incomeTaxPaidYear?: string;              // Financial / Assessment Year of Income Tax Paid (e.g. 'FY 2025-26 (AY 2026-27)')
+  incomeTaxChallanNo?: string;             // Challan / ITR Ack No for Last Year IT Paid
+  incomeTaxPaymentDate?: string;           // Payment Date for Last Year IT Paid
+  incomeTaxHistory?: ClientIncomeTaxPaymentRecord[]; // Multi-year Turnover & Income Tax Payment History
   category: ClientCategory; // Entity Type
   status: 'ACTIVE' | 'INACTIVE';
   contactPerson: string;
