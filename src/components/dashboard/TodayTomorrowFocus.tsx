@@ -31,9 +31,10 @@ import { TaskItem, TaskPriority, TaskStatus, Client } from '../../types';
 import { computeNextCycleDueDate, isTaskRepeated, computeAutoCreateTriggerInfo } from '../../utils/complianceApplicability';
 import { exportTasksToExcel } from '../../utils/excelExport';
 import { PDFService } from '../../services/pdfService';
+import { TaskSessionRemarkModal } from '../tasks/TaskSessionRemarkModal';
 
 export const TodayTomorrowFocus: React.FC<{ onOpenTaskModal: (task: TaskItem | 'NEW') => void }> = ({ onOpenTaskModal }) => {
-  const { tasks, clients, settings, updateTaskStatus, addTask, rollTaskToNextDueDate, autoSetupNextCycleRecurringTasks } = useTasks();
+  const { tasks, clients, settings, updateTask, updateTaskStatus, addTask, rollTaskToNextDueDate, autoSetupNextCycleRecurringTasks } = useTasks();
   const { currentRole, currentUser } = useAuth();
   
   const [activeFilter, setActiveFilter] = useState<'ALL' | 'CRITICAL' | 'PENDING' | 'IN_PROGRESS'>('ALL');
@@ -42,6 +43,7 @@ export const TodayTomorrowFocus: React.FC<{ onOpenTaskModal: (task: TaskItem | '
   const [searchTerm, setSearchTerm] = useState('');
   const [heightMode, setHeightMode] = useState<'EXPANDED' | 'FULL' | 'COMPACT'>('EXPANDED');
   const [showScrollTop, setShowScrollTop] = useState(false);
+  const [taskForDoneModal, setTaskForDoneModal] = useState<{ task: TaskItem; initialForward: boolean } | null>(null);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
 
   const roleFiltered = (currentRole === 'TEAM' && currentUser)
@@ -259,6 +261,10 @@ export const TodayTomorrowFocus: React.FC<{ onOpenTaskModal: (task: TaskItem | '
     const sequence: TaskStatus[] = ['PENDING', 'IN_PROGRESS', 'DONE', 'NOT_APPLICABLE'];
     const currIdx = sequence.indexOf(task.status);
     const nextStatus = sequence[(currIdx + 1) % sequence.length];
+    if (nextStatus === 'DONE') {
+      setTaskForDoneModal({ task, initialForward: true });
+      return;
+    }
     updateTaskStatus(task.id, nextStatus, currentUser?.name || 'Staff');
   };
 
@@ -560,7 +566,16 @@ export const TodayTomorrowFocus: React.FC<{ onOpenTaskModal: (task: TaskItem | '
                       <td className="p-3">
                         <p className="font-semibold text-slate-800 dark:text-slate-200">{task.title}</p>
                         {task.description && (
-                          <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate max-w-xs">{task.description}</p>
+                          <p
+                            title={task.description}
+                            className={`text-[11px] truncate max-w-xs mt-0.5 ${
+                              task.description.includes('Forwarded')
+                                ? 'px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 border border-emerald-500/30 font-semibold'
+                                : 'text-slate-500 dark:text-slate-400'
+                            }`}
+                          >
+                            {task.description}
+                          </p>
                         )}
                       </td>
 
@@ -613,16 +628,16 @@ export const TodayTomorrowFocus: React.FC<{ onOpenTaskModal: (task: TaskItem | '
                         </button>
                       </td>
 
-                      {/* Actions (Mark Done / Copy / Open Modal) */}
+                      {/* Actions (Mark Done & Forward / Copy / Open Modal) */}
                       <td className="p-3 text-right">
                         <div className="flex items-center justify-end gap-1.5">
                           {task.status !== 'DONE' ? (
                             <button
-                              onClick={() => updateTaskStatus(task.id, 'DONE', currentUser?.name || 'Staff')}
-                              title="Mark this task as completed"
-                              className="px-2 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500 text-emerald-700 dark:text-emerald-300 hover:text-white text-[11px] font-bold transition-all border border-emerald-500/30"
+                              onClick={() => setTaskForDoneModal({ task, initialForward: true })}
+                              title="Task Done karein aur agla kaam kisi Team Member ko Forward karein"
+                              className="px-2 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-600 text-emerald-700 dark:text-emerald-300 hover:text-white text-[11px] font-bold transition-all border border-emerald-500/30 cursor-pointer whitespace-nowrap"
                             >
-                              ✓ Done
+                              ✓ Done / ➡️ Forward
                             </button>
                           ) : isTaskRepeated(task) ? (
                             <button
@@ -687,6 +702,26 @@ export const TodayTomorrowFocus: React.FC<{ onOpenTaskModal: (task: TaskItem | '
           </button>
         )}
       </div>
+
+      {/* Task Done & Forward Next Work Modal */}
+      <TaskSessionRemarkModal
+        isOpen={!!taskForDoneModal}
+        task={taskForDoneModal?.task || null}
+        durationSeconds={0}
+        initialForwardMode={taskForDoneModal?.initialForward ?? true}
+        onClose={() => setTaskForDoneModal(null)}
+        onConfirmSave={(remarks, newStatus) => {
+          if (!taskForDoneModal) return;
+          const t = taskForDoneModal.task;
+          updateTask(t.id, {
+            status: newStatus,
+            description: remarks ? `✓ ${remarks}` : t.description,
+            completedAt: newStatus === 'DONE' ? new Date().toISOString() : undefined,
+            completedBy: currentUser?.name || t.assignedTeamName || 'Staff',
+          });
+          setTaskForDoneModal(null);
+        }}
+      />
 
     </GlassCard>
   );

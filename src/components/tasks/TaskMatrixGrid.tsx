@@ -50,6 +50,7 @@ export const TaskMatrixGrid: React.FC<{
     clients, 
     updateClient,
     addTask, 
+    updateTask,
     updateTaskStatus, 
     deleteTask,
     bulkUpdateTasks, 
@@ -113,7 +114,7 @@ export const TaskMatrixGrid: React.FC<{
   const [activeTimedTask, setActiveTimedTask] = useState<{ id: string; title: string; clientName: string; sessionId?: string } | null>(null);
   const [timerSeconds, setTimerSeconds] = useState(0);
   const [actionNotice, setActionNotice] = useState<string | null>(null);
-  const [taskForRemarks, setTaskForRemarks] = useState<{ task: TaskItem; seconds: number; sessionId?: string } | null>(null);
+  const [taskForRemarks, setTaskForRemarks] = useState<{ task: TaskItem; seconds: number; sessionId?: string; initialForwardMode?: boolean } | null>(null);
   const [clientForReminder, setClientForReminder] = useState<Client | null>(null);
   const [isReminderModalOpen, setIsReminderModalOpen] = useState(false);
   const [taskToDelete, setTaskToDelete] = useState<TaskItem | null>(null);
@@ -369,12 +370,16 @@ export const TaskMatrixGrid: React.FC<{
     const sequence: TaskStatus[] = ['PENDING', 'IN_PROGRESS', 'DONE', 'NOT_APPLICABLE'];
     const currIdx = sequence.indexOf(task.status);
     const nextStatus = sequence[(currIdx + 1) % sequence.length];
+    if (nextStatus === 'DONE') {
+      setTaskForRemarks({ task, seconds: 0, initialForwardMode: true });
+      return;
+    }
     const actorName = currentUser?.name || 'Staff';
     updateTaskStatus(task.id, nextStatus, actorName);
 
     // Auto-update Google Sheets in Google Drive in background
     if (settings.googleWebhookUrl) {
-      const updatedList = tasks.map(t => t.id === task.id ? { ...t, status: nextStatus, completedBy: nextStatus === 'DONE' ? actorName : undefined } : t);
+      const updatedList = tasks.map(t => t.id === task.id ? { ...t, status: nextStatus, completedBy: undefined } : t);
       GoogleDriveService.syncComplianceMatrixToGoogleSheets(
         clients,
         updatedList,
@@ -441,33 +446,45 @@ export const TaskMatrixGrid: React.FC<{
     }
   };
 
-  // Confirm and save session remarks directly to Work & Attendance
+  // Confirm and save session remarks & task forward directly
   const handleConfirmRemarksSave = (remarks: string, newStatus: TaskStatus) => {
     if (!taskForRemarks) return;
 
     const actorId = currentUser?.id || 'admin';
-    const actorName = currentUser?.name || 'Managing Partner (Admin)';
+    const actorName = currentUser?.name || taskForRemarks.task.assignedTeamName || 'Managing Partner (Admin)';
+    const hasTimerSession = Boolean(taskForRemarks.sessionId || taskForRemarks.seconds > 0);
     const minutesWorked = Math.max(1, Math.round(taskForRemarks.seconds / 60));
-    
-    const formattedNotes = `[Client: ${taskForRemarks.task.clientName}] ${remarks || `Completed session (${minutesWorked} mins) for ${taskForRemarks.task.title}`}`;
 
-    if (taskForRemarks.sessionId) {
-      recordPunchOut(taskForRemarks.sessionId, minutesWorked, formattedNotes);
-    } else {
-      recordPunchIn(actorId, actorName, '', `[Task] ${taskForRemarks.task.title}`, formattedNotes, minutesWorked);
+    if (hasTimerSession) {
+      const formattedNotes = `[Client: ${taskForRemarks.task.clientName}] ${remarks || `Completed session (${minutesWorked} mins) for ${taskForRemarks.task.title}`}`;
+      if (taskForRemarks.sessionId) {
+        recordPunchOut(taskForRemarks.sessionId, minutesWorked, formattedNotes);
+      } else {
+        recordPunchIn(actorId, actorName, '', `[Task] ${taskForRemarks.task.title}`, formattedNotes, minutesWorked);
+      }
+      // Auto-sync to Google Drive / Sheets in background
+      GoogleDriveService.syncAttendanceToGoogleSheets(
+        attendanceRecords,
+        settings.cloudStorageEmail || 'arya.taskmanagement@gmail.com',
+        settings.googleWebhookUrl
+      );
     }
 
-    updateTaskStatus(taskForRemarks.task.id, newStatus, actorName);
+    updateTask(taskForRemarks.task.id, {
+      status: newStatus,
+      description: remarks ? `✓ ${remarks}` : taskForRemarks.task.description,
+      completedAt: newStatus === 'DONE' ? new Date().toISOString() : undefined,
+      completedBy: actorName,
+    });
 
-    setActionNotice(`✅ Session (${minutesWorked} mins) & Remarks saved to Work & Attendance for "${taskForRemarks.task.clientName}"!`);
+    if (remarks && remarks.includes('[Forwarded to')) {
+      setActionNotice(`✅ "${taskForRemarks.task.title}" (${taskForRemarks.task.clientName}) DONE mark ho gaya aur agla work forward kar diya gaya!`);
+    } else if (hasTimerSession) {
+      setActionNotice(`✅ Session (${minutesWorked} mins) & Remarks saved to Work & Attendance for "${taskForRemarks.task.clientName}"!`);
+    } else {
+      setActionNotice(`✅ "${taskForRemarks.task.title}" (${taskForRemarks.task.clientName}) DONE mark kar diya gaya!`);
+    }
     setTimeout(() => setActionNotice(null), 4500);
-
-    // Auto-sync to Google Drive / Sheets in background
-    GoogleDriveService.syncAttendanceToGoogleSheets(
-      attendanceRecords,
-      settings.cloudStorageEmail || 'arya.taskmanagement@gmail.com',
-      settings.googleWebhookUrl
-    );
 
     setTaskForRemarks(null);
   };
@@ -942,7 +959,16 @@ export const TaskMatrixGrid: React.FC<{
                                 <td className="p-3">
                                   <p className="font-bold text-slate-900 dark:text-white text-xs">{task.title}</p>
                                   {task.description && (
-                                    <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate max-w-sm">{task.description}</p>
+                                    <p
+                                      title={task.description}
+                                      className={`text-[11px] truncate max-w-sm mt-0.5 ${
+                                        task.description.includes('Forwarded')
+                                          ? 'px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 border border-emerald-500/30 font-semibold'
+                                          : 'text-slate-500 dark:text-slate-400'
+                                      }`}
+                                    >
+                                      {task.description}
+                                    </p>
                                   )}
                                 </td>
 
@@ -1080,9 +1106,18 @@ export const TaskMatrixGrid: React.FC<{
                                   </button>
                                 </td>
 
-                                {/* Actions: Next Due (if DONE & Repeated), Copy, Edit, Delete */}
+                                {/* Actions: Done & Forward (if not DONE), Next Due (if DONE & Repeated), Copy, Edit, Delete */}
                                 <td className="p-3 text-right">
                                   <div className="flex items-center justify-end gap-1.5">
+                                    {task.status !== 'DONE' && (
+                                      <button
+                                        onClick={() => setTaskForRemarks({ task, seconds: 0, initialForwardMode: true })}
+                                        title="Task Done karein aur agla kaam kisi Team Member ko Forward karein"
+                                        className="p-1.5 px-2 rounded-lg bg-emerald-500/15 hover:bg-emerald-600 text-emerald-800 dark:text-emerald-300 hover:text-white font-bold text-[10px] border border-emerald-500/30 shadow-xs inline-flex items-center gap-1 transition-all active:scale-95 cursor-pointer whitespace-nowrap"
+                                      >
+                                        ✓ Done / ➡️ Forward
+                                      </button>
+                                    )}
                                     {task.status === 'DONE' && isTaskRepeated(task) && (
                                       <button
                                         onClick={() => {
@@ -1322,7 +1357,16 @@ export const TaskMatrixGrid: React.FC<{
                       <td className="p-3.5">
                         <p className="font-semibold text-slate-800 dark:text-slate-200">{task.title}</p>
                         {task.description && (
-                          <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate max-w-xs">{task.description}</p>
+                          <p
+                            title={task.description}
+                            className={`text-[11px] truncate max-w-xs mt-0.5 ${
+                              task.description.includes('Forwarded')
+                                ? 'px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 border border-emerald-500/30 font-semibold'
+                                : 'text-slate-500 dark:text-slate-400'
+                            }`}
+                          >
+                            {task.description}
+                          </p>
                         )}
                       </td>
 
@@ -1389,9 +1433,18 @@ export const TaskMatrixGrid: React.FC<{
                         </button>
                       </td>
 
-                      {/* Actions: Copy, Edit, Delete */}
+                      {/* Actions: Done & Forward, Copy, Edit, Delete */}
                       <td className="p-3.5 text-right">
                         <div className="flex items-center justify-end gap-1.5">
+                          {task.status !== 'DONE' && (
+                            <button
+                              onClick={() => setTaskForRemarks({ task, seconds: 0, initialForwardMode: true })}
+                              title="Task Done karein aur agla kaam kisi Team Member ko Forward karein"
+                              className="p-1.5 px-2 rounded-lg bg-emerald-500/15 hover:bg-emerald-600 text-emerald-800 dark:text-emerald-300 hover:text-white font-bold text-[10px] border border-emerald-500/30 shadow-xs inline-flex items-center gap-1 transition-all active:scale-95 cursor-pointer whitespace-nowrap"
+                            >
+                              ✓ Done / ➡️ Forward
+                            </button>
+                          )}
                           <button
                             onClick={() => handleDuplicateTask(task)}
                             title="Copy / Duplicate this task"
@@ -1442,11 +1495,12 @@ export const TaskMatrixGrid: React.FC<{
         onSuccessSync={(url) => setCloudSyncMsg(`Successfully synced with Google Drive!`)}
       />
 
-      {/* Task Session Remark Modal */}
+      {/* Task Session Remark & Forward Next Work Modal */}
       <TaskSessionRemarkModal
         isOpen={taskForRemarks !== null}
         task={taskForRemarks?.task || null}
         durationSeconds={taskForRemarks?.seconds || 0}
+        initialForwardMode={taskForRemarks?.initialForwardMode ?? true}
         onClose={() => setTaskForRemarks(null)}
         onConfirmSave={handleConfirmRemarksSave}
       />

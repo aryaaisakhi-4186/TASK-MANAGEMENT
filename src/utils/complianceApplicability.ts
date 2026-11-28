@@ -268,6 +268,9 @@ export function hasValidVat(vat?: string | null): boolean {
  */
 export function isTaskAllowedForClientTaxIds(task: TaskItem, client?: Partial<Client> | null): boolean {
   if (!client) return true;
+  if ((task.description || '').includes('Forwarded') || (task.notes || '').includes('Forwarded')) {
+    return true;
+  }
   const cat = (task.category || '').toUpperCase().trim();
   const title = (task.title || '').toUpperCase().trim();
 

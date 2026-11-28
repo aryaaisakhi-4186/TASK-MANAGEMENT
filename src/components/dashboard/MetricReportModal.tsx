@@ -21,6 +21,7 @@ import {
 import { useEscapeKey } from '../../hooks/useEscapeKey';
 import { exportTasksToExcel } from '../../utils/excelExport';
 import { PDFService } from '../../services/pdfService';
+import { TaskSessionRemarkModal } from '../tasks/TaskSessionRemarkModal';
 import * as XLSX from 'xlsx';
 
 export type MetricReportType = 'COMPLIANCE_DONE' | 'IN_PROGRESS' | 'ACTION_PENDING' | 'EXTRA_FEES';
@@ -38,12 +39,13 @@ export const MetricReportModal: React.FC<Props> = ({
   onClose,
   onOpenTaskModal
 }) => {
-  const { tasks, clients, extraWork, updateTaskStatus } = useTasks();
+  const { tasks, clients, extraWork, updateTask, updateTaskStatus } = useTasks();
   const { currentRole, currentUser } = useAuth();
   
   const [activeReportTab, setActiveReportTab] = useState<MetricReportType>('ACTION_PENDING');
   const [selectedCategory, setSelectedCategory] = useState<string>('ALL');
   const [searchTerm, setSearchTerm] = useState('');
+  const [taskForDoneModal, setTaskForDoneModal] = useState<TaskItem | null>(null);
 
   // Sync prop when opened
   useEffect(() => {
@@ -733,10 +735,11 @@ export const MetricReportModal: React.FC<Props> = ({
                         <div className="flex items-center justify-end gap-1.5">
                           {task.status !== 'DONE' && (
                             <button
-                              onClick={() => updateTaskStatus(task.id, 'DONE', currentUser?.name || 'Staff')}
-                              className="px-2 py-0.5 rounded bg-emerald-500/15 hover:bg-emerald-500 text-emerald-700 hover:text-white text-[11px] font-bold transition-all border border-emerald-500/30"
+                              onClick={() => setTaskForDoneModal(task)}
+                              title="Task Done karein aur agla kaam kisi Team Member ko Forward karein"
+                              className="px-2 py-0.5 rounded bg-emerald-500/15 hover:bg-emerald-600 text-emerald-700 dark:text-emerald-300 hover:text-white text-[11px] font-bold transition-all border border-emerald-500/30 cursor-pointer whitespace-nowrap"
                             >
-                              ✓ Done
+                              ✓ Done / ➡️ Forward
                             </button>
                           )}
                           <button
@@ -755,6 +758,25 @@ export const MetricReportModal: React.FC<Props> = ({
           )}
 
         </div>
+
+        {/* Task Done & Forward Next Work Modal */}
+        <TaskSessionRemarkModal
+          isOpen={!!taskForDoneModal}
+          task={taskForDoneModal}
+          durationSeconds={0}
+          initialForwardMode={true}
+          onClose={() => setTaskForDoneModal(null)}
+          onConfirmSave={(remarks, newStatus) => {
+            if (!taskForDoneModal) return;
+            updateTask(taskForDoneModal.id, {
+              status: newStatus,
+              description: remarks ? `✓ ${remarks}` : taskForDoneModal.description,
+              completedAt: newStatus === 'DONE' ? new Date().toISOString() : undefined,
+              completedBy: currentUser?.name || taskForDoneModal.assignedTeamName || 'Staff',
+            });
+            setTaskForDoneModal(null);
+          }}
+        />
 
       </div>
     </div>
