@@ -995,9 +995,17 @@ export const TaskProvider: React.FC<{ children: React.ReactNode }> = ({ children
     let targetUpdatedClient: Client | null = null;
     const updatedClientList = clients.map(c => {
       if (c.id === id) {
+        const finalStatus = updates.status !== undefined ? updates.status : c.status;
         const updated: Client = {
           ...c,
           ...updates,
+          status: finalStatus,
+          inactiveDate: finalStatus === 'INACTIVE'
+            ? (updates.inactiveDate !== undefined ? updates.inactiveDate : c.inactiveDate)
+            : undefined,
+          inactiveReason: finalStatus === 'INACTIVE'
+            ? (updates.inactiveReason !== undefined ? updates.inactiveReason : c.inactiveReason)
+            : undefined,
           tradeName: updates.tradeName !== undefined ? updates.tradeName.trim() : c.tradeName,
           legalName: updates.legalName !== undefined ? updates.legalName.trim() : (updates.tradeName !== undefined ? updates.tradeName.trim() : c.legalName),
           pan: updates.pan !== undefined ? updates.pan.trim().toUpperCase() : c.pan,

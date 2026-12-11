@@ -321,6 +321,8 @@ export const deduplicateClients = (clients: Client[]): Client[] => {
         ? c.vatNumber.trim()
         : (u.vatNumber && u.vatNumber.trim().length >= 3 ? u.vatNumber.trim() : undefined);
 
+      const resolvedStatus = c.status || u.status || 'ACTIVE';
+
       const mergedClient: Client = {
         ...u,
         ...c,
@@ -334,6 +336,9 @@ export const deduplicateClients = (clients: Client[]): Client[] => {
         tan: resolvedTan,
         vatNumber: resolvedVat,
         category: (c.category && c.category !== 'PVT_LTD') ? c.category : (u.category || c.category),
+        status: resolvedStatus,
+        inactiveDate: resolvedStatus === 'INACTIVE' ? (c.inactiveDate || u.inactiveDate) : undefined,
+        inactiveReason: resolvedStatus === 'INACTIVE' ? (c.inactiveReason || u.inactiveReason) : undefined,
         phone: c.phone || u.phone,
         email: c.email || u.email,
         contactPerson: c.contactPerson || u.contactPerson,
@@ -419,6 +424,8 @@ export const mergeClients = (localClients: Client[], incomingClients: Client[]):
         ? existing.vatNumber.trim()
         : ((inc.vatNumber && inc.vatNumber.trim().length >= 4) ? inc.vatNumber.trim() : undefined);
 
+      const resolvedStatus = existing.status || inc.status || 'ACTIVE';
+
       const mergedRecord: Client = {
         ...inc,
         ...existing,
@@ -429,6 +436,9 @@ export const mergeClients = (localClients: Client[], incomingClients: Client[]):
         gstin: resolvedGst,
         tan: resolvedTan,
         vatNumber: resolvedVat,
+        status: resolvedStatus,
+        inactiveDate: resolvedStatus === 'INACTIVE' ? (existing.inactiveDate || inc.inactiveDate) : undefined,
+        inactiveReason: resolvedStatus === 'INACTIVE' ? (existing.inactiveReason || inc.inactiveReason) : undefined,
         phone: existing.phone || inc.phone,
         email: existing.email || inc.email,
         contactPerson: existing.contactPerson || inc.contactPerson,

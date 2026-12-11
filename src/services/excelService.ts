@@ -19,6 +19,8 @@ export const ExcelService = {
       'Email ID': c.email,
       'Assigned Staff': c.assignedTeamName,
       'Status': c.status,
+      'Work Closed / Inactive Date': c.status === 'INACTIVE' ? (c.inactiveDate || 'Not Set') : '',
+      'Work Closure Note': c.status === 'INACTIVE' ? (c.inactiveReason || '') : '',
       'Created Date': c.createdAt
     }));
     const wsClients = XLSX.utils.json_to_sheet(clientsData);

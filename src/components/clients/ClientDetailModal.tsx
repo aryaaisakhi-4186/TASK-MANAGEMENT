@@ -37,8 +37,22 @@ export const ClientDetailModal: React.FC<Props> = ({ isOpen, client, onClose }) 
             <Building size={24} />
           </div>
           <div>
-            <h3 className="text-xl font-bold text-slate-900 dark:text-white font-serif">{client.tradeName}</h3>
+            <div className="flex flex-wrap items-center gap-2">
+              <h3 className="text-xl font-bold text-slate-900 dark:text-white font-serif">{client.tradeName}</h3>
+              <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${
+                client.status === 'ACTIVE'
+                  ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30'
+                  : 'bg-red-500/15 text-red-700 dark:text-red-300 border-red-500/30'
+              }`}>
+                ● {client.status}{client.status === 'INACTIVE' && client.inactiveDate ? ` (Work Closed: ${client.inactiveDate})` : ''}
+              </span>
+            </div>
             <p className="text-xs text-slate-500 font-semibold">{client.legalName} • <span className="text-amber-700 dark:text-amber-400 font-mono font-bold">PAN: {client.pan}</span></p>
+            {client.status === 'INACTIVE' && client.inactiveReason && (
+              <p className="text-[11px] text-red-600 dark:text-red-400 font-medium mt-0.5">
+                Closure Note: {client.inactiveReason}
+              </p>
+            )}
           </div>
         </div>
 

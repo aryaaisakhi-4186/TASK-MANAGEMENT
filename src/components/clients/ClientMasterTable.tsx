@@ -1,11 +1,11 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useRef } from 'react';
 import { useTasks } from '../../context/TaskContext';
 import { useAuth } from '../../context/AuthContext';
 import { Client, ComplianceApplicabilityKey } from '../../types';
 import { ExcelService } from '../../services/excelService';
 import { PDFService } from '../../services/pdfService';
 import { COMPLIANCE_APPLICABILITY_ITEMS, resolveClientApplicability, computeTurnoverComplianceApplicability, formatTurnoverShort } from '../../utils/complianceApplicability';
-import { formatExcelOrStandardDate } from '../../utils/masterImportExport';
+import { formatExcelOrStandardDate, toIsoDateForInput } from '../../utils/masterImportExport';
 import { 
   Building, 
   Plus, 
@@ -21,7 +21,9 @@ import {
   RotateCcw,
   Filter,
   IndianRupee,
-  Bot
+  Bot,
+  Calendar,
+  Check
 } from 'lucide-react';
 import { GlassCard } from '../common/GlassCard';
 import { ClientFormModal } from './ClientFormModal';
@@ -68,10 +70,52 @@ export const ClientMasterTable: React.FC = () => {
 
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string>('ALL');
+  const [selectedStatusFilter, setSelectedStatusFilter] = useState<'ALL' | 'ACTIVE' | 'INACTIVE'>('ALL');
   const [selectedClientForEdit, setSelectedClientForEdit] = useState<Client | null | 'NEW'>(null);
   const [modalInitialTab, setModalInitialTab] = useState<'DETAILS' | 'INCOME_TAX' | 'REPOSITORY'>('DETAILS');
   const [isImportModalOpen, setIsImportModalOpen] = useState(false);
   const [colFilters, setColFilters] = useState<ColumnFilters>(INITIAL_COLUMN_FILTERS);
+
+  // Quick Client Active / Inactive Status & Work Closed Date Modal State
+  const [clientForStatusModal, setClientForStatusModal] = useState<Client | null>(null);
+  const [statusModalValue, setStatusModalValue] = useState<'ACTIVE' | 'INACTIVE'>('INACTIVE');
+  const [statusModalDate, setStatusModalDate] = useState<string>('');
+  const [statusModalReason, setStatusModalReason] = useState<string>('');
+  const statusModalDateRef = useRef<HTMLInputElement>(null);
+
+  const handleOpenStatusModal = (client: Client) => {
+    if (!canEditClients) return;
+    setClientForStatusModal(client);
+    const nextDefaultStatus = client.status === 'ACTIVE' ? 'INACTIVE' : client.status;
+    setStatusModalValue(nextDefaultStatus);
+    const existingIso = toIsoDateForInput(client.inactiveDate) || new Date().toISOString().split('T')[0];
+    setStatusModalDate(existingIso);
+    setStatusModalReason(client.inactiveReason || '');
+  };
+
+  const handleSaveStatusModal = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!clientForStatusModal) return;
+    if (statusModalValue === 'INACTIVE') {
+      const finalDate = (statusModalDateRef.current?.value || statusModalDate).trim();
+      if (!finalDate) {
+        alert('Please enter the Work Closed / Inactive Date.');
+        return;
+      }
+      updateClient(clientForStatusModal.id, {
+        status: 'INACTIVE',
+        inactiveDate: finalDate,
+        inactiveReason: statusModalReason.trim() || undefined,
+      });
+    } else {
+      updateClient(clientForStatusModal.id, {
+        status: 'ACTIVE',
+        inactiveDate: undefined,
+        inactiveReason: undefined,
+      });
+    }
+    setClientForStatusModal(null);
+  };
 
   const handleBulkAutoSyncTurnoverCompliances = () => {
     const clientsWithTurnover = clients.filter(c => typeof c.previousYearTurnover === 'number' && c.previousYearTurnover > 0);
@@ -111,8 +155,9 @@ export const ClientMasterTable: React.FC = () => {
 
   const filteredClients = useMemo(() => {
     return clientWithStableSNo.filter((c) => {
-      // 1. Category Filter
+      // 1. Category & Status Filter
       if (selectedCategory !== 'ALL' && c.category !== selectedCategory) return false;
+      if (selectedStatusFilter !== 'ALL' && c.status !== selectedStatusFilter) return false;
 
       // 2. Global Search Term (Voice / Text)
       if (searchTerm && searchTerm.trim()) {
@@ -209,7 +254,9 @@ export const ClientMasterTable: React.FC = () => {
         const q = colFilters.statusCategory.trim().toLowerCase();
         const cat = (c.category || '').toLowerCase();
         const stat = (c.status || '').toLowerCase();
-        if (!cat.includes(q) && !stat.includes(q)) return false;
+        const inactDt = (c.inactiveDate || '').toLowerCase();
+        const inactRsn = (c.inactiveReason || '').toLowerCase();
+        if (!cat.includes(q) && !stat.includes(q) && !inactDt.includes(q) && !inactRsn.includes(q)) return false;
       }
 
       if (colFilters.contact.trim()) {
@@ -243,7 +290,7 @@ export const ClientMasterTable: React.FC = () => {
 
       return true;
     });
-  }, [clientWithStableSNo, selectedCategory, searchTerm, colFilters]);
+  }, [clientWithStableSNo, selectedCategory, selectedStatusFilter, searchTerm, colFilters]);
 
   const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -377,6 +424,16 @@ export const ClientMasterTable: React.FC = () => {
                 <RotateCcw size={12} /> Clear Filters
               </button>
             )}
+
+            <select
+              value={selectedStatusFilter}
+              onChange={(e) => setSelectedStatusFilter(e.target.value as 'ALL' | 'ACTIVE' | 'INACTIVE')}
+              className="px-3 py-2 rounded-xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 text-xs font-semibold focus:border-amber-500 focus:outline-none shadow-sm"
+            >
+              <option value="ALL">All Status ({clients.length})</option>
+              <option value="ACTIVE">● Active ({clients.filter(c => c.status === 'ACTIVE').length})</option>
+              <option value="INACTIVE">● Inactive / Work Closed ({clients.filter(c => c.status === 'INACTIVE').length})</option>
+            </select>
 
             <select
               value={selectedCategory}
@@ -779,9 +836,37 @@ export const ClientMasterTable: React.FC = () => {
                     <span className="px-1.5 py-0.2 rounded bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 text-[10px] font-bold border border-slate-200 dark:border-slate-700 block w-fit mb-1">
                       {client.category}
                     </span>
-                    <span className={`text-[10px] font-bold px-1.5 py-0.2 rounded ${client.status === 'ACTIVE' ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300' : 'bg-red-500/15 text-red-700'}`}>
+                    <button
+                      type="button"
+                      onClick={() => handleOpenStatusModal(client)}
+                      title={canEditClients ? 'Click to change Active / Inactive status & enter Work Closed Date' : client.status}
+                      className={`text-[10px] font-bold px-1.5 py-0.5 rounded border transition-all ${
+                        client.status === 'ACTIVE'
+                          ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30 hover:bg-emerald-500/25'
+                          : 'bg-red-500/15 text-red-700 dark:text-red-300 border-red-500/30 hover:bg-red-500/25'
+                      } ${canEditClients ? 'cursor-pointer' : 'cursor-default'}`}
+                    >
                       ● {client.status}
-                    </span>
+                    </button>
+                    {client.status === 'INACTIVE' && (
+                      <div className="mt-1 space-y-0.5">
+                        <span
+                          onClick={() => handleOpenStatusModal(client)}
+                          title="Click to edit Work Closed / Inactive Date"
+                          className={`block text-[9px] font-mono font-bold text-red-700 dark:text-red-300 bg-red-500/10 border border-red-500/25 px-1.5 py-0.5 rounded w-fit ${canEditClients ? 'cursor-pointer hover:bg-red-500/20' : ''}`}
+                        >
+                          Closed: {client.inactiveDate ? formatExcelOrStandardDate(client.inactiveDate) : 'Set Date'}
+                        </span>
+                        {client.inactiveReason && (
+                          <span
+                            title={client.inactiveReason}
+                            className="block text-[9px] text-slate-500 dark:text-slate-400 truncate max-w-[125px]"
+                          >
+                            {client.inactiveReason}
+                          </span>
+                        )}
+                      </div>
+                    )}
                   </td>
 
                   {/* Contact Person */}
@@ -890,6 +975,136 @@ export const ClientMasterTable: React.FC = () => {
         isOpen={isImportModalOpen}
         onClose={() => setIsImportModalOpen(false)}
       />
+
+      {/* Quick Client Active / Inactive Status & Work Closed Date Modal */}
+      {clientForStatusModal && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm animate-in fade-in duration-150"
+          onClick={() => setClientForStatusModal(null)}
+        >
+          <div
+            className="relative w-full max-w-md bg-white dark:bg-slate-900 border border-amber-400/40 rounded-3xl p-5 sm:p-6 shadow-2xl space-y-4 animate-in zoom-in-95 duration-150"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-slate-800">
+              <div className="flex items-center gap-2.5">
+                <div className={`p-2 rounded-xl border ${statusModalValue === 'INACTIVE' ? 'bg-red-500/15 text-red-600 dark:text-red-400 border-red-500/30' : 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30'}`}>
+                  <Calendar size={18} />
+                </div>
+                <div>
+                  <h3 className="font-bold text-slate-900 dark:text-white text-sm font-serif">
+                    Client Status & Work Closed Date
+                  </h3>
+                  <p className="text-[11px] text-slate-500 truncate max-w-[260px]">
+                    {clientForStatusModal.tradeName} ({clientForStatusModal.pan})
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setClientForStatusModal(null)}
+                className="p-1.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-400 hover:text-slate-700 dark:hover:text-white"
+              >
+                <X size={16} />
+              </button>
+            </div>
+
+            <form onSubmit={handleSaveStatusModal} className="space-y-4 text-xs">
+              <div>
+                <label className="block font-bold text-slate-800 dark:text-slate-200 mb-1.5">
+                  Select Client Status
+                </label>
+                <div className="grid grid-cols-2 gap-2 p-1 rounded-2xl bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+                  <button
+                    type="button"
+                    onClick={() => setStatusModalValue('ACTIVE')}
+                    className={`py-2 px-3 rounded-xl font-bold text-xs transition-all cursor-pointer ${
+                      statusModalValue === 'ACTIVE'
+                        ? 'bg-emerald-600 text-white shadow-md'
+                        : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                    }`}
+                  >
+                    ● ACTIVE
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setStatusModalValue('INACTIVE');
+                      if (!statusModalDate) {
+                        const todayIso = new Date().toISOString().split('T')[0];
+                        setStatusModalDate(todayIso);
+                        if (statusModalDateRef.current) statusModalDateRef.current.value = todayIso;
+                      }
+                    }}
+                    className={`py-2 px-3 rounded-xl font-bold text-xs transition-all cursor-pointer ${
+                      statusModalValue === 'INACTIVE'
+                        ? 'bg-red-600 text-white shadow-md'
+                        : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                    }`}
+                  >
+                    ● INACTIVE (Closed)
+                  </button>
+                </div>
+              </div>
+
+              {statusModalValue === 'INACTIVE' ? (
+                <div className="p-3.5 rounded-2xl bg-red-500/10 border border-red-500/30 space-y-3">
+                  <div>
+                    <label className="block font-bold text-red-900 dark:text-red-200 mb-1">
+                      Work Closed / Inactive Date *
+                    </label>
+                    <input
+                      key={`status-modal-date-${clientForStatusModal.id}`}
+                      ref={statusModalDateRef}
+                      type="date"
+                      required
+                      defaultValue={statusModalDate}
+                      onChange={(e) => setStatusModalDate(e.target.value)}
+                      onBlur={(e) => setStatusModalDate(e.target.value)}
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-950 border border-red-400 dark:border-red-700 text-slate-900 dark:text-white text-xs font-mono font-bold focus:border-red-500 focus:outline-none"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block font-bold text-slate-800 dark:text-slate-200 mb-1">
+                      Closure Reason / Remarks (Optional)
+                    </label>
+                    <input
+                      type="text"
+                      value={statusModalReason}
+                      onChange={(e) => setStatusModalReason(e.target.value)}
+                      placeholder="e.g. Business closed, GST surrendered, shifted office..."
+                      className="w-full px-3.5 py-2 rounded-xl bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white text-xs focus:border-red-500 focus:outline-none"
+                    />
+                  </div>
+                </div>
+              ) : (
+                <div className="p-3 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-800 dark:text-emerald-300 text-xs font-medium">
+                  Setting this client to <strong>ACTIVE</strong> will clear any previous Work Closed Date and keep regular compliances active.
+                </div>
+              )}
+
+              <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-200 dark:border-slate-800">
+                <button
+                  type="button"
+                  onClick={() => setClientForStatusModal(null)}
+                  className="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-slate-700 dark:text-slate-300 font-semibold text-xs"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className={`px-4 py-2 rounded-xl font-bold text-xs text-white shadow-md flex items-center gap-1.5 cursor-pointer ${
+                    statusModalValue === 'INACTIVE' ? 'bg-red-600 hover:bg-red-700' : 'bg-emerald-600 hover:bg-emerald-700'
+                  }`}
+                >
+                  <Check size={14} /> Save Status
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
 
     </div>
   );

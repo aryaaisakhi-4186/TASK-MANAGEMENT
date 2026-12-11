@@ -111,6 +111,8 @@ export interface Client {
   incomeTaxHistory?: ClientIncomeTaxPaymentRecord[]; // Multi-year Turnover & Income Tax Payment History
   category: ClientCategory; // Entity Type
   status: 'ACTIVE' | 'INACTIVE';
+  inactiveDate?: string;    // Date when client's work closed / became inactive (YYYY-MM-DD)
+  inactiveReason?: string;  // Optional note/reason for work closure
   contactPerson: string;
   phone: string;
   email: string;

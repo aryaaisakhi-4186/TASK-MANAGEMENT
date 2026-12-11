@@ -114,6 +114,9 @@ export const ClientFormModal: React.FC<Props> = ({ isOpen, client, onClose, init
   const [vatNumber, setVatNumber] = useState('');
   const [category, setCategory] = useState<ClientCategory>('PVT_LTD');
   const [status, setStatus] = useState<'ACTIVE' | 'INACTIVE'>('ACTIVE');
+  const [inactiveDate, setInactiveDate] = useState('');
+  const [inactiveReason, setInactiveReason] = useState('');
+  const inactiveDateInputRef = useRef<HTMLInputElement>(null);
   const [contactPerson, setContactPerson] = useState('');
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
@@ -225,6 +228,10 @@ export const ClientFormModal: React.FC<Props> = ({ isOpen, client, onClose, init
       setVatNumber(client.vatNumber || '');
       setCategory(client.category || 'PVT_LTD');
       setStatus(client.status || 'ACTIVE');
+      const isoInactive = toIsoDateForInput(client.inactiveDate);
+      setInactiveDate(isoInactive);
+      if (inactiveDateInputRef.current) inactiveDateInputRef.current.value = isoInactive;
+      setInactiveReason(client.inactiveReason || '');
       setContactPerson(client.contactPerson || '');
       setPhone(client.phone || '');
       setEmail(client.email || '');
@@ -279,6 +286,9 @@ export const ClientFormModal: React.FC<Props> = ({ isOpen, client, onClose, init
       setVatNumber('');
       setCategory('PVT_LTD');
       setStatus('ACTIVE');
+      setInactiveDate('');
+      if (inactiveDateInputRef.current) inactiveDateInputRef.current.value = '';
+      setInactiveReason('');
       setContactPerson('');
       setPhone('');
       setEmail('');
@@ -636,6 +646,16 @@ export const ClientFormModal: React.FC<Props> = ({ isOpen, client, onClose, init
       return;
     }
 
+    const resolvedInactiveDate = status === 'INACTIVE'
+      ? (inactiveDateInputRef.current?.value || inactiveDate).trim()
+      : undefined;
+
+    if (status === 'INACTIVE' && !resolvedInactiveDate) {
+      setActiveTab('DETAILS');
+      alert('Please enter the Work Closed / Inactive Date for this inactive client.');
+      return;
+    }
+
     const assignedMember = team.find(t => t.id === assignedTeamId);
     const validCustomFields = customFields.filter(f => f.label.trim() !== '');
 
@@ -648,6 +668,8 @@ export const ClientFormModal: React.FC<Props> = ({ isOpen, client, onClose, init
       vatNumber: vatNumber.trim(),
       category,
       status,
+      inactiveDate: resolvedInactiveDate,
+      inactiveReason: status === 'INACTIVE' ? (inactiveReason.trim() || undefined) : undefined,
       contactPerson: contactPerson.trim(),
       phone: phone.trim(),
       email: email.trim(),
@@ -976,11 +998,23 @@ export const ClientFormModal: React.FC<Props> = ({ isOpen, client, onClose, init
                     <label className="block font-bold text-slate-800 dark:text-slate-200 mb-1">Client Status</label>
                     <select
                       value={status}
-                      onChange={(e) => setStatus(e.target.value as any)}
-                      className="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white text-xs font-bold"
+                      onChange={(e) => {
+                        const nextStatus = e.target.value as 'ACTIVE' | 'INACTIVE';
+                        setStatus(nextStatus);
+                        if (nextStatus === 'INACTIVE' && !inactiveDate) {
+                          const todayIso = new Date().toISOString().split('T')[0];
+                          setInactiveDate(todayIso);
+                          if (inactiveDateInputRef.current) inactiveDateInputRef.current.value = todayIso;
+                        }
+                      }}
+                      className={`w-full px-3 py-2 rounded-xl border text-xs font-bold ${
+                        status === 'INACTIVE'
+                          ? 'bg-red-50 dark:bg-red-950/40 border-red-400 dark:border-red-700 text-red-700 dark:text-red-300'
+                          : 'bg-white dark:bg-slate-900 border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white'
+                      }`}
                     >
                       <option value="ACTIVE">ACTIVE</option>
-                      <option value="INACTIVE">INACTIVE</option>
+                      <option value="INACTIVE">INACTIVE (Work Closed)</option>
                     </select>
                   </div>
 
@@ -1011,6 +1045,50 @@ export const ClientFormModal: React.FC<Props> = ({ isOpen, client, onClose, init
                     </select>
                   </div>
                 </div>
+
+                {/* Work Closed / Inactive Date Panel (Shown automatically when Client Status is INACTIVE) */}
+                {status === 'INACTIVE' && (
+                  <div className="p-3.5 rounded-2xl bg-red-500/10 border border-red-500/30 space-y-2.5 animate-in fade-in duration-150">
+                    <div className="flex items-center justify-between">
+                      <span className="text-[11px] font-black uppercase tracking-wider text-red-700 dark:text-red-300">
+                        ● Client Inactive — Work Closure Details
+                      </span>
+                      <span className="text-[10px] text-red-600 dark:text-red-400 font-semibold">
+                        Required for Inactive Clients
+                      </span>
+                    </div>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                      <div>
+                        <label className="block font-bold text-red-900 dark:text-red-200 mb-1 text-xs">
+                          Work Closed / Inactive Date *
+                        </label>
+                        <input
+                          key={`inactive-date-${client?.id || 'new'}-${isOpen}`}
+                          ref={inactiveDateInputRef}
+                          type="date"
+                          required={status === 'INACTIVE'}
+                          defaultValue={inactiveDate}
+                          onChange={(e) => setInactiveDate(e.target.value)}
+                          onBlur={(e) => setInactiveDate(e.target.value)}
+                          className="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-red-400 dark:border-red-700 text-slate-900 dark:text-white text-xs font-mono font-bold focus:border-red-500 focus:outline-none"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block font-bold text-slate-800 dark:text-slate-200 mb-1 text-xs">
+                          Closure Reason / Remarks (Optional)
+                        </label>
+                        <input
+                          type="text"
+                          value={inactiveReason}
+                          onChange={(e) => setInactiveReason(e.target.value)}
+                          placeholder="e.g. Business closed, GST surrendered, shifted office..."
+                          className="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white text-xs focus:border-red-500 focus:outline-none"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                )}
 
                 {/* Google Drive Folder Mapping */}
                 <div className="pt-2.5 border-t border-slate-200 dark:border-slate-800/80">
