@@ -492,12 +492,12 @@ export const TaskMatrixGrid: React.FC<{
       completedBy: actorName,
     });
 
-    if (remarks && remarks.includes('[Forwarded to')) {
-      setActionNotice(`✅ "${taskForRemarks.task.title}" (${taskForRemarks.task.clientName}) DONE mark ho gaya aur agla work forward kar diya gaya!`);
+    if (remarks && (remarks.includes('[Forwarded to') || remarks.includes('Forwarded "'))) {
+      setActionNotice(`✅ "${taskForRemarks.task.title}" (${taskForRemarks.task.clientName}) marked DONE and next work forwarded!`);
     } else if (hasTimerSession) {
       setActionNotice(`✅ Session (${minutesWorked} mins) & Remarks saved to Work & Attendance for "${taskForRemarks.task.clientName}"!`);
     } else {
-      setActionNotice(`✅ "${taskForRemarks.task.title}" (${taskForRemarks.task.clientName}) DONE mark kar diya gaya!`);
+      setActionNotice(`✅ "${taskForRemarks.task.title}" (${taskForRemarks.task.clientName}) marked as DONE!`);
     }
     setTimeout(() => setActionNotice(null), 4500);
 
@@ -699,7 +699,7 @@ export const TaskMatrixGrid: React.FC<{
             <VoiceSearchBar
               value={searchTerm}
               onChange={setSearchTerm}
-              placeholder="Search by client, title, staff, PAN (or speak in Hindi/English)..."
+              placeholder="Search by client, task title, staff, or PAN..."
               className="w-full md:w-96"
             />
 
@@ -1127,7 +1127,7 @@ export const TaskMatrixGrid: React.FC<{
                                     {task.status !== 'DONE' && (
                                       <button
                                         onClick={() => setTaskForRemarks({ task, seconds: 0, initialForwardMode: true })}
-                                        title="Task Done karein aur agla kaam kisi Team Member ko Forward karein"
+                                        title="Mark task Done and forward next work to a team member"
                                         className="p-1.5 px-2 rounded-lg bg-emerald-500/15 hover:bg-emerald-600 text-emerald-800 dark:text-emerald-300 hover:text-white font-bold text-[10px] border border-emerald-500/30 shadow-xs inline-flex items-center gap-1 transition-all active:scale-95 cursor-pointer whitespace-nowrap"
                                       >
                                         ✓ Done / ➡️ Forward
@@ -1138,7 +1138,7 @@ export const TaskMatrixGrid: React.FC<{
                                         onClick={() => {
                                           const rolled = rollTaskToNextDueDate(task.id);
                                           if (rolled) {
-                                            setActionNotice(`🤖 CA CompliBot AI: "${rolled.title}" (${rolled.clientName}) ko Next Due Date (${rolled.dueDate}) par PENDING setup kar diya gaya hai!`);
+                                            setActionNotice(`🤖 CA CompliBot AI: "${rolled.title}" (${rolled.clientName}) has been set to PENDING for Next Due Date (${rolled.dueDate})!`);
                                             setTimeout(() => setActionNotice(null), 4000);
                                           }
                                         }}
@@ -1168,7 +1168,7 @@ export const TaskMatrixGrid: React.FC<{
                                         setDeleteRemark('');
                                         setDeleteError('');
                                       }}
-                                      title="Task delete karein (Remark anivarya hai)"
+                                      title="Delete task (Remark is required)"
                                       className="p-1.5 rounded-lg bg-red-500/10 hover:bg-red-600 text-red-600 dark:text-red-400 hover:text-white border border-red-500/30 shadow-xs inline-flex items-center justify-center transition-all active:scale-95"
                                     >
                                       <Trash2 size={13} />
@@ -1454,7 +1454,7 @@ export const TaskMatrixGrid: React.FC<{
                           {task.status !== 'DONE' && (
                             <button
                               onClick={() => setTaskForRemarks({ task, seconds: 0, initialForwardMode: true })}
-                              title="Task Done karein aur agla kaam kisi Team Member ko Forward karein"
+                              title="Mark task Done and forward next work to a team member"
                               className="p-1.5 px-2 rounded-lg bg-emerald-500/15 hover:bg-emerald-600 text-emerald-800 dark:text-emerald-300 hover:text-white font-bold text-[10px] border border-emerald-500/30 shadow-xs inline-flex items-center gap-1 transition-all active:scale-95 cursor-pointer whitespace-nowrap"
                             >
                               ✓ Done / ➡️ Forward
@@ -1480,7 +1480,7 @@ export const TaskMatrixGrid: React.FC<{
                               setDeleteRemark('');
                               setDeleteError('');
                             }}
-                            title="Task delete karein (Remark anivarya hai)"
+                            title="Delete task (Remark is required)"
                             className="p-1.5 rounded-lg bg-red-500/10 hover:bg-red-600 text-red-600 dark:text-red-400 hover:text-white border border-red-500/30 shadow-xs inline-flex items-center justify-center transition-all active:scale-95"
                           >
                             <Trash2 size={13} />
@@ -1549,7 +1549,7 @@ export const TaskMatrixGrid: React.FC<{
                     Delete Compliance Task
                   </h3>
                   <p className="text-[10px] text-slate-500">
-                    Remark likhna anivarya hai (History Log me save hoga)
+                    Reason / Remark is required (Saved in History Log)
                   </p>
                 </div>
               </div>
@@ -1572,7 +1572,7 @@ export const TaskMatrixGrid: React.FC<{
 
             <div className="space-y-1.5">
               <label className="block text-xs font-bold text-slate-700 dark:text-slate-300">
-                Deletion Remark / Reason <span className="text-red-500 font-bold">* (Compulsory)</span>
+                Deletion Remark / Reason <span className="text-red-500 font-bold">* (Required)</span>
               </label>
               <textarea
                 rows={3}
@@ -1581,7 +1581,7 @@ export const TaskMatrixGrid: React.FC<{
                   setDeleteRemark(e.target.value);
                   if (e.target.value.trim()) setDeleteError('');
                 }}
-                placeholder="Kripya task delete karne ka karan / remark likhein (e.g. Work no longer applicable, Client opted out, Duplicate entry)..."
+                placeholder="Please enter the reason for deleting this task (e.g. Work no longer applicable, Client opted out, Duplicate entry)..."
                 className="w-full p-2.5 text-xs bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl focus:border-red-500 focus:ring-1 focus:ring-red-500/30 focus:outline-none text-slate-800 dark:text-slate-200 shadow-inner resize-none"
                 autoFocus
               />
@@ -1591,7 +1591,7 @@ export const TaskMatrixGrid: React.FC<{
                 </p>
               )}
               <p className="text-[10px] text-slate-400 italic">
-                ℹ️ Ye remark audit trail / history log me permanently store hoga. Bina remark likhe task delete nahi hoga.
+                ℹ️ This remark will be permanently saved in the audit history log. A task cannot be deleted without a remark.
               </p>
             </div>
 
@@ -1607,13 +1607,13 @@ export const TaskMatrixGrid: React.FC<{
                 type="button"
                 onClick={() => {
                   if (!deleteRemark.trim()) {
-                    setDeleteError('Kripya task delete karne ka remark / karan likhein. Bina remark likhe task delete nahi ho sakta.');
+                    setDeleteError('Please enter a reason or remark to delete this task. A remark is required.');
                     return;
                   }
                   deleteTask(taskToDelete.id, deleteRemark.trim());
                   setTaskToDelete(null);
                   setDeleteRemark('');
-                  setActionNotice(`🗑️ Task "${taskToDelete.title}" delete kar diya gaya aur remark history log me save ho gaya.`);
+                  setActionNotice(`🗑️ Task "${taskToDelete.title}" has been deleted and the remark was saved to the history log.`);
                   setTimeout(() => setActionNotice(null), 4000);
                 }}
                 className="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold shadow-md shadow-red-600/20 transition-all inline-flex items-center gap-1.5"

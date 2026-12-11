@@ -242,7 +242,7 @@ export const DocumentVault: React.FC = () => {
     const folder = folders.find(f => f.id === folderId);
     if (!folder) return;
 
-    if (window.confirm(`Kya aap folder "${folder.name}" aur iske sabhi sub-folders ko delete karna chahte hain? Documents safely store rahenge.`)) {
+    if (window.confirm(`Do you want to delete the folder "${folder.name}" and all its sub-folders? Your documents will remain safely stored.`)) {
       const idsToDelete = getDescendantFolderIds(folderId);
       const updated = folders.filter(f => !idsToDelete.includes(f.id));
       saveFolders(updated);
@@ -903,10 +903,10 @@ export const DocumentVault: React.FC = () => {
         <div className="p-6 rounded-2xl bg-white/60 dark:bg-slate-900/60 border border-dashed border-amber-400/50 text-center space-y-2">
           <FolderPlus size={28} className="mx-auto text-amber-500" />
           <p className="text-xs font-bold text-slate-800 dark:text-slate-200">
-            No Primary Folders Created Yet — Apne hisab se Primary Folders create karein
+            No Primary Folders Created Yet — Create Custom Primary Folders as Needed
           </p>
           <p className="text-[11px] text-slate-500 dark:text-slate-400">
-            Sabhi default primary folders hata diye gaye hain. Niche button par click karke apni pasand ke custom folders aur sub-folders banayein.
+            All default primary folders have been removed. Click the button below to create your own custom folders and sub-folders.
           </p>
           {(currentRole !== 'GUEST' || !currentUser?.trialInfo?.isExpired) && (
             <button
@@ -990,7 +990,7 @@ export const DocumentVault: React.FC = () => {
       <VoiceSearchBar
         value={searchTerm}
         onChange={setSearchTerm}
-        placeholder="Search documents by title, client, or tags (#GSTR-3B) (or speak in Hindi/English)..."
+        placeholder="Search documents by title, client, or tags (#GSTR-3B)..."
         className="max-w-md"
       />
 

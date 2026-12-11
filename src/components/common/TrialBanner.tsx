@@ -46,7 +46,7 @@ export const TrialBanner: React.FC<Props> = ({ onOpenUpgradeModal }) => {
             <span className="flex items-center gap-1.5">
               <Lock size={14} className="text-red-300" />
               <strong>15-Day Free Demo Expired (Read-Only Mode):</strong> 
-              <span className="font-normal text-red-200">Aap purane tasks read/view kar sakte hain. Full access ke liye Admin se contact karein.</span>
+              <span className="font-normal text-red-200">You can still view your saved tasks. Contact Admin for full access.</span>
             </span>
           ) : (
             <span className="flex items-center gap-1.5">
@@ -102,8 +102,8 @@ export const TrialBanner: React.FC<Props> = ({ onOpenUpgradeModal }) => {
               </h3>
               <p className="text-xs text-slate-400 mt-0.5">
                 {isExpired 
-                  ? 'Aapka 15-Day Demo complete ho gaya hai. Enterprise subscription ke liye sampark karein.' 
-                  : 'Full Enterprise License, Multi-Staff & Cloud Sync ke liye Administration se connect karein.'}
+                  ? 'Your 15-Day Demo has ended. Please contact us for an Enterprise subscription.' 
+                  : 'Connect with Administration for Full Enterprise License, Multi-Staff & Cloud Sync.'}
               </p>
             </div>
 
@@ -112,7 +112,7 @@ export const TrialBanner: React.FC<Props> = ({ onOpenUpgradeModal }) => {
               
               {/* WhatsApp Direct */}
               <a
-                href="https://wa.me/918982147763?text=Namaste%20TASK-VAANI%20Admin%2C%20I%20want%20to%20upgrade%2Fcontinue%20my%20practice%20subscription."
+                href="https://wa.me/918982147763?text=Hello%20TASK-VAANI%20Admin%2C%20I%20want%20to%20upgrade%2Fcontinue%20my%20practice%20subscription."
                 target="_blank"
                 rel="noopener noreferrer"
                 className="w-full py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-md shadow-emerald-600/20 active:scale-95 transition-all"
@@ -142,7 +142,7 @@ export const TrialBanner: React.FC<Props> = ({ onOpenUpgradeModal }) => {
             </div>
 
             <div className="p-3 rounded-2xl bg-slate-950 border border-slate-800 text-[11px] text-slate-400 text-center">
-              💡 <strong>Note:</strong> Aapke banaye gaye sabhi tasks aur clients system me surakshit hain. Subscription activate hote hi aap instantly wahi se aage continue kar payenge.
+              💡 <strong>Note:</strong> All tasks and clients you created are safely saved in the system. Once your subscription is activated, you can continue right where you left off.
             </div>
 
           </div>

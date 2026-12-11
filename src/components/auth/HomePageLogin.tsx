@@ -67,7 +67,7 @@ export const HomePageLogin: React.FC = () => {
     const cleanSecret = secret.trim();
 
     if (!cleanId) {
-      setErrorMsg('Kripya apna Registered Mobile Number, PAN ya Admin ID enter karein.');
+      setErrorMsg('Please enter your Registered Mobile Number, PAN, or Admin ID.');
       return;
     }
 
@@ -122,7 +122,7 @@ export const HomePageLogin: React.FC = () => {
           return;
         }
       } else {
-        setErrorMsg('Admin password galat hai.');
+        setErrorMsg('Incorrect Admin password. Please try again.');
         return;
       }
     }
@@ -130,7 +130,7 @@ export const HomePageLogin: React.FC = () => {
     // 4. If 10-Digit Mobile Number -> Auto Guest 15-Day Free Demo Mode
     if (cleanNum.length === 10) {
       if (!guestName || !guestName.trim()) {
-        setErrorMsg('Kripya apna Naam (Name) enter karein — Ye mandatory hai.');
+        setErrorMsg('Please enter your Name — this field is required.');
         return;
       }
       const lastFour = cleanNum.slice(-4);
@@ -142,7 +142,7 @@ export const HomePageLogin: React.FC = () => {
         }
         return;
       } else {
-        setErrorMsg(`Mobile number ke liye password mobile ke aakhri 4 digits (${lastFour}) hona chahiye.`);
+        setErrorMsg(`For mobile login, the password must be the last 4 digits of your mobile number (${lastFour}).`);
         return;
       }
     }
@@ -153,7 +153,7 @@ export const HomePageLogin: React.FC = () => {
       return;
     }
 
-    setErrorMsg('Registered profile nahi mili. Registered Mobile No, PAN ya Admin credentials enter karein.');
+    setErrorMsg('Profile not found. Please enter a registered Mobile Number, PAN, or Admin ID.');
   };
 
   // Quick Demo Autofills for easy testing
@@ -468,7 +468,7 @@ export const HomePageLogin: React.FC = () => {
 
             {/* Direct WhatsApp Chat */}
             <a
-              href="https://wa.me/918982147763?text=Namaste%20TASK-VAANI%20Support%2C%20I%20have%20a%20query%20regarding%20the%20app."
+              href="https://wa.me/918982147763?text=Hello%20TASK-VAANI%20Support%2C%20I%20have%20a%20query%20regarding%20the%20app."
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/60 dark:hover:bg-emerald-900/80 border border-emerald-300 dark:border-emerald-500/40 text-emerald-800 dark:text-emerald-300 text-[11px] font-bold transition-all shadow-sm active:scale-95"

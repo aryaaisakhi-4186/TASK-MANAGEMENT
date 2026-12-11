@@ -161,7 +161,7 @@ export const MobileMoreDrawer: React.FC<Props> = ({
               </a>
 
               <a
-                href="https://wa.me/918982147763?text=Namaste%20TASK-VAANI%20Support"
+                href="https://wa.me/918982147763?text=Hello%20TASK-VAANI%20Support"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="flex items-center justify-center gap-1.5 p-2 rounded-xl bg-emerald-600 text-white font-bold text-xs shadow-sm"

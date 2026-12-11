@@ -58,7 +58,7 @@ const CHAT_STORAGE_KEY = 'taskvaani_agentic_ai_chat_history';
 const INITIAL_BOT_MESSAGE: ChatMessage = {
   id: '1',
   sender: 'bot',
-  text: 'Namaste! Main **TASK-VAANI Agentic AI Assistant (CA CompliBot)** hoon. Main aapke kahne par app ke andar direct kaam kar sakta hoon:\n\n• **📊 Turnover-Based Auto Compliance Switch**: *"Rakhi Agency ka turnover 6 crore kar do"* (≥5 Cr par **E-Invoice & GSTR-9C** automatic ON, ≥2 Cr par **GSTR-9** ON, ≥1 Cr par **TDS & Audit** ON, aur kam hone par automatic OFF!).\n• **💰 Last Year Income Tax Paid**: *"Balaji Filling Station ka turnover 1.5 crore aur income tax paid 1.2 lakh set karo"*.\n• **📄 GST Registration / PDF se Client Profile banana**: GST certificate (REG-06) ya PAN card ka PDF attach karein.\n• **✅ Task Create & Update**: *"Apex Tools ka GSTR-3B task banao"* ya *"GST done mark karo"*.',
+  text: 'Hello! I am the **TASK-VAANI Agentic AI Assistant (CA CompliBot)**. I can execute tasks directly inside the app on your command:\n\n• **📊 Turnover-Based Auto Compliance Switch**: *"Set Rakhi Agency turnover to 6 crore"* (≥5 Cr automatically turns **E-Invoice & GSTR-9C** ON, ≥2 Cr turns **GSTR-9** ON, ≥1 Cr turns **TDS & Audit** ON, and switches OFF when below limits!).\n• **💰 Last Year Income Tax Paid**: *"Set Balaji Filling Station turnover to 1.5 crore and income tax paid to 1.2 lakh"*.\n• **📄 Create Client Profile from GST / PAN PDF**: Attach a GST certificate (REG-06) or PAN card PDF.\n• **✅ Create & Update Tasks**: *"Create GSTR-3B task for Apex Tools"* or *"Mark GST done"*.',
   timestamp: new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })
 };
 
@@ -91,13 +91,19 @@ export const CACompliBot: React.FC<{
   const [copiedMsgId, setCopiedMsgId] = useState<string | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
-  // Load chat history from localStorage
+  // Load chat history from localStorage (and upgrade any legacy non-English initial welcome message)
   const [messages, setMessages] = useState<ChatMessage[]>(() => {
     try {
       const saved = localStorage.getItem(CHAT_STORAGE_KEY);
       if (saved) {
         const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          return parsed.map((m: ChatMessage, idx: number) =>
+            idx === 0 && m.sender === 'bot' && typeof m.text === 'string' && m.text.includes('Main **TASK-VAANI')
+              ? { ...m, text: INITIAL_BOT_MESSAGE.text }
+              : m
+          );
+        }
       }
     } catch (e) {
       console.warn('Failed to load chat history:', e);
@@ -379,7 +385,7 @@ export const CACompliBot: React.FC<{
                 `• **GSTIN:** ${clientData.gstin || 'None / Unregistered'}\n` +
                 `• **Constitution:** ${clientData.category || 'PVT_LTD'}\n` +
                 `• **Contact / Phone:** ${clientData.contactPerson || 'N/A'} • ${clientData.phone || 'N/A'}\n\n` +
-                `Niche diye gaye Live Preview me verify karein aur **"🔄 Merge & Update Existing Profile"** par click karein:`
+                `Please verify the details in the Live Preview below and click **"🔄 Merge & Update Profile"**:`
               : `📄 [${i + 1}/${files.length}] **${file.name}** is a **New Client Registration Document**! ✨\n\n` +
                 `• **Status:** ✨ New client detected.\n` +
                 `• **Trade Name:** ${clientData.tradeName || 'N/A'}\n` +
@@ -389,7 +395,7 @@ export const CACompliBot: React.FC<{
                 `• **Constitution:** ${clientData.category || 'PVT_LTD'}\n` +
                 `• **Contact Person:** ${clientData.contactPerson || 'Authorized Representative'}\n` +
                 `• **Phone / Email:** ${clientData.phone || 'None'} • ${clientData.email || 'None'}\n\n` +
-                `Niche diye gaye Live Preview me verify karein aur fir **"✨ Confirm & Create Client"** par click karein:`,
+                `Please verify the details in the Live Preview below and click **"✨ Confirm & Create Client"**:`,
             action,
             timestamp: new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })
           };
@@ -418,7 +424,7 @@ export const CACompliBot: React.FC<{
               `• **Category:** 📁 ${classification.vaultData?.category || 'General Documents'}\n` +
               `• **Linked Client:** ${classification.matchedClientName ? `🏢 **${classification.matchedClientName}** (Matched by AI)` : '⚪ General Firm Vault'}\n` +
               `• **AI Summary:** ${classification.summary}\n\n` +
-              `Ye client master ya team list nahi hai, balki **Document Vault** ka document hai. Sahi folder me save karne ke liye niche **"📁 Save to Document Vault"** par click karein:`,
+              `This file belongs in the **Document Vault** rather than Client Master or Team Directory. Click **"📁 Save to Document Vault"** below to store it in the appropriate folder:`,
             action,
             timestamp: new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })
           };
@@ -443,9 +449,9 @@ export const CACompliBot: React.FC<{
             text: `👥 [${i + 1}/${files.length}] **${file.name}** classified as **Team / Staff Directory Document**!\n\n` +
               `• **Document Type:** ${classification.title}\n` +
               `• **Staff Detected:** ${teamCount} Team Member(s)\n` +
-              (memberPreview ? `${memberPreview}${teamCount > 3 ? `\n• ...aur ${teamCount - 3} more members` : ''}\n\n` : '\n') +
+              (memberPreview ? `${memberPreview}${teamCount > 3 ? `\n• ...and ${teamCount - 3} more members` : ''}\n\n` : '\n') +
               `• **AI Summary:** ${classification.summary}\n\n` +
-              `Ye client master nahi hai, balki **Team Directory** ka document hai. Team members register karne ke liye niche **"👥 Import to Team Directory"** par click karein:`,
+              `This file belongs in the **Team Directory** rather than Client Master. Click **"👥 Import to Team Directory"** below to register these staff members:`,
             action,
             timestamp: new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })
           };
@@ -477,7 +483,7 @@ export const CACompliBot: React.FC<{
       setIsListening(false);
     } else {
       const recognition = new SpeechRecognition();
-      recognition.lang = 'hi-IN';
+      recognition.lang = 'en-IN';
       recognition.continuous = false;
       recognition.interimResults = false;
 
@@ -722,13 +728,13 @@ export const CACompliBot: React.FC<{
           </div>
 
           <p className="text-slate-600 dark:text-slate-300 text-xs leading-relaxed">
-            Aap chat me AI se jo bhi baat karte hain (jaise <em>"yaad rakhna CloudWave ka kaam Amit karega"</em> ya <em>"meri firm me notice fee 5000 hai"</em>), AI unhe permanent memory me store kar leta hai aur future me har query par apply karta hai.
+            Any rules or preferences you teach the AI in chat (for example, <em>"Remember that Amit handles CloudWave's work"</em> or <em>"Our firm charges ₹5,000 for notice replies"</em>) are saved in permanent memory and applied automatically to future tasks.
           </p>
 
           {/* Add Custom Rule Form */}
           <form onSubmit={handleAddManualRule} className="p-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 space-y-3">
             <h4 className="font-bold text-xs text-emerald-900 dark:text-emerald-300 flex items-center gap-1.5">
-              <Plus size={14} /> Sikhao Naya Rule / Practice Policy
+              <Plus size={14} /> Add New Rule / Practice Policy
             </h4>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
               <input
@@ -1177,10 +1183,10 @@ export const CACompliBot: React.FC<{
         {/* Suggested Quick Agentic Commands */}
         <div className="flex flex-wrap gap-1.5 py-2 border-t border-slate-200 dark:border-slate-800">
           {[
-            '🔁 Next due date ke repeated tasks auto setup karo',
-            '🤖 Rakhi Agency ka turnover 6 crore kar do (Auto E-Invoice ON)',
-            '📊 Balaji Filling Station ka turnover 1.2 crore aur income tax paid 1.5 lakh set karo (TDS ON)',
-            '⚡ Sabhi clients ki compliance applicability turnover ke base par auto setup karo',
+            '🔁 Auto-setup repeated tasks for next due date',
+            '🤖 Set Rakhi Agency turnover to 6 crore (Auto E-Invoice ON)',
+            '📊 Set Balaji Filling Station turnover to 1.2 crore and income tax paid to 1.5 lakh (TDS ON)',
+            '⚡ Auto-setup compliance applicability for all clients by turnover',
             '✅ Create GSTR-3B Task for Client',
             '💰 Record ₹15,000 Extra ROC Work'
           ].map((q, idx) => (
@@ -1225,7 +1231,7 @@ export const CACompliBot: React.FC<{
             type="text"
             value={input}
             onChange={(e) => setInput(e.target.value)}
-            placeholder="Agentic AI se kaam bolein (e.g. GST certificate se client banao, task add karo, office login)..."
+            placeholder="Ask Agentic AI to do something (e.g. create client from GST PDF, add task, start office shift)..."
             className="flex-1 px-4 py-2.5 rounded-xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white text-xs focus:border-amber-500 focus:outline-none shadow-sm placeholder:text-slate-400 font-medium"
           />
 
@@ -1233,7 +1239,7 @@ export const CACompliBot: React.FC<{
           <button
             type="button"
             onClick={toggleVoiceInput}
-            title="Speak command in Hindi or English"
+            title="Speak command in English"
             className={`p-2.5 rounded-xl transition-all flex items-center justify-center ${
               isListening
                 ? 'bg-red-500 text-white animate-pulse shadow-md shadow-red-500/30'

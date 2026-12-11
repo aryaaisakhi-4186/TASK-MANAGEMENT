@@ -124,7 +124,7 @@ export function computeAutoCreateTriggerInfo(
     return {
       triggerDateIso,
       triggerShortLabel: `Midnight 00:00 (${triggerDateIso})`,
-      triggerRuleDescription: `Daily Task: Har roz Midnight (12:00 AM • ${triggerDateIso}) ko naya task automatic create hoga`,
+      triggerRuleDescription: `Daily Task: Next task will be automatically created at Midnight (12:00 AM • ${triggerDateIso})`,
       shouldAutoCreateNow,
     };
   }
@@ -142,7 +142,7 @@ export function computeAutoCreateTriggerInfo(
     return {
       triggerDateIso,
       triggerShortLabel: `Week-End (${triggerDateIso})`,
-      triggerRuleDescription: `Weekly Task: Week-End Last Date (Sunday • ${triggerDateIso}) ko naya task automatic create hoga`,
+      triggerRuleDescription: `Weekly Task: Next task will be automatically created on the Week-End Date (Sunday • ${triggerDateIso})`,
       shouldAutoCreateNow,
     };
   }
@@ -158,7 +158,7 @@ export function computeAutoCreateTriggerInfo(
     return {
       triggerDateIso,
       triggerShortLabel: `Month-End (${triggerDateIso})`,
-      triggerRuleDescription: `Monthly Task: Month-End Last Date (${triggerDateIso}) ko agle mahine ka task automatic create hoga`,
+      triggerRuleDescription: `Monthly Task: Next month's task will be automatically created on the Month-End Last Date (${triggerDateIso})`,
       shouldAutoCreateNow,
     };
   }
@@ -185,7 +185,7 @@ export function computeAutoCreateTriggerInfo(
     return {
       triggerDateIso,
       triggerShortLabel: `Quarter-End (${triggerDateIso})`,
-      triggerRuleDescription: `Quarterly Task: Quarter-End Last Date (${triggerDateIso}) ko agle quarter ka task automatic create hoga`,
+      triggerRuleDescription: `Quarterly Task: Next quarter's task will be automatically created on the Quarter-End Last Date (${triggerDateIso})`,
       shouldAutoCreateNow,
     };
   }
@@ -201,7 +201,7 @@ export function computeAutoCreateTriggerInfo(
     return {
       triggerDateIso,
       triggerShortLabel: `FY-End (${triggerDateIso})`,
-      triggerRuleDescription: `Yearly Task: Financial Year-End Last Date (${triggerDateIso}) ko agle saal ka task automatic create hoga`,
+      triggerRuleDescription: `Yearly Task: Next year's task will be automatically created on the Financial Year-End Date (${triggerDateIso})`,
       shouldAutoCreateNow,
     };
   }
@@ -209,7 +209,7 @@ export function computeAutoCreateTriggerInfo(
   return {
     triggerDateIso: anchorIso,
     triggerShortLabel: 'One-Time Only',
-    triggerRuleDescription: 'One-Time Task: Automatic repeat nahi hoga',
+    triggerRuleDescription: 'One-Time Task: Will not automatically repeat',
     shouldAutoCreateNow: false,
   };
 }

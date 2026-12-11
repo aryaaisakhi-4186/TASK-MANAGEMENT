@@ -55,7 +55,7 @@ export const ClientReminderModal: React.FC<Props> = ({
       setIsListeningNotes(false);
     } else {
       const recognition = new SpeechRecognition();
-      recognition.lang = 'hi-IN';
+      recognition.lang = 'en-IN';
       recognition.continuous = false;
       recognition.interimResults = false;
 
@@ -285,7 +285,7 @@ export const ClientReminderModal: React.FC<Props> = ({
               <button
                 type="button"
                 onClick={toggleVoiceNotes}
-                title="Voice Type (Speak in Hindi or English, auto-translated)"
+                title="Voice Type (Speak to enter notes)"
                 className={`px-2.5 py-1 rounded-lg text-[11px] font-bold flex items-center gap-1.5 transition-all ${
                   isListeningNotes
                     ? 'bg-red-500 text-white animate-pulse shadow-md shadow-red-500/30'
@@ -293,7 +293,7 @@ export const ClientReminderModal: React.FC<Props> = ({
                 }`}
               >
                 {isListeningNotes ? <MicOff size={13} /> : <Mic size={13} />}
-                <span>{isListeningNotes ? 'Listening...' : '🎙️ Voice Type (Hindi/Eng)'}</span>
+                <span>{isListeningNotes ? 'Listening...' : '🎙️ Voice Type'}</span>
               </button>
             </div>
             <textarea

@@ -39,7 +39,7 @@ export const IndianGreeting: React.FC<{ userName?: string }> = ({ userName }) =>
           <Sparkles size={16} className="text-amber-500 inline" />
         </h1>
         <p className="text-xs text-slate-600 dark:text-slate-400 font-medium mt-0.5 flex items-center gap-2">
-          <span className="font-serif text-amber-700 dark:text-amber-400 font-bold tracking-wide">योगः कर्मसु कौशलम्</span>
+          <span className="font-serif text-amber-700 dark:text-amber-400 font-bold tracking-wide">Excellence in Tax & Compliance Management</span>
         </p>
       </div>
     </div>

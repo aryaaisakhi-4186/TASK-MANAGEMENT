@@ -76,7 +76,7 @@ export const ClientMasterTable: React.FC = () => {
   const handleBulkAutoSyncTurnoverCompliances = () => {
     const clientsWithTurnover = clients.filter(c => typeof c.previousYearTurnover === 'number' && c.previousYearTurnover > 0);
     if (clientsWithTurnover.length === 0) {
-      alert('🤖 CA CompliBot AI Note:\nAbhi kisi client me Previous Year Turnover saved nahi hai.\n\nKisi bhi client ke "₹ Tax/TO" ya "Edit" button par click karke Previous Year Turnover (e.g. ₹1.2 Cr ya ₹5.5 Cr) enter karein — AI automatic TDS, Tax Audit, GSTR-9, E-Invoice aur GSTR-9C buttons ON/OFF kar dega!');
+      alert('🤖 CA CompliBot AI Note:\nNo clients have a Previous Year Turnover saved yet.\n\nClick the "₹ Tax/TO" or "Edit" button on any client to enter their Previous Year Turnover (e.g. ₹1.2 Cr or ₹5.5 Cr) — AI will automatically switch TDS, Tax Audit, GSTR-9, E-Invoice, and GSTR-9C ON or OFF!');
       return;
     }
 
@@ -87,7 +87,7 @@ export const ClientMasterTable: React.FC = () => {
       updatedCount++;
     });
 
-    alert(`🤖 CA CompliBot AI Turnover Sync Complete!\n\nTotal ${updatedCount} client(s) ki Compliance Applicability unke Previous Year Turnover ke hisab se automatic ON/OFF kar di gayi hai:\n• ≥ ₹5 Crore → E-INVOICE [ON], GSTR-9C [ON]\n• ≥ ₹2 Crore → GSTR-9 [ON]\n• ≥ ₹1 Crore → TDS [ON], AUDIT [ON]\n• < Threshold → Automatic [OFF]`);
+    alert(`🤖 CA CompliBot AI Turnover Sync Complete!\n\nCompliance Applicability has been automatically updated for ${updatedCount} client(s) based on their Previous Year Turnover:\n• ≥ ₹5 Crore → E-INVOICE [ON], GSTR-9C [ON]\n• ≥ ₹2 Crore → GSTR-9 [ON]\n• ≥ ₹1 Crore → TDS [ON], AUDIT [ON]\n• Below Threshold → Automatic [OFF]`);
   };
 
   const handleColFilterChange = (key: keyof ColumnFilters, value: string) => {
@@ -353,13 +353,13 @@ export const ClientMasterTable: React.FC = () => {
         )}
       </div>
 
-      {/* Filter and Search Bar with Voice Input (Hindi & English) */}
+      {/* Filter and Search Bar with Voice Input */}
       <GlassCard className="p-4">
         <div className="flex flex-col md:flex-row items-center justify-between gap-3">
           <VoiceSearchBar
             value={searchTerm}
             onChange={setSearchTerm}
-            placeholder="Search Trade Name, PAN, GSTIN, TAN (or speak in Hindi/English)..."
+            placeholder="Search Trade Name, PAN, GSTIN, or TAN..."
             className="w-full md:w-96"
           />
 

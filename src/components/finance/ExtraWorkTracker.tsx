@@ -96,7 +96,7 @@ export const ExtraWorkTracker: React.FC = () => {
         <VoiceSearchBar
           value={searchTerm}
           onChange={setSearchTerm}
-          placeholder="Search by assignment, client, staff, category (or speak in Hindi/English)..."
+          placeholder="Search by assignment, client, staff, or category..."
           className="w-full md:w-96"
         />
       </GlassCard>

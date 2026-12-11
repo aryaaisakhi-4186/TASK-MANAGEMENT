@@ -14,7 +14,7 @@ interface VoiceSearchBarProps {
 export const VoiceSearchBar: React.FC<VoiceSearchBarProps> = ({
   value,
   onChange,
-  placeholder = 'Search or speak in Hindi/English...',
+  placeholder = 'Search or speak...',
   className = '',
   inputClassName = '',
   autoFocus = false
@@ -34,11 +34,11 @@ export const VoiceSearchBar: React.FC<VoiceSearchBarProps> = ({
       const recognition = new SpeechRecognition();
       recognition.continuous = false;
       recognition.interimResults = true;
-      recognition.lang = 'hi-IN'; // Recognizes Hindi and Indian English seamlessly
+      recognition.lang = 'en-IN';
 
       recognition.onstart = () => {
         setIsListening(true);
-        setFeedbackMsg('Listening... (Hindi ya English me bolein)');
+        setFeedbackMsg('Listening... Please speak');
       };
 
       recognition.onresult = (event: any) => {
@@ -60,7 +60,7 @@ export const VoiceSearchBar: React.FC<VoiceSearchBarProps> = ({
         if (finalTranscript) {
           const translated = translateHindiToEnglish(finalTranscript);
           onChange(translated);
-          setFeedbackMsg(`Translated: "${translated}"`);
+          setFeedbackMsg(`Voice: "${translated}"`);
           setTimeout(() => {
             setFeedbackMsg(null);
             setInterimText('');
@@ -132,7 +132,7 @@ export const VoiceSearchBar: React.FC<VoiceSearchBarProps> = ({
         type="text"
         value={isListening && interimText ? interimText : value}
         onChange={(e) => onChange(e.target.value)}
-        placeholder={isListening ? '🎙️ Listening... (Bolein)' : placeholder}
+        placeholder={isListening ? '🎙️ Listening... Speak now' : placeholder}
         autoFocus={autoFocus}
         className={`w-full pl-9 pr-16 py-2 rounded-xl bg-white dark:bg-slate-900 border ${
           isListening
@@ -158,7 +158,7 @@ export const VoiceSearchBar: React.FC<VoiceSearchBarProps> = ({
         <button
           type="button"
           onClick={toggleListening}
-          title={isListening ? 'Stop recording' : 'Voice Search (Hindi / English / Hinglish)'}
+          title={isListening ? 'Stop recording' : 'Voice Search (Speak in English)'}
           className={`p-1.5 rounded-lg transition-all flex items-center justify-center ${
             isListening
               ? 'bg-red-500 text-white animate-pulse shadow-md shadow-red-500/30'

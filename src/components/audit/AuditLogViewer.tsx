@@ -793,7 +793,7 @@ export const AuditLogViewer: React.FC = () => {
               <VoiceSearchBar
                 value={searchTerm}
                 onChange={setSearchTerm}
-                placeholder="Search actor, action, details (or speak in Hindi/English)..."
+                placeholder="Search user, action, or details..."
                 className="w-full md:w-80"
               />
             </div>

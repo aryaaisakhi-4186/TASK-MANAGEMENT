@@ -210,7 +210,7 @@ export const ClientImportModal: React.FC<Props> = ({ isOpen, onClose }) => {
 
   const handleRemoveAllInvalidRows = () => {
     const count = parsedRows.filter(r => !r.isValid).length;
-    if (window.confirm(`Kya aap sabhi ${count} incomplete / review rows ko preview se hatana chahte hain?`)) {
+    if (window.confirm(`Do you want to remove all ${count} incomplete / review rows from the preview?`)) {
       setParsedRows(prev => prev.filter(r => r.isValid));
       setEditingIndex(null);
       setEditFormData(null);
@@ -471,7 +471,7 @@ export const ClientImportModal: React.FC<Props> = ({ isOpen, onClose }) => {
                 </form>
 
                 <div className="p-3 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-[11px] text-amber-900 dark:text-amber-200">
-                  💡 <strong>Auto-Status Active:</strong> Sheet ke clients ka status PAN aur GSTIN ke 4th character ke mutabik accurate detect ho kar import hoga.
+                  💡 <strong>Auto-Status Active:</strong> Client entity types will be automatically detected from the 4th character of their PAN and GSTIN during import.
                 </div>
               </div>
             ) : (
@@ -798,8 +798,8 @@ export const ClientImportModal: React.FC<Props> = ({ isOpen, onClose }) => {
                       <tr>
                         <td colSpan={8} className="p-8 text-center text-slate-500 dark:text-slate-400 text-xs font-medium">
                           {filterStatus === 'NEEDS_REVIEW'
-                            ? '🎉 Sabhi clients review ho chuke hain! Koi bhi incomplete row nahi hai.'
-                            : 'Koi clients nahi mile.'}
+                            ? '🎉 All clients have been reviewed! There are no incomplete rows.'
+                            : 'No clients found.'}
                         </td>
                       </tr>
                     ) : (

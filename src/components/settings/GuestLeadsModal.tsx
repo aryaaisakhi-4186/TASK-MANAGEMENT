@@ -280,7 +280,7 @@ export const GuestLeadsModal: React.FC<Props> = ({ isOpen, onClose }) => {
                         <div className="flex items-center gap-2">
                           <span className="font-bold text-slate-200">{lead.phone}</span>
                           <a
-                            href={`https://wa.me/91${lead.phone}?text=Namaste%20${encodeURIComponent(lead.name)}%20ji%2C%20main%20M%2FS.%20ARYA%20ASSOCIATES%20se%20sampark%20kar%20raha%20hu.`}
+                            href={`https://wa.me/91${lead.phone}?text=Hello%20${encodeURIComponent(lead.name)}%2C%20I%20am%20reaching%20out%20from%20M%2FS.%20ARYA%20ASSOCIATES%20regarding%20your%20TASK-VAANI%20demo.`}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="p-1 rounded-lg bg-emerald-950 border border-emerald-500/40 text-emerald-400 hover:bg-emerald-900 transition-colors"

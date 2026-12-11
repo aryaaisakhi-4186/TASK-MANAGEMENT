@@ -55,7 +55,7 @@ export const FirmSettingsModal: React.FC = () => {
     }
     const cleanPassword = adminPassword.trim();
     if (!cleanPassword) {
-      alert('Password khali nahi ho sakta.');
+      alert('Password cannot be empty.');
       return;
     }
 
@@ -179,7 +179,7 @@ export const FirmSettingsModal: React.FC = () => {
       URL.revokeObjectURL(url);
     } catch (err) {
       console.error('Backup export failed:', err);
-      alert('Backup export karne me error aayi.');
+      alert('Failed to export backup. Please try again.');
     }
   };
 
@@ -389,7 +389,7 @@ export const FirmSettingsModal: React.FC = () => {
                 </span>
               </div>
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                Har naya Client, Task aur Compliance change real-time me save hota hai. Live GitHub Pages par publish karne ke liye button dabayein.
+                Every new Client, Task, and Compliance update is saved in real time. Click the button to publish live to GitHub Pages.
               </p>
             </div>
           </div>
@@ -489,10 +489,10 @@ export const FirmSettingsModal: React.FC = () => {
             <button
               type="button"
               onClick={() => {
-                const conf = window.prompt('⚠️ WARNING: This will permanently delete ALL clients, tasks, extra billing & documents (0 data).\n\nAapka Admin Password aur Firm Settings SURAKSHIT rahenge.\n\nTo confirm, type "RESET" in the box below:');
+                const conf = window.prompt('⚠️ WARNING: This will permanently delete ALL clients, tasks, extra billing & documents (0 data).\n\nYour Admin Password and Firm Settings will remain SAFE.\n\nTo confirm, type "RESET" in the box below:');
                 if (conf === 'RESET' || conf === 'reset') {
                   fullAppReset();
-                  alert('💥 Full App Reset Complete! All records have been cleared to 0. Aapka Admin Password aur Firm Settings safe hain.');
+                  alert('💥 Full App Reset Complete! All records have been cleared to 0. Your Admin Password and Firm Settings are safe.');
                 }
               }}
               className="w-full py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold text-xs shadow-md shadow-red-600/30 transition-all flex items-center justify-center gap-1.5"

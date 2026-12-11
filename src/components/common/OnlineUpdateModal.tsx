@@ -153,11 +153,11 @@ export const OnlineUpdateModal: React.FC<OnlineUpdateModalProps> = ({ isOpen, on
 
       if (deployedViaServer) {
         setStatusDetails(
-          '✅ App code aur database dono सफलतापूर्वक (Successfully) GitHub Pages par Live Publish ho gaye hain! Team aur clients ke sabhi changes online lock ho gaye hain.'
+          '✅ App code and database have been published live to GitHub Pages! All team and client changes are saved online.'
         );
       } else {
         setStatusDetails(
-          '✅ Team Members, Clients aur Tasks ke sabhi corrections Realtime Storage me successfully lock aur save ho gaye hain! Koi bhi deleted member ab reload karne par vapis nahi aayega.'
+          '✅ All updates to Team Members, Clients, and Tasks have been saved and locked in Real-Time Storage! Deleted records will not reappear on reload.'
         );
       }
 
@@ -231,7 +231,7 @@ export const OnlineUpdateModal: React.FC<OnlineUpdateModalProps> = ({ isOpen, on
               Update App Changes Online
             </h3>
             <p className="text-xs text-slate-400">
-              Bina terminal command ke sidhe App se saare changes online publish aur sync karein
+              Publish and sync all changes online directly from the app in one click
             </p>
           </div>
         </div>

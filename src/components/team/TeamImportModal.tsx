@@ -451,11 +451,11 @@ export const TeamImportModal: React.FC<Props> = ({ isOpen, onClose, onSwitchToCl
                 </div>
 
                 <p className="text-slate-700 dark:text-slate-200 text-xs mt-1 leading-relaxed">
-                  Aapne jo Google Sheet / File load ki hai usme <strong>Client Business Profiles</strong> hain (jaise: <em>{misclassificationAlert.sampleEntities.slice(0, 3).join(', ')}</em> with GSTIN / PAN), ye Team / Staff Roster nahi hai.
+                  The Google Sheet or file you loaded contains <strong>Client Business Profiles</strong> (e.g. <em>{misclassificationAlert.sampleEntities.slice(0, 3).join(', ')}</em> with GSTIN / PAN), not a Team / Staff list.
                 </p>
 
                 <p className="text-slate-600 dark:text-slate-300 text-[11px] mt-1 font-medium bg-white/60 dark:bg-slate-950/60 p-2 rounded-xl border border-amber-500/20">
-                  💡 <strong>Smart Recommendation:</strong> Inhe seedhe <strong>Client Master Database</strong> me import karein taaki har client ke profile me PAN, GSTIN aur trade details sahi jagah save hon.
+                  💡 <strong>Smart Recommendation:</strong> Import these directly into the <strong>Client Master Database</strong> so each client's PAN, GSTIN, and business details are saved in the right place.
                 </p>
               </div>
             </div>

@@ -94,7 +94,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ activeTab, setActiveTab }) => 
             </a>
 
             <a
-              href="https://wa.me/918982147763?text=Namaste%20TASK-VAANI%20Support"
+              href="https://wa.me/918982147763?text=Hello%20TASK-VAANI%20Support"
               target="_blank"
               rel="noopener noreferrer"
               className="flex items-center gap-1.5 text-emerald-700 dark:text-emerald-400 hover:underline font-bold text-[10px] transition-colors"

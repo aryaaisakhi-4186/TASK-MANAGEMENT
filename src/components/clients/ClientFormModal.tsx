@@ -333,7 +333,7 @@ export const ClientFormModal: React.FC<Props> = ({ isOpen, client, onClose, init
         .map(item => item.label)
         .join(', ');
       setAiAutoComplianceBanner(
-        `🤖 CA CompliBot AI: Turnover ${formatTurnoverShort(rupees)} (${turnoverFinancialYear}) ke hisab se Compliances Auto-Set ho gayi hain → ON: [${activeLabels || 'None'}]`
+        `🤖 CA CompliBot AI: Compliances auto-updated based on Turnover ${formatTurnoverShort(rupees)} (${turnoverFinancialYear}) → ON: [${activeLabels || 'None'}]`
       );
     } else {
       const fallback = resolveClientApplicability({ pan, gstin, tan, vatNumber, category });
@@ -371,7 +371,7 @@ export const ClientFormModal: React.FC<Props> = ({ isOpen, client, onClose, init
     const turnVal = parseFloat(newLedgerTurnover.replace(/,/g, '')) || 0;
 
     if (totalIt <= 0 && turnVal <= 0) {
-      alert('Kripya Turnover ya Income Tax Paid amount enter karein.');
+      alert('Please enter a Turnover or Income Tax Paid amount.');
       return;
     }
 
@@ -546,7 +546,7 @@ export const ClientFormModal: React.FC<Props> = ({ isOpen, client, onClose, init
   // Add 0 KB Cloud / Drive Link directly
   const handleAddCloudLinkDoc = () => {
     if (!cloudDocUrlInput.trim()) {
-      alert('Kripya Google Drive / Document link enter karein.');
+      alert('Please enter a Google Drive or Document link.');
       return;
     }
     const optionMeta = DOC_TYPE_OPTIONS.find(o => o.value === selectedDocType);
@@ -632,7 +632,7 @@ export const ClientFormModal: React.FC<Props> = ({ isOpen, client, onClose, init
     e.preventDefault();
     if (!tradeName.trim() || !pan.trim()) {
       setActiveTab('DETAILS');
-      alert('Kripya Client Trade Name aur PAN Number fill karein.');
+      alert('Please enter the Client Trade Name and PAN Number.');
       return;
     }
 
@@ -700,7 +700,7 @@ export const ClientFormModal: React.FC<Props> = ({ isOpen, client, onClose, init
         deleteClient(client.id);
       }
 
-      alert(`✅ Client "${payload.tradeName}" (PAN: ${payload.pan}) already registered tha.\nExisting client profile aur tasks successfully UPDATE kar diye gaye hain (Zero Duplication)!`);
+      alert(`✅ Client "${payload.tradeName}" (PAN: ${payload.pan}) was already registered.\nThe existing client profile and tasks have been updated without creating any duplicate!`);
       onClose();
       return;
     }
@@ -1144,7 +1144,7 @@ export const ClientFormModal: React.FC<Props> = ({ isOpen, client, onClose, init
                     <button
                       type="button"
                       onClick={() => triggerAIComplianceFromTurnover(previousYearTurnover, previousYearIncomeTaxPaid)}
-                      title="CA CompliBot AI: Turnover ke hisab se Compliances Applicability ON/OFF karein"
+                      title="CA CompliBot AI: Automatically switch Compliances ON/OFF based on Turnover"
                       className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-bold text-[10px] shadow-xs transition-all cursor-pointer"
                     >
                       <Bot size={12} />
@@ -1373,7 +1373,7 @@ export const ClientFormModal: React.FC<Props> = ({ isOpen, client, onClose, init
                       🤖 CA CompliBot AI — Turnover-Based Compliance Auto-Switch & Income Tax Payment Ledger
                     </h4>
                     <p className="text-[11px] text-slate-600 dark:text-slate-300">
-                      Previous Year Turnover enter karte hi AI automatic compliances ON/OFF karta hai: <strong>≥ ₹1 Cr → TDS & Tax Audit ON</strong> | <strong>≥ ₹2 Cr → GSTR-9 ON</strong> | <strong>≥ ₹5 Cr → E-Invoice & GSTR-9C ON</strong>.
+                      Enter Previous Year Turnover to automatically switch compliances ON or OFF: <strong>≥ ₹1 Cr → TDS & Tax Audit ON</strong> | <strong>≥ ₹2 Cr → GSTR-9 ON</strong> | <strong>≥ ₹5 Cr → E-Invoice & GSTR-9C ON</strong>.
                     </p>
                   </div>
                 </div>
@@ -1782,7 +1782,7 @@ export const ClientFormModal: React.FC<Props> = ({ isOpen, client, onClose, init
                       ⚡ Ultra-Low Storage Micro-Compression Engine (Active)
                     </h4>
                     <p className="text-[11px] text-slate-600 dark:text-slate-300">
-                      GST Certificate, PAN, Aadhar aur TAN photos/documents ko automatically <strong>15 KB – 35 KB</strong> me micro-compress kiya jata hai jisse phone ya app ki storage kabhi nahi bharti!
+                      GST Certificate, PAN, Aadhar, and TAN photos/documents are automatically compressed to <strong>15 KB – 35 KB</strong> so your device and app storage stay fast and light!
                     </p>
                   </div>
                 </div>

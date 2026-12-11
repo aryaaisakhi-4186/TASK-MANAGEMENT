@@ -97,7 +97,7 @@ export const GuestOnboardingModal: React.FC<Props> = ({ isOpen, onClose }) => {
             Welcome, {currentUser.name}!
           </h3>
           <p className="text-xs text-slate-400 mt-1">
-            Kya aap apne CA Firm / Tax Office ke liye 15-Days ka Full Active Free Demo chahte hain?
+            Would you like to start a 15-Day Full Active Free Demo for your CA Firm / Tax Office?
           </p>
         </div>
 
@@ -201,9 +201,9 @@ export const GuestOnboardingModal: React.FC<Props> = ({ isOpen, onClose }) => {
               <span>15-Days Free Active Demo Policy:</span>
             </p>
             <ul className="list-disc pl-4 space-y-0.5 text-[10px] text-slate-400">
-              <li>15 din tak aap full features (Clients, Tasks, Shifts, AI Bot) freely use kar sakte hain.</li>
-              <li>15 din ke baad creation lock ho jayega, par aapke purane banaye gaye tasks read/view karne ke liye hamesha surakshit rahenge.</li>
-              <li>Aage continue karne ke liye administration (Charges and License) se contact kar sakte hain.</li>
+              <li>You can freely use all features (Clients, Tasks, Shifts, AI Bot) for 15 days.</li>
+              <li>After 15 days, adding new entries will be locked, but your saved tasks and records will remain safe in read-only mode.</li>
+              <li>To continue after the demo, please contact Administration for license activation.</li>
             </ul>
           </div>
 
@@ -215,7 +215,7 @@ export const GuestOnboardingModal: React.FC<Props> = ({ isOpen, onClose }) => {
               className="w-full sm:w-auto px-4 py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white font-bold text-xs transition-all flex items-center justify-center gap-1.5 order-2 sm:order-1"
             >
               <LogOut size={14} />
-              <span>Cancel & Exit Guest (Wapas Login Par Jayein)</span>
+              <span>Cancel & Back to Login</span>
             </button>
 
             <button

@@ -125,7 +125,7 @@ export const TaskSessionRemarkModal: React.FC<Props> = ({
       }
 
       const rawNextTitle = nextTaskTitle.trim() || `Next Stage: ${task.title}`;
-      const noteText = handoverNotes.trim() || remarks.trim() || `${task.title} complete kar diya hai, aage ka kaam complete karein.`;
+      const noteText = handoverNotes.trim() || remarks.trim() || `${task.title} has been completed. Please proceed with the next stage.`;
       const forwardDesc = `➡️ [Forwarded by ${senderName} after completing "${task.title}"]: ${noteText}`;
       const finalDue = (nextDueDateRef.current?.value || nextDueDate || task.dueDate).trim();
 
@@ -204,7 +204,7 @@ export const TaskSessionRemarkModal: React.FC<Props> = ({
               Task Complete & Forward Next Work
             </h3>
             <p className="text-xs text-slate-500">
-              Task DONE karein aur agar aage ka kaam pending hai to agle team member ko forward karein
+              Mark this task DONE and forward the next pending work to another team member if needed
             </p>
           </div>
         </div>
@@ -288,10 +288,10 @@ export const TaskSessionRemarkModal: React.FC<Props> = ({
                 </span>
               </div>
 
-              {/* 1. Agla Task Kise Forward Karna Hai? */}
+              {/* 1. Forward To Team Member */}
               <div>
                 <label className="block text-xs font-bold text-slate-800 dark:text-slate-200 mb-1">
-                  1. Agla Task Kise Forward Karna Hai? (Select Team Member) *
+                  1. Forward Next Task To (Select Team Member) *
                 </label>
                 <select
                   value={nextAssigneeId}
@@ -307,11 +307,11 @@ export const TaskSessionRemarkModal: React.FC<Props> = ({
                 </select>
               </div>
 
-              {/* 2. Kya Work / Agla Task Forward Karna Hai? */}
+              {/* 2. Next Task / Work To Forward */}
               <div>
                 <div className="flex flex-wrap items-center justify-between gap-1 mb-1">
                   <label className="block text-xs font-bold text-slate-800 dark:text-slate-200">
-                    2. Kya Work / Agla Task Forward Karna Hai? (Next Task Title) *
+                    2. Next Work / Task Title to Forward *
                   </label>
                 </div>
 
@@ -342,7 +342,7 @@ export const TaskSessionRemarkModal: React.FC<Props> = ({
                   required={enableHandover}
                   value={nextTaskTitle}
                   onChange={(e) => setNextTaskTitle(e.target.value)}
-                  placeholder="e.g. GSTR-1 Monthly Outward Return (ya aage jo kaam karna hai wo likhein)"
+                  placeholder="e.g. GSTR-1 Monthly Outward Return (or enter the next task to be done)"
                   className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white text-xs font-semibold focus:border-amber-500 focus:outline-none"
                 />
               </div>
@@ -398,14 +398,14 @@ export const TaskSessionRemarkModal: React.FC<Props> = ({
               {/* 3. Forward Remark / Instructions */}
               <div>
                 <label className="block text-xs font-bold text-slate-800 dark:text-slate-200 mb-1">
-                  3. Forward Remark / Instructions (Kya complete hua aur aage kya karna hai?) *
+                  3. Forward Remark / Instructions (What was completed & what needs to be done next?) *
                 </label>
                 <textarea
                   rows={2}
                   required={enableHandover}
                   value={handoverNotes}
                   onChange={(e) => setHandoverNotes(e.target.value)}
-                  placeholder={`e.g. ${senderName} ne ${task.title} complete kar di hai, aage GSTR-1 verify karke portal par file karna hai...`}
+                  placeholder={`e.g. ${senderName} has completed ${task.title}; please verify and file GSTR-1 on the portal...`}
                   className="w-full px-3.5 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white text-xs focus:border-amber-500 focus:outline-none"
                 />
               </div>

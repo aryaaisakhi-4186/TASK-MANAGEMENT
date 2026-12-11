@@ -396,9 +396,9 @@ export const TodayTomorrowFocus: React.FC<{ onOpenTaskModal: (task: TaskItem | '
             onClick={() => {
               const count = autoSetupNextCycleRecurringTasks();
               if (count > 0) {
-                alert(`🤖 CA CompliBot AI:\n${count} Completed Repeated Compliance Task(s) ko unki Next Statutory Due Date par automatic PENDING setup kar diya gaya hai!`);
+                alert(`🤖 CA CompliBot AI:\n${count} completed Repeated Compliance Task(s) have been automatically set to PENDING for their Next Due Date!`);
               } else {
-                alert('🤖 CA CompliBot AI:\nSabhi Repeated Compliance Tasks already apni active Due Date par setup hain. Jab koi Repeated task DONE hoga, AI use next due date par automatic setup kar dega!');
+                alert('🤖 CA CompliBot AI:\nAll Repeated Compliance Tasks are already active for their current Due Date. Whenever a Repeated task is marked DONE, AI will automatically set it up for the next due date!');
               }
             }}
             title="CA CompliBot AI: Auto-setup completed Repeated tasks for their Next Due Date"
@@ -643,7 +643,7 @@ export const TodayTomorrowFocus: React.FC<{ onOpenTaskModal: (task: TaskItem | '
                           {task.status !== 'DONE' ? (
                             <button
                               onClick={() => setTaskForDoneModal({ task, initialForward: true })}
-                              title="Task Done karein aur agla kaam kisi Team Member ko Forward karein"
+                              title="Mark task Done and forward next work to a team member"
                               className="px-2 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-600 text-emerald-700 dark:text-emerald-300 hover:text-white text-[11px] font-bold transition-all border border-emerald-500/30 cursor-pointer whitespace-nowrap"
                             >
                               ✓ Done / ➡️ Forward

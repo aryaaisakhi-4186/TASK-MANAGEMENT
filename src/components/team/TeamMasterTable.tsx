@@ -70,7 +70,7 @@ export const TeamMasterTable: React.FC = () => {
         <VoiceSearchBar
           value={searchTerm}
           onChange={setSearchTerm}
-          placeholder="Search team members by name, designation, mobile (or speak in Hindi/English)..."
+          placeholder="Search team members by name, designation, or mobile..."
           className="w-full md:w-96"
         />
       </GlassCard>

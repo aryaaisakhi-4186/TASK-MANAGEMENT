@@ -242,7 +242,7 @@ export const TaskProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const checkGuestWriteAllowed = (): boolean => {
     if (currentUser?.role === 'GUEST' && currentUser?.trialInfo?.isExpired) {
       alert(
-        '🔒 15-Days Free Demo Expired (Read-Only Mode)!\n\nAapka 15 din ka free demo poora ho chuka hai. Aap apne purane tasks aur records Read / View kar sakte hain.\n\nAage kaam jari rakhne ke liye Administration (+91-8982147763 / arya.taskmanagement@gmail.com) se sampark karein.'
+        '🔒 15-Day Free Demo Expired (Read-Only Mode)!\n\nYour 15-day free demo has ended. You can still read and view all your saved tasks and records.\n\nTo continue adding or editing data, please contact Administration (+91-8982147763 / arya.taskmanagement@gmail.com).'
       );
       return false;
     }

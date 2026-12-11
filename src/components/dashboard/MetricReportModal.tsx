@@ -740,7 +740,7 @@ export const MetricReportModal: React.FC<Props> = ({
                           {task.status !== 'DONE' && (
                             <button
                               onClick={() => setTaskForDoneModal(task)}
-                              title="Task Done karein aur agla kaam kisi Team Member ko Forward karein"
+                              title="Mark task Done and forward next work to a team member"
                               className="px-2 py-0.5 rounded bg-emerald-500/15 hover:bg-emerald-600 text-emerald-700 dark:text-emerald-300 hover:text-white text-[11px] font-bold transition-all border border-emerald-500/30 cursor-pointer whitespace-nowrap"
                             >
                               ✓ Done / ➡️ Forward

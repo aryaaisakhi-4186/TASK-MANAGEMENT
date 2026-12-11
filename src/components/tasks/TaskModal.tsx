@@ -139,9 +139,9 @@ export const TaskModal: React.FC<TaskModalProps> = ({ isOpen, task, initialClien
 
   const handleDelete = () => {
     if (!task) return;
-    const remark = window.prompt(`Task "${task.title}" delete karne ke liye Remark likhna anivarya hai.\n\nKripya deletion remark / karan likhein:`);
+    const remark = window.prompt(`A reason or remark is required to delete task "${task.title}".\n\nPlease enter the deletion reason:`);
     if (!remark || !remark.trim()) {
-      alert('Task delete nahi kiya gaya. Bina remark likhe task delete nahi ho sakta.');
+      alert('Task was not deleted. A reason or remark is required to delete a task.');
       return;
     }
     deleteTask(task.id, remark.trim());
@@ -226,7 +226,7 @@ export const TaskModal: React.FC<TaskModalProps> = ({ isOpen, task, initialClien
               <div className="p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-900 dark:text-amber-300 text-[11px] flex items-start gap-2">
                 <Pin size={15} className="text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
                 <div>
-                  <span className="font-bold">1️⃣ One-Time Task Mode:</span> Ye task kewal ek baar ke liye hai. Complete (DONE) hone ke baad CA CompliBot AI ise next due date par repeat nahi karega.
+                  <span className="font-bold">1️⃣ One-Time Task Mode:</span> This task is for a single time only. Once marked DONE, CA CompliBot AI will not repeat it on the next due date.
                 </div>
               </div>
             )}
@@ -309,14 +309,14 @@ export const TaskModal: React.FC<TaskModalProps> = ({ isOpen, task, initialClien
               >
                 {recurrenceMode === 'REPEATED' ? (
                   <>
-                    <option value="MONTHLY">Monthly (Har Mahine Repeat)</option>
-                    <option value="QUARTERLY">Quarterly (Har Quarter Repeat)</option>
-                    <option value="YEARLY">Yearly (Har Saal Repeat)</option>
-                    <option value="WEEKLY">Weekly (Har Hafte Repeat)</option>
-                    <option value="DAILY">Daily (Har Din Repeat)</option>
+                    <option value="MONTHLY">Monthly (Repeats Every Month)</option>
+                    <option value="QUARTERLY">Quarterly (Repeats Every Quarter)</option>
+                    <option value="YEARLY">Yearly (Repeats Every Year)</option>
+                    <option value="WEEKLY">Weekly (Repeats Every Week)</option>
+                    <option value="DAILY">Daily (Repeats Every Day)</option>
                   </>
                 ) : (
-                  <option value="ONE_TIME">One-Time Assignment (Sirf Ek Baar)</option>
+                  <option value="ONE_TIME">One-Time Assignment (Single Time Only)</option>
                 )}
               </select>
             </div>

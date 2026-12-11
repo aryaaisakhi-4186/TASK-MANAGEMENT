@@ -174,16 +174,16 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   ): { success: boolean; error?: string } => {
     const cleanMobile = mobile.replace(/[^0-9]/g, '').trim();
     if (cleanMobile.length !== 10) {
-      return { success: false, error: 'Kripya 10-digit valid Mobile Number enter karein.' };
+      return { success: false, error: 'Please enter a valid 10-digit Mobile Number.' };
     }
     if (!name || !name.trim()) {
-      return { success: false, error: 'Kripya apna Naam (Name) enter karein (Mandatory).' };
+      return { success: false, error: 'Please enter your Name (Required).' };
     }
     const expectedPin = cleanMobile.slice(-4);
     if (password !== expectedPin && password !== '1234') {
       return { 
         success: false, 
-        error: `Invalid password! Mobile ${cleanMobile} ke liye password aakhri 4 digits (${expectedPin}) hona chahiye.` 
+        error: `Invalid password! For mobile ${cleanMobile}, the password must be the last 4 digits (${expectedPin}).` 
       };
     }
 
@@ -199,7 +199,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     if (lead.approvalStatus === 'REJECTED') {
       return { 
         success: false, 
-        error: `Aapka Guest Demo Admin dwara Reject / Deactivate kar diya gaya hai.${lead.remark ? ` Reason/Remark: "${lead.remark}"` : ''} Kripya Admin se sampark karein.` 
+        error: `Your Guest Demo access has been deactivated by Admin.${lead.remark ? ` Reason: "${lead.remark}"` : ''} Please contact Administration.` 
       };
     }
 

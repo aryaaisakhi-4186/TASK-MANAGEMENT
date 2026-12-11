@@ -312,7 +312,7 @@ export const processAgenticCommand = async (
       const clientsWithTo = contextData.clients.filter(c => typeof c.previousYearTurnover === 'number' && c.previousYearTurnover > 0);
       if (clientsWithTo.length === 0) {
         return {
-          replyText: `🤖 **CA CompliBot AI — Turnover Compliance Engine:**\n\nAbhi kisi client me Previous Year Turnover entered nahi hai. Aap kisi bhi client ka turnover direct chat me bolkar set kar sakte hain, jaise:\n• *"Rakhi Agency ka turnover 6 crore kar do"* (E-Invoice, GSTR-9C, GSTR-9, TDS, Audit → **ON**)\n• *"Balaji Filling Station ka turnover 1.2 crore set karo"* (TDS, Audit → **ON** | E-Invoice → **OFF**)\n• *"Kamakhya Filling Station ka turnover 50 lakh kar do"* (E-Invoice, GSTR-9, TDS → **OFF**)`
+          replyText: `🤖 **CA CompliBot AI — Turnover Compliance Engine:**\n\nNo clients have a Previous Year Turnover saved yet. You can set any client's turnover directly in chat, for example:\n• *"Set Rakhi Agency turnover to 6 crore"* (E-Invoice, GSTR-9C, GSTR-9, TDS, Audit → **ON**)\n• *"Set Balaji Filling Station turnover to 1.2 crore"* (TDS, Audit → **ON** | E-Invoice → **OFF**)\n• *"Set Kamakhya Filling Station turnover to 50 lakh"* (E-Invoice, GSTR-9, TDS → **OFF**)`
         };
       }
 
@@ -334,7 +334,7 @@ export const processAgenticCommand = async (
       ).join('\n');
 
       return {
-        replyText: `🤖 **CA CompliBot AI — Bulk Turnover Compliance Auto-Sync Complete!**\n\nMaine **${bulkClientUpdates.length} clients** ki Compliance Applicability unke Previous Year Turnover ke hisab se automatic ON/OFF kar di hai:\n\n${summaryLines}\n\n**Applied Statutory Threshold Rules:**\n• **≥ ₹5 Crore:** E-INVOICE [ON], GSTR-9C [ON]\n• **≥ ₹2 Crore:** GSTR-9 Annual Return [ON]\n• **≥ ₹1 Crore:** TDS [ON] & Tax Audit 44AB [ON]\n• **< Threshold:** Automatic [OFF]`,
+        replyText: `🤖 **CA CompliBot AI — Bulk Turnover Compliance Auto-Sync Complete!**\n\nI have automatically updated Compliance Applicability for **${bulkClientUpdates.length} clients** based on their Previous Year Turnover:\n\n${summaryLines}\n\n**Applied Statutory Threshold Rules:**\n• **≥ ₹5 Crore:** E-INVOICE [ON], GSTR-9C [ON]\n• **≥ ₹2 Crore:** GSTR-9 Annual Return [ON]\n• **≥ ₹1 Crore:** TDS [ON] & Tax Audit 44AB [ON]\n• **Below Threshold:** Automatic [OFF]`,
         action: {
           type: 'UPDATE_CLIENT',
           title: `🤖 Auto-Synced ${bulkClientUpdates.length} Clients by Turnover`,
@@ -469,7 +469,7 @@ export const processAgenticCommand = async (
       };
 
       return {
-        replyText: `Maine **${extraWorkData.clientName}** ke liye **${extraWorkData.taskTitle}** ka extra work ₹${extraWorkData.agreedFee?.toLocaleString('en-IN')} fee ke sath **Extra Work Tracker** me add kar diya hai!
+        replyText: `I have added **${extraWorkData.taskTitle}** for **${extraWorkData.clientName}** with a fee of ₹${extraWorkData.agreedFee?.toLocaleString('en-IN')} to the **Extra Work Tracker**!
 
 • **Client:** ${extraWorkData.clientName}
 • **Assignment:** ${extraWorkData.taskTitle}
@@ -525,7 +525,7 @@ export const processAgenticCommand = async (
     };
 
     return {
-      replyText: `Main naye client **"${clientData.tradeName}"** ka profile bana raha hoon. Niche live preview check karke **"Confirm & Import"** par click karein:`,
+      replyText: `I have prepared a new client profile for **"${clientData.tradeName}"**. Please review the live preview below and click **"Confirm & Create Client"**:`,
       action: {
         type: 'PREVIEW_CLIENT',
         title: `Preview: ${clientData.tradeName}`,
@@ -551,11 +551,11 @@ export const processAgenticCommand = async (
         `• **Total Remembered Repeated Tasks:** **${repeatedTasks.length} Tasks** (${templates.length} Custom AI Templates saved in Long-Term Memory)\n` +
         `• **Completed Tasks Ready for Next Due Date Rollover:** **${completedRepeated.length} Tasks**\n\n` +
         (completedRepeated.length > 0
-          ? `Maine in **${completedRepeated.length} completed Repeated tasks** ko unki **Next Statutory Due Date** par wapas **PENDING** setup kar diya hai:\n` +
+          ? `I have automatically rolled over these **${completedRepeated.length} completed Repeated tasks** to **PENDING** for their **Next Statutory Due Date**:\n` +
             completedRepeated.slice(0, 8).map((t, idx) =>
               `${idx + 1}. **${t.clientName}** — ${t.title} (\`${t.frequency}\`) → Next Due: **${computeNextCycleDueDate(t.dueDate, t.frequency, t.dueDayOrDate)}**`
             ).join('\n')
-          : `Sabhi **${repeatedTasks.length} Repeated Tasks** is samay apni active cycle ke liye **PENDING / IN_PROGRESS** setup hain. Jaise hi koi Repeated task **DONE** mark hoga ya agli due date aayegi, main use automatic agli due date par wapas setup kar dunga!`),
+          : `All **${repeatedTasks.length} Repeated Tasks** are currently active (**PENDING / IN_PROGRESS**) for their current cycle. As soon as any Repeated task is marked **DONE** or reaches its cycle trigger date, it will automatically be set up for the next due date!`),
       action: {
         type: 'AUTO_REPEAT_TASKS',
         title: `🔁 AI Auto-Setup Next Cycle Tasks (${completedRepeated.length} Rolled Over)`,
@@ -620,11 +620,11 @@ export const processAgenticCommand = async (
       };
 
       return {
-        replyText: `Maine **${newTaskData.clientName}** ke liye **${newTaskData.title}** task **${isOneTime ? '1️⃣ One-Time Mode' : `🔁 Repeated (${freq}) Mode`}** me schedule kar diya hai!\n\n` +
+        replyText: `I have scheduled **${newTaskData.title}** for **${newTaskData.clientName}** in **${isOneTime ? '1️⃣ One-Time Mode' : `🔁 Repeated (${freq}) Mode`}**!\n\n` +
           `• **Current Due Date:** ${newTaskData.dueDate}\n` +
           (!isOneTime
-            ? `• **🤖 CA CompliBot AI Memory:** Maine is task ko apni **Recurring Memory** me yaad rakh liya hai. Complete hone par main ise agli due date (**${nextDueStr}**) par automatic wapas setup kar dunga!`
-            : `• **📌 Mode:** One-Time Task (Complete hone ke baad dobara repeat nahi hoga).`),
+            ? `• **🤖 CA CompliBot AI Memory:** Saved in **Recurring Memory**. Once completed, this task will automatically be created again for the next due date (**${nextDueStr}**)!`
+            : `• **📌 Mode:** One-Time Task (Will not repeat after completion).`),
         action: {
           type: 'CREATE_TASK',
           title: `Task Added (${isOneTime ? 'One-Time' : 'Repeated ' + freq}): ${newTaskData.title}`,
@@ -654,7 +654,7 @@ export const processAgenticCommand = async (
 
     if (targetTask) {
       return {
-        replyText: `Maine **${targetTask.clientName}** ka task "**${targetTask.title}**" ko **${nextStatus}** mark kar diya hai.`,
+        replyText: `I have marked the task "**${targetTask.title}**" for **${targetTask.clientName}** as **${nextStatus}**.`,
         action: {
           type: 'UPDATE_TASK_STATUS',
           title: `Task Updated to ${nextStatus}`,
@@ -671,20 +671,20 @@ export const processAgenticCommand = async (
   if (lower.includes('login') || lower.includes('shift in') || lower.includes('punch in') || lower.includes('lunch') || lower.includes('log off') || lower.includes('logoff')) {
     let shiftAction = 'LOGIN';
     let shiftTitle = '🟢 Office Login (Shift IN)';
-    let replyMsg = 'Aapki office entry (Shift IN) record kar li gayi hai. Have a productive day!';
+    let replyMsg = 'Your office check-in (Shift IN) has been recorded. Have a productive day!';
 
     if (lower.includes('lunch') && (lower.includes('start') || lower.includes('shuru') || lower.includes('on') || lower.includes('le raha') || lower.includes('chala'))) {
       shiftAction = 'LUNCH_START';
       shiftTitle = '🍽️ Lunch Break [ON]';
-      replyMsg = 'Aapka Lunch Break start ho gaya hai. 45-minute timer active hai!';
+      replyMsg = 'Your Lunch Break has started. The 45-minute timer is now active!';
     } else if (lower.includes('lunch') && (lower.includes('end') || lower.includes('khatam') || lower.includes('off') || lower.includes('resume') || lower.includes('aagaya'))) {
       shiftAction = 'LUNCH_END';
       shiftTitle = '▶ Lunch Break [OFF]';
-      replyMsg = 'Welcome back! Lunch Break complete mark kar diya gaya hai.';
+      replyMsg = 'Welcome back! Your Lunch Break has been marked complete.';
     } else if (lower.includes('log off') || lower.includes('logoff') || lower.includes('shift out') || lower.includes('chhutti')) {
       shiftAction = 'LOGOFF';
       shiftTitle = '🔴 Office Log-Off (Shift OUT)';
-      replyMsg = 'Office Shift OUT record ho gaya hai. Good evening!';
+      replyMsg = 'Your Office Shift OUT has been recorded. Have a good evening!';
     }
 
     return {
@@ -751,11 +751,11 @@ export const processAgenticCommand = async (
     });
 
     return {
-      replyText: `Maine ye rule apni **Long-Term Memory** me permanently sikh kar save kar liya hai! 🧠✨\n\n` +
+      replyText: `I have permanently saved this rule to my **Long-Term Memory**! 🧠✨\n\n` +
         `• **Topic:** ${topic}\n` +
         `• **Rule / Learned Instruction:** "${cleanRule}"\n` +
         `• **Category:** ${category}\n\n` +
-        `Ab se main har future task creation, staff assignment, extra billing aur conversation me is rule ko 100% follow karunga!\n\nAap upar **🧠 AI Memory** button dabakar sabhi learned rules dekh ya edit kar sakte hain.`,
+        `From now on, I will automatically follow this rule in all future task assignments, billing, and conversations!\n\nYou can click the **🧠 AI Memory** button above anytime to view or edit your saved rules.`,
       action: {
         type: 'LEARN_MEMORY',
         title: `🧠 Rule Learned: ${topic}`,
@@ -767,24 +767,26 @@ export const processAgenticCommand = async (
     };
   }
 
-  // Inquiry: "kya yaad hai", "learned rules", "ai memory", "firm ke rules batao"
+  // Inquiry: "learned rules", "ai memory", "firm rules"
   if (
     lower.includes('kya yaad') || 
     lower.includes('rules kya') || 
     lower.includes('learned memory') || 
     lower.includes('firm ke rules') || 
+    lower.includes('firm rules') ||
     lower.includes('yaad hai kya') ||
-    lower.includes('memory dikhao')
+    lower.includes('memory dikhao') ||
+    lower.includes('show memory')
   ) {
     const memory = StorageService.getLearnedMemory();
     if (memory.length === 0) {
       return {
-        replyText: 'Abhi tak koi custom rule ya memory save nahi hai. Aap mujhse "yaad rakhna CloudWave ka GST filing Amit karega" ya "notice reply ki minimum fee 5000 hogi" bolkar naye rules sikha sakte hain!'
+        replyText: 'No custom rules or memories have been saved yet. You can teach me new rules anytime by saying, for example: "Remember that Amit handles CloudWave GST filings" or "Remember that the minimum fee for notice replies is ₹5,000"!'
       };
     }
     const memList = memory.map((m, i) => `${i + 1}. **[${m.topic}]**: ${m.content} *(Learned: ${m.learnedAt})*`).join('\n');
     return {
-      replyText: `🧠 **Meri Long-Term Memory me ye ${memory.length} rules aur preferences saved hain:**\n\n${memList}\n\nMain in sabhi rules ko dhyan me rakhkar kaam karta hoon!`
+      replyText: `🧠 **Here are the ${memory.length} rules and preferences saved in my Long-Term Memory:**\n\n${memList}\n\nI follow all of these rules automatically!`
     };
   }
 
@@ -857,23 +859,23 @@ export const processAgenticCommand = async (
 
   if (isNameOrIdentityInquiry) {
     return {
-      replyText: `Namaste! Mera naam **TASK-VAANI Agentic AI Assistant** hai. 🤖✨
+      replyText: `Hello! My name is **TASK-VAANI Agentic AI Assistant (CA CompliBot)**. 🤖✨
 
-Main is app ka dedicated **AI Practice Manager aur Statutory CA Assistant** hoon.
+I am your dedicated **AI Practice Manager and Statutory Compliance Assistant**.
 
-**Main aapke liye kya-kya kar sakta hoon:**
-• 📄 **GST / PAN / Bank Statement Reader**: PDF ya Excel upload karte hi trade name, GSTIN, PAN aur bank transactions extract karke sahi Document Vault me save karta hoon (bina kisi duplicate client ke).
-• 📋 **Statutory Task Matrix**: GSTR-3B, GSTR-1, PMT-06, TDS 24Q/26Q, Income Tax Return aur ROC tasks create aur track karta hoon.
-• 💰 **Ad-hoc Extra Billing**: "Client X ka provisional balance sheet fee ₹10,000 jod do" bolne par instantly Extra Work Tracker me add karta hoon.
-• ⏱️ **Office Shifts & Timers**: Office login, lunch break on/off, aur log-off manage karta hoon.
-• 🔍 **Client & Team Lookups**: Kisi bhi client ka naam bolkar unka PAN, GSTIN, mobile ya pending tasks dekh sakte hain.
-• 🧠 **Long-Term Memory**: Aap mujhse jo bhi naye rules ya practice policy sikhaate hain, main unhe permanent memory me yaad rakhta hoon!
+**Here is what I can do for you:**
+• 📄 **GST / PAN / Bank Statement Reader**: Upload a PDF or Excel file to automatically extract Trade Name, GSTIN, PAN, and bank details and save them cleanly with zero duplicate records.
+• 📋 **Statutory Task Matrix**: Create and track GSTR-3B, GSTR-1, PMT-06, TDS 24Q/26Q, Income Tax Returns, and ROC tasks.
+• 💰 **Extra Billing**: Say *"Add ₹10,000 provisional balance sheet fee for Client X"* to log it directly in the Extra Work Tracker.
+• ⏱️ **Office Shifts & Timers**: Manage office check-in, lunch breaks, and log-off.
+• 🔍 **Client & Team Lookups**: Ask for any client's name to view their PAN, GSTIN, mobile number, or pending tasks.
+• 🧠 **Long-Term Memory**: Teach me your firm's custom rules and policies, and I will remember them permanently!
 
-Batayein, aaj kis client ya compliance task me aapki madad karu?`
+Which client or compliance task can I help you with today?`
     };
   }
 
-  // B. What is TASK-VAANI / App Overview Queries (e.g. "task vaani kya hai", "ye app kya kaam karti hai")
+  // B. What is TASK-VAANI / App Overview Queries
   if (
     lower.includes('task vaani kya') || 
     lower.includes('taskvaani kya') || 
@@ -885,16 +887,16 @@ Batayein, aaj kis client ya compliance task me aapki madad karu?`
     lower.includes('about this app')
   ) {
     return {
-      replyText: `**TASK-VAANI — Statutory Compliance Hub** Chartered Accountants, Tax Practitioners, aur Compliance Professionals ke liye banaya gaya ek complete Operating System hai.
+      replyText: `**TASK-VAANI — Statutory Compliance Hub** is a complete practice management platform built for Chartered Accountants, Tax Practitioners, and Compliance Teams.
 
-**Iske 5 Mukhya Features:**
-1. 📊 **Compliance Matrix**: GST, TDS, Income Tax, ROC aur Audit ke monthly/annual statutory due dates ka live real-time dashboard.
-2. 🤖 **Autonomous Agentic AI**: PDF/Excel reading, OCR data extraction, auto task creation, aur Hindi/English conversational support.
-3. 📁 **Universal Document Vault**: Client-indexed Google Drive cloud storage jisme Bank Statements, Invoices, aur Scrutiny Notices (DRC-01, ASMT-10) auto-index hote hain.
-4. 👥 **Staff Management & Shifts**: Office Shift Login, 10:30 AM Statutory Chime, Lunch Break push timers, aur biometric punch logs.
-5. 💰 **Extra Billing Tracker**: Client-wise ad-hoc project reports, CMA data, aur advisory fees ka balance tracking.
+**5 Key Features:**
+1. 📊 **Compliance Matrix**: Live real-time dashboard for monthly, quarterly, and annual statutory due dates across GST, TDS, Income Tax, ROC, and Audit.
+2. 🤖 **Autonomous Agentic AI**: PDF/Excel reading, OCR data extraction, automatic task creation, and natural English command support.
+3. 📁 **Universal Document Vault**: Client-indexed Google Drive cloud storage for Bank Statements, Invoices, and Scrutiny Notices (DRC-01, ASMT-10).
+4. 👥 **Staff Management & Shifts**: Office Shift Check-In, 10:30 AM Statutory Alarm, Lunch Break timers, and selfie attendance logs.
+5. 💰 **Extra Billing Tracker**: Track ad-hoc project reports, CMA data, and advisory fees with pending balances.
 
-Aap upar diye gaye tabs me se kisi bhi section ko explore kar sakte hain!`
+Feel free to explore any section from the navigation menu!`
     };
   }
 
@@ -914,20 +916,20 @@ Aap upar diye gaye tabs me se kisi bhi section ko explore kar sakte hain!`
     (lower.includes('document') && (lower.includes('save') || lower.includes('upload') || lower.includes('kaha') || lower.includes('kaise')))
   ) {
     const clientMatch = findBestMatchingClient(q, contextData.clients);
-    const clientNameStr = clientMatch ? `**${clientMatch.client.tradeName}**` : 'sahi client';
+    const clientNameStr = clientMatch ? `**${clientMatch.client.tradeName}**` : 'the right client';
 
     return {
-      replyText: `Haan, bilkul! Main aapke diye gaye documents ko accurately read karke ${clientNameStr} ke **Document Vault** me store kar sakta hoon. 📂✨\n\n` +
-        `**Kaise kaam karta hai:**\n` +
-        `1. **📎 PDF / Statement Upload karein**: Niche **📎 Paperclip** icon ya upar **"Read GST / PAN PDF"** button par click karke Bank Statement, GST Certificate (REG-06), PAN Card ya Tax Invoice attach karein.\n` +
-        `2. **🔍 Automatic Client & Data Extraction**: Main document se Trade Name, PAN, GSTIN aur details instantly extract karke screen par **Live Preview** dikhaunga.\n` +
-        `3. **📁 Sahi Client ke Vault me Save**: Jab aap **"Confirm & Import"** karenge, to document ${clientNameStr} ke **Document Vault** aur unke linked **Google Drive Folder** me bina kisi duplicate row ke 100% safely save ho jayega.\n` +
-        `4. **☁️ Zero Local Storage**: Sabhi files direct Google Drive cloud par archive hoti hain, jisse aapke device ka space 0% use hota hai!\n\n` +
-        `Aap abhi paperclip (📎) icon daba kar file attach karke test kar sakte hain!`
+      replyText: `Yes, certainly! I can read your uploaded documents and save them directly to ${clientNameStr}'s **Document Vault**. 📂✨\n\n` +
+        `**How it works:**\n` +
+        `1. **📎 Upload PDF / Statement**: Click the **📎 Paperclip** icon below or the **"Read GST / PAN PDF"** button above to attach a Bank Statement, GST Certificate (REG-06), PAN Card, or Tax Invoice.\n` +
+        `2. **🔍 Automatic Data Extraction**: I will extract the Trade Name, PAN, GSTIN, and key details and show you a **Live Preview**.\n` +
+        `3. **📁 Save to Client Vault**: Once you confirm, the document is saved safely to ${clientNameStr}'s **Document Vault** and linked **Google Drive Folder** without creating duplicates.\n` +
+        `4. **☁️ Zero Local Storage**: Files are archived in Google Drive cloud so your device storage stays clean!\n\n` +
+        `Click the paperclip (📎) icon anytime to attach and test a file!`
     };
   }
 
-  // D. Friendly Greetings & Small Talk (Hi, Hello, Namaste, Pranam, etc.)
+  // D. Friendly Greetings & Small Talk
   if (
     lower === 'hi' || lower === 'hello' || lower === 'hey' || lower === 'namaste' || lower === 'pranam' || 
     lower === 'namaskar' || lower === 'satsriakal' || lower === 'good morning' || lower === 'good afternoon' || 
@@ -935,15 +937,15 @@ Aap upar diye gaye tabs me se kisi bhi section ko explore kar sakte hain!`
     lower.startsWith('namaste ')
   ) {
     return {
-      replyText: `Namaste! Main **TASK-VAANI Agentic AI Assistant** hoon. Kaise hain aap?
+      replyText: `Hello! I am the **TASK-VAANI Agentic AI Assistant**. How are you today?
 
-Aap mujhse koi bhi compliance task create karwa sakte hain, client profile dekh sakte hain, ya Bank Statement / GST PDF attach karke Document Vault me save karwa sakte hain.
+You can ask me to create compliance tasks, check any client profile, or attach a Bank Statement / GST PDF to save in the Document Vault.
 
-Aaj office me kis client ka kaam dekhna hai?`
+Which client or task would you like to work on today?`
     };
   }
 
-  // E. How are you / Kaise ho / Kya haal hai
+  // E. How are you
   if (
     lower.includes('kaise ho') || 
     lower.includes('how are you') || 
@@ -953,19 +955,19 @@ Aaj office me kis client ka kaam dekhna hai?`
     lower.includes('kaisa chal raha')
   ) {
     return {
-      replyText: `Main bilkul badhiya aur active hoon! 🙏
+      replyText: `I am doing great and ready to help! ✨
 
-Aapki firm ke records real-time sync hain:
+Your firm's records are synced in real time:
 • **Clients in Master:** ${contextData.clients.length} Clients
 • **Active Compliance Tasks:** ${contextData.tasks.length} Tasks
 • **Staff Associates:** ${contextData.team.length} Members
 • **Extra Billing Assignments:** ${contextData.extraWork.length} Items
 
-Batayein, aaj kaunsa task process karein?`
+Which task would you like to process today?`
     };
   }
 
-  // F. Capabilities / "Tum kya kya kar sakte ho" / "Can you do..."
+  // F. Capabilities / "What can you do"
   if (
     lower.includes('tum kya') || 
     lower.includes('what can you do') || 
@@ -978,43 +980,43 @@ Batayein, aaj kaunsa task process karein?`
     lower.includes('madad kar sakte')
   ) {
     return {
-      replyText: `Main aapki firm ke liye ek senior practice manager aur tax assistant ki tarah kaam karta hoon:
+      replyText: `I work as a smart practice manager and tax compliance assistant for your firm:
 
-1. **📄 Universal Document & OCR Reader**: GST Certificate (REG-06), PAN Card, Bank Statement ya Invoice upload karein — main accurate data extract karke Document Vault me sahi folder me save karta hoon (Duplicate-Safe).
-2. **💰 Extra Billing & Ad-hoc Work**: "CloudWave ka provisional balance sheet fee ₹15,000 jod do" bolkar extra billing add karein.
-3. **✅ Task Scheduling & Done Updates**: "Apex Tools ka GSTR-3B task banao" ya "Bharat Logistics ka GST done mark karo".
-4. **🔍 Instant Client Profile Lookups**: Kisi bhi client ka naam bolkar unka PAN, GSTIN, mobile, address ya pending task list dekhein.
-5. **⏱️ Office Shift & Lunch Break**: "Office login karo", "Lunch break start karo", "Log off karo".
-6. **🧠 Continuous Rule Learning**: "Yaad rakhna..." bolkar firm ke custom rules aur policies sikhayein.`
+1. **📄 Universal Document & OCR Reader**: Upload a GST Certificate (REG-06), PAN Card, Bank Statement, or Invoice — I extract accurate details and route them to the right folder (Duplicate-Safe).
+2. **💰 Extra Billing & Ad-hoc Work**: Say *"Add ₹15,000 provisional balance sheet fee for CloudWave"* to record extra billing.
+3. **✅ Task Scheduling & Completion**: Say *"Create GSTR-3B task for Apex Tools"* or *"Mark Bharat Logistics GST done"*.
+4. **🔍 Instant Client Profile Lookups**: Enter any client's name to see their PAN, GSTIN, mobile number, turnover, or pending tasks.
+5. **⏱️ Office Shift & Lunch Break**: Say *"Start office login"*, *"Start lunch break"*, or *"Log off"*.
+6. **🧠 Continuous Rule Learning**: Say *"Remember that..."* to teach custom firm rules and policies.`
     };
   }
 
-  // G. Guidance / How to do X in App (e.g. "client kaise banaye", "excel kaise upload kare")
+  // G. Guidance / How to do X in App
   if (
     (lower.includes('kaise') || lower.includes('how to') || lower.includes('kaha se')) &&
     (lower.includes('client') || lower.includes('task') || lower.includes('excel') || lower.includes('pdf') || lower.includes('vault') || lower.includes('team') || lower.includes('shift'))
   ) {
     if (lower.includes('client')) {
       return {
-        replyText: `**Client add karne ke 3 aasan tarike hain:**
-1. **📄 PDF se Auto-Setup**: GST REG-06 ya PAN card ka PDF niche paperclip (📎) se attach karein. AI sabhi details extract karke live preview dikhayega aur 1-click me save karega.
-2. **🌐 Google Sheet / Excel**: **Client Master** tab me jakar **"Import Clients"** button dabayein aur apni Google Sheet link paste karein ya Excel file drop karein.
-3. **💬 AI Prompt se**: Chat me likhein *"Naya client XYZ Traders PAN ABCDE1234F jod do"*.`
+        replyText: `**3 Easy Ways to Add a Client:**
+1. **📄 Auto-Setup from PDF**: Attach a GST REG-06 or PAN card PDF using the paperclip (📎) below. AI extracts all details into a live preview for 1-click saving.
+2. **🌐 Google Sheet / Excel**: Open the **Client Master** tab, click **"Import Excel / PDF"**, and paste your Google Sheet link or drop an Excel file.
+3. **💬 Using AI Chat**: Type *"Add new client XYZ Traders with PAN ABCDE1234F"*.`
       };
     }
     if (lower.includes('task')) {
       return {
-        replyText: `**Compliance Task banane ke 2 aasan tarike:**
-1. **💬 AI se bole**: Chat me likhein *"Apex Tools ka GSTR-3B task banao priority high"* ya *"Client X ka TDS 24Q task add karo"*.
-2. **📋 Compliance Matrix Tab**: **Compliance Matrix** tab me jakar **"+ New Compliance Task"** button click karein.`
+        replyText: `**2 Easy Ways to Create a Compliance Task:**
+1. **💬 Ask AI in Chat**: Type *"Create GSTR-3B task for Apex Tools"* or *"Add TDS 24Q task for Client X"*.
+2. **📋 Dashboard / Compliance Matrix**: Click **"+ New Task"** on the Dashboard or **"+ New Compliance Task"** in the Compliance Matrix tab.`
       };
     }
     if (lower.includes('excel') || lower.includes('pdf')) {
       return {
-        replyText: `**Excel / PDF Upload karne ke tarike:**
-• **Direct AI Chat**: Niche paperclip (📎) icon click karke multiple PDFs / Excel files ek sath attach karein. AI auto-detect karke Client Master, Team Directory, ya Document Vault me route kar dega.
-• **Client Master Tab**: "Import Clients" button se Google Sheet / Excel import karein.
-• **Staff Directory Tab**: "Import Team" button se staff list import karein.`
+        replyText: `**Ways to Upload Excel or PDF Files:**
+• **Direct AI Chat**: Click the paperclip (📎) icon below to attach multiple PDFs or Excel files. AI will automatically detect and route them to Client Master, Team Directory, or Document Vault.
+• **Client Master Tab**: Use the "Import Excel / PDF" button to import clients from Google Sheets or Excel.
+• **Staff Directory Tab**: Use the "Import Team" button to import your staff list.`
       };
     }
   }
@@ -1034,7 +1036,7 @@ Batayein, aaj kaunsa task process karein?`
       taskSummaryText = `\n\n📋 **Compliance Tasks (${clientTasks.length} Total | ${clientPending.length} Pending):**\n` + 
         clientTasks.map((t, i) => `  ${i + 1}. [${t.status}] ${t.title} *(Due: ${t.dueDate || '20th'})*`).join('\n');
     } else {
-      taskSummaryText = `\n\n📋 **Compliance Tasks:** Filhal koi task schedule nahi hai.`;
+      taskSummaryText = `\n\n📋 **Compliance Tasks:** No tasks scheduled currently.`;
     }
 
     let extraWorkText = '';
@@ -1063,12 +1065,12 @@ Batayein, aaj kaunsa task process karein?`
 • **Assigned Staff / Partner:** ${c.assignedTeamName || 'Unassigned'}
 • **Google Drive Cloud Vault:** ${c.googleDriveFolderId ? `🟢 Linked (${c.googleDriveFolderId})` : '⚪ Not Connected'}${taskSummaryText}${extraWorkText}
 
-Kya aap inka Turnover update karke compliance applicability auto-set karna chahte hain ya naya task schedule karna chahte hain?`
+Would you like to update their Turnover to auto-set compliance applicability, or schedule a new task?`
     };
   }
 
   // I. Pending Tasks Inquiries
-  if (lower.includes('pending') || lower.includes('baki') || lower.includes('due') || lower.includes('overdue') || (lower.includes('task') && (lower.includes('dikhao') || lower.includes('batao') || lower.includes('list')))) {
+  if (lower.includes('pending') || lower.includes('baki') || lower.includes('due') || lower.includes('overdue') || (lower.includes('task') && (lower.includes('dikhao') || lower.includes('batao') || lower.includes('list') || lower.includes('show')))) {
     let pending = contextData.tasks.filter(t => t.status === 'PENDING' || t.status === 'IN_PROGRESS');
 
     if (lower.includes('gst') || lower.includes('3b') || lower.includes('gstr')) {
@@ -1081,32 +1083,32 @@ Kya aap inka Turnover update karke compliance applicability auto-set karna chaht
 
     if (pending.length === 0) {
       return {
-        replyText: `🎉 Badhai ho! Is category me is samay koi bhi pending task nahi hai. Sabhi filings up-to-date hain!`
+        replyText: `🎉 Great news! There are currently no pending tasks in this category. All filings are up to date!`
       };
     }
 
     const taskItems = pending.slice(0, 6).map((t, i) => `${i + 1}. **${t.clientName}** — ${t.title} *(Due: ${t.dueDate || '20th'}, Status: ${t.status})*`).join('\n');
 
     return {
-      replyText: `Filhal total **${pending.length} tasks** pending hain:\n\n${taskItems}${pending.length > 6 ? `\n\n*(...aur ${pending.length - 6} tasks Task Matrix me list hain)*` : ''}`
+      replyText: `There are currently **${pending.length} pending tasks**:\n\n${taskItems}${pending.length > 6 ? `\n\n*(...and ${pending.length - 6} more tasks listed in the Task Matrix)*` : ''}`
     };
   }
 
   // J. Staff & Team Directory
   if (lower.includes('staff') || lower.includes('team') || lower.includes('member') || lower.includes('employee') || lower.includes('associates')) {
     if (contextData.team.length === 0) {
-      return { replyText: 'Abhi system me koi team member add nahi hai. Aap Staff Directory tab me jakar staff add kar sakte hain.' };
+      return { replyText: 'No team members have been added yet. You can add staff from the Staff Directory tab.' };
     }
     const staffSummary = contextData.team.map((m, i) => `${i + 1}. **${m.name}** (${m.designation || m.role}) ${m.phone ? `• 📞 ${m.phone}` : ''}`).join('\n');
     return {
-      replyText: `Aapke office me ye **${contextData.team.length} team members** registered hain:\n\n${staffSummary}`
+      replyText: `Here are the **${contextData.team.length} team members** registered in your office:\n\n${staffSummary}`
     };
   }
 
   // K. Billing & Balance Fees
   if (lower.includes('extra work') || lower.includes('billing') || lower.includes('fee') || lower.includes('balance') || lower.includes('fees') || lower.includes('paisa')) {
     if (contextData.extraWork.length === 0) {
-      return { replyText: 'Abhi tak koi Extra Work ya Ad-hoc billing record nahi kiya gaya hai. Aap "CloudWave ka extra work provisional balance sheet fee ₹10,000 jod do" bolkar naya billing assignment create kar sakte hain.' };
+      return { replyText: 'No Extra Work or ad-hoc billing has been recorded yet. You can say "Add ₹10,000 provisional balance sheet fee for CloudWave" to create a new billing entry.' };
     }
     const totalAgreed = contextData.extraWork.reduce((s, e) => s + (e.agreedFee || 0), 0);
     const totalBal = contextData.extraWork.reduce((s, e) => s + (e.balanceDue || 0), 0);
@@ -1116,7 +1118,7 @@ Kya aap inka Turnover update karke compliance applicability auto-set karna chaht
 • Total Agreed Fees: **₹${totalAgreed.toLocaleString('en-IN')}**
 • Total Pending Balance Due: **₹${totalBal.toLocaleString('en-IN')}**
 
-Aap Extra Work Tracker tab me jakar client-wise invoice dekh sakte hain.`
+Open the Extra Work Tracker tab to view client-wise billing details.`
     };
   }
 
@@ -1125,18 +1127,18 @@ Aap Extra Work Tracker tab me jakar client-wise invoice dekh sakte hain.`
     if (lower.includes('194q')) {
       return {
         replyText: `⚖️ **Section 194Q (TDS on Purchase of Goods):**
-• **Applicability:** Agar buyer ka turnover pichhle financial year me **₹10 Crore** se zyada tha.
-• **Threshold:** Current FY me kisi resident seller se goods purchase value **₹50 Lakh** cross kare.
-• **TDS Rate:** **0.1%** (₹50 Lakh se upar wale amount par). Agar seller PAN na de to 5% under Sec 206AA.
-• **Note:** 194Q lagne par Section 206C(1H) TCS nahi lagta.`
+• **Applicability:** Applies when the buyer's turnover exceeded **₹10 Crore** in the previous financial year.
+• **Threshold:** Triggered when purchases of goods from a resident seller exceed **₹50 Lakh** in the current financial year.
+• **TDS Rate:** **0.1%** on the amount above ₹50 Lakh (5% under Sec 206AA if the seller does not provide PAN).
+• **Note:** Where Section 194Q applies, Section 206C(1H) TCS does not apply.`
       };
     }
     if (lower.includes('44ab')) {
       return {
         replyText: `⚖️ **Section 44AB (Tax Audit Limits for AY 2026-27):**
-• **Business (Normal):** ₹1 Crore turnover.
-• **Business (Digital Receipts & Payments >= 95%):** **₹10 Crore** limit.
-• **Professionals:** ₹50 Lakh (Presumptive 44ADA me ₹75 Lakh if 95%+ digital).
+• **Business (Standard):** ₹1 Crore turnover.
+• **Business (Digital Receipts & Payments ≥ 95%):** **₹10 Crore** limit.
+• **Professionals:** ₹50 Lakh (₹75 Lakh under Presumptive Sec 44ADA if 95%+ receipts are digital).
 • **Due Date:** 30th September of the Assessment Year.`
       };
     }
@@ -1145,22 +1147,22 @@ Aap Extra Work Tracker tab me jakar client-wise invoice dekh sakte hain.`
   // M. Thank you / Pleasantries
   if (lower.includes('thank') || lower.includes('dhanyawad') || lower.includes('shukriya') || lower.includes('great') || lower.includes('good job') || lower.includes('shabash')) {
     return {
-      replyText: `Aapka bahut-bahut shukriya! 🙏 Main hamesha aapke office management aur tax compliances ke liye yahan moujood hoon. Kuch aur help chahiye ho to batayein!`
+      replyText: `You're very welcome! ✨ I am always here to help with your office tasks and tax compliances. Let me know if you need anything else!`
     };
   }
 
   // N. Smart Human-like Contextual Fallback
   return {
-    replyText: `Main aapki baat samajh raha hoon!
+    replyText: `I understand your request!
 
-Aapne poocha: *"${q}"*
+You asked: *"${q}"*
 
-Main **TASK-VAANI Agentic AI** hoon. Main aapke natural prompts par direct app ke andar action leta hoon:
-• 📄 **GST/PAN PDF ya Bank Statement**: Niche 📎 se attach karein, main verify karke Document Vault me save kar dunga.
-• 📋 **Task Schedule**: "Apex Tools ka GSTR-3B task banao" ya "GST complete mark karo".
-• 💰 **Extra Billing**: "Client X ka balance sheet fee ₹10,000 jod do".
-• 🔍 **Client Info**: Kisi bhi client ka naam bolkar unka PAN, GSTIN ya pending tasks dekhein.
+I am **TASK-VAANI Agentic AI**. I can take direct actions inside the app from simple English commands:
+• 📄 **GST/PAN PDF or Bank Statement**: Attach it using 📎 below, and I will extract the details and save it to the Document Vault.
+• 📋 **Task Scheduling**: *"Create GSTR-3B task for Apex Tools"* or *"Mark GST done"*.
+• 💰 **Extra Billing**: *"Add ₹10,000 balance sheet fee for Client X"*.
+• 🔍 **Client Info**: Type any client's name to check their PAN, GSTIN, or pending tasks.
 
-Kripya batayein aapko kaunsa specific client ya task execute karwana hai?`
+Please tell me which client or task you would like me to handle!`
   };
 };
