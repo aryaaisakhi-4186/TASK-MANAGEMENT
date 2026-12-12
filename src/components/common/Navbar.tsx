@@ -1,20 +1,18 @@
 import React from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../context/ThemeContext';
-import { useNotification } from '../../context/NotificationContext';
 import { useTasks } from '../../context/TaskContext';
-import { Bell, ShieldCheck, Sun, Moon, LogOut, Sparkles, Scale, Coffee, Utensils, Play, Power, Flame, Cloud, Users, Rocket } from 'lucide-react';
-import { AnalogClock } from './AnalogClock';
+import { ShieldCheck, Sun, Moon, LogOut, Sparkles, Scale, Coffee, Utensils, Play, Power, Flame, Cloud, Users, Rocket, Smartphone } from 'lucide-react';
 
 export const Navbar: React.FC<{ 
   onOpenRoleModal: () => void; 
   onOpenFirebaseModal?: () => void;
   onOpenGuestLeads?: () => void;
   onOpenOnlineUpdate?: () => void;
-}> = ({ onOpenRoleModal, onOpenFirebaseModal, onOpenGuestLeads, onOpenOnlineUpdate }) => {
+  onOpenMobilePreview?: () => void;
+}> = ({ onOpenRoleModal, onOpenFirebaseModal, onOpenGuestLeads, onOpenOnlineUpdate, onOpenMobilePreview }) => {
   const { currentUser, currentRole, logout } = useAuth();
   const { theme, toggleTheme } = useTheme();
-  const { triggerMorningAlarm } = useNotification();
   const { 
     officeStatus, 
     officeLoginTime, 
@@ -132,18 +130,21 @@ export const Navbar: React.FC<{
           </div>
         )}
 
-        {/* Center Clock Widget */}
-        <div className="hidden 2xl:flex items-center gap-3 bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 px-3 py-1.5 rounded-2xl shadow-sm shrink-0">
-          <AnalogClock size={38} />
-          <div className="text-left">
-            <p className="text-[10px] font-bold text-amber-600 dark:text-amber-400 uppercase tracking-wider">Alarm 10:30 AM</p>
-            <p className="text-[11px] text-slate-600 dark:text-slate-300 font-medium">Daily Chime</p>
-          </div>
-        </div>
-
         {/* Right Action Icons & User Status */}
         <div className="flex items-center gap-1 sm:gap-2 shrink-0">
           
+          {/* Desktop Mobile Screen Preview Toggle */}
+          {onOpenMobilePreview && (
+            <button
+              onClick={onOpenMobilePreview}
+              title="Preview App in Mobile Phone Mode"
+              className="hidden md:flex p-2 sm:px-2.5 sm:py-2 rounded-xl bg-amber-500/15 dark:bg-amber-500/20 border border-amber-500/40 text-amber-800 dark:text-amber-300 hover:bg-amber-500 hover:text-slate-950 transition-all shadow-sm items-center gap-1.5 text-xs font-bold"
+            >
+              <Smartphone size={15} />
+              <span className="hidden lg:inline">Mobile Mode</span>
+            </button>
+          )}
+
           {/* 1-Click Update Online Button */}
           {onOpenOnlineUpdate && (
             <button
@@ -179,15 +180,6 @@ export const Navbar: React.FC<{
               <span className="hidden lg:inline">Cloud Sync</span>
             </button>
           )}
-
-          {/* Test 10:30 AM Alarm Chime */}
-          <button
-            onClick={triggerMorningAlarm}
-            title="Test 10:30 AM Statutory Alarm & Chime"
-            className="p-2 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-700/60 text-amber-600 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-slate-800 transition-all shadow-sm"
-          >
-            <Bell size={17} />
-          </button>
 
           {/* Theme Toggle */}
           <button

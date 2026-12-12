@@ -349,19 +349,6 @@ export const FirmSettingsModal: React.FC = () => {
             </div>
           </div>
 
-          <div className="flex items-center gap-2 py-1">
-            <input
-              type="checkbox"
-              id="soundChime"
-              checked={enableSound}
-              onChange={(e) => setEnableSound(e.target.checked)}
-              className="rounded border-slate-300 text-amber-500 focus:ring-amber-400"
-            />
-            <label htmlFor="soundChime" className="text-xs text-slate-700 dark:text-slate-300">
-              Enable Indian Temple / Meditative Harmonic Sound Chime on 10:30 AM Alarm
-            </label>
-          </div>
-
           <div className="flex items-center justify-end pt-4 border-t border-slate-200 dark:border-slate-800">
             <button
               type="submit"

@@ -11,7 +11,6 @@ import { RoleSelectorModal } from './components/auth/RoleSelectorModal';
 import { DashboardOverview } from './components/dashboard/DashboardOverview';
 import { TaskMatrixGrid } from './components/tasks/TaskMatrixGrid';
 import { TaskModal } from './components/tasks/TaskModal';
-import { AlarmModal1030 } from './components/tasks/AlarmModal1030';
 import { ClientMasterTable } from './components/clients/ClientMasterTable';
 import { ClientPortalView } from './components/clients/ClientPortalView';
 import { TeamMasterTable } from './components/team/TeamMasterTable';
@@ -27,6 +26,7 @@ import { TrialBanner } from './components/common/TrialBanner';
 import { GuestOnboardingModal } from './components/auth/GuestOnboardingModal';
 import { GuestLeadsModal } from './components/settings/GuestLeadsModal';
 import { OnlineUpdateModal } from './components/common/OnlineUpdateModal';
+import { MobilePreviewModal } from './components/common/MobilePreviewModal';
 import { TaskItem } from './types';
 import { Smartphone, Download } from 'lucide-react';
 import { usePWAInstall } from './hooks/usePWAInstall';
@@ -34,14 +34,14 @@ import { usePWAInstall } from './hooks/usePWAInstall';
 const MainPortal: React.FC = () => {
   const { currentRole, currentUser, logout, isAuthenticated } = useAuth();
   const { canDirectInstall, isInstalled, triggerInstall } = usePWAInstall();
+  const [isMobilePreviewOpen, setIsMobilePreviewOpen] = useState(false);
+
+  const isMobilePreviewMode =
+    typeof window !== 'undefined' &&
+    new URLSearchParams(window.location.search).get('preview') === 'mobile';
 
   if (!isAuthenticated || !currentUser) {
-    return (
-      <>
-        <HomePageLogin />
-        <AlarmModal1030 />
-      </>
-    );
+    return <HomePageLogin />;
   }
   const [activeTab, setActiveTab] = useState<string>(() => {
     return currentRole === 'CLIENT' ? 'client-portal' : 'dashboard';
@@ -80,6 +80,7 @@ const MainPortal: React.FC = () => {
         onOpenFirebaseModal={() => setIsFirebaseModalOpen(true)}
         onOpenGuestLeads={() => setIsGuestLeadsOpen(true)}
         onOpenOnlineUpdate={() => setIsOnlineUpdateOpen(true)}
+        onOpenMobilePreview={!isMobilePreviewMode ? () => setIsMobilePreviewOpen(true) : undefined}
       />
 
       {/* Guest 15-Day Free Demo Lifecycle Banner */}
@@ -205,7 +206,10 @@ const MainPortal: React.FC = () => {
         />
       )}
 
-      <AlarmModal1030 />
+      <MobilePreviewModal
+        isOpen={isMobilePreviewOpen}
+        onClose={() => setIsMobilePreviewOpen(false)}
+      />
 
     </div>
   );

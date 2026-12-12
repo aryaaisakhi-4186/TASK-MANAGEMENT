@@ -29,6 +29,7 @@ import {
 } from 'lucide-react';
 import { usePWAInstall } from '../../hooks/usePWAInstall';
 import { InstallPWAModal } from '../common/InstallPWAModal';
+import { MobilePreviewModal } from '../common/MobilePreviewModal';
 
 export const HomePageLogin: React.FC = () => {
   const { loginAsAdmin, loginAsTeam, loginAsClient, loginAsGuestWithMobile } = useAuth();
@@ -36,6 +37,11 @@ export const HomePageLogin: React.FC = () => {
   const { team, clients, settings } = useTasks();
   const { canDirectInstall, isInstalled, triggerInstall } = usePWAInstall();
   const [isInstallModalOpen, setIsInstallModalOpen] = useState(false);
+  const [isMobilePreviewOpen, setIsMobilePreviewOpen] = useState(false);
+
+  const isMobilePreviewMode =
+    typeof window !== 'undefined' &&
+    new URLSearchParams(window.location.search).get('preview') === 'mobile';
 
   const handleInstallAppClick = async () => {
     if (canDirectInstall) {
@@ -216,6 +222,17 @@ export const HomePageLogin: React.FC = () => {
         </div>
 
         <div className="flex items-center gap-2">
+          {!isMobilePreviewMode && (
+            <button
+              type="button"
+              onClick={() => setIsMobilePreviewOpen(true)}
+              className="hidden md:flex px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-900 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-xs font-bold items-center gap-1.5 transition-all shadow-sm"
+              title="Preview App in Mobile Mode"
+            >
+              <Smartphone size={14} className="text-amber-500" />
+              <span>Mobile Mode</span>
+            </button>
+          )}
           {!isInstalled && (
             <button
               type="button"
@@ -534,6 +551,11 @@ export const HomePageLogin: React.FC = () => {
       <InstallPWAModal
         isOpen={isInstallModalOpen}
         onClose={() => setIsInstallModalOpen(false)}
+      />
+
+      <MobilePreviewModal
+        isOpen={isMobilePreviewOpen}
+        onClose={() => setIsMobilePreviewOpen(false)}
       />
 
     </div>

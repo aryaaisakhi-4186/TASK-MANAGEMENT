@@ -6,7 +6,6 @@ import { IndianGreeting } from '../common/IndianGreeting';
 import { QuickMetrics } from './QuickMetrics';
 import { TodayTomorrowFocus } from './TodayTomorrowFocus';
 import { MetricReportModal, MetricReportType } from './MetricReportModal';
-import { AnalogClock } from '../common/AnalogClock';
 import { GlassCard } from '../common/GlassCard';
 import { Shield, Calendar, ArrowRight } from 'lucide-react';
 
@@ -86,25 +85,13 @@ export const DashboardOverview: React.FC<{
             <IndianGreeting userName={currentUser?.name && !currentUser.name.includes('ARYA ASSOCIATES') ? currentUser.name : (settings.adminName || 'RAVI KATARA')} />
           </div>
 
-          {/* Right Unified Clock & Live Date-Time Card */}
-          <div className="w-full lg:w-auto lg:min-w-[320px] bg-white/95 dark:bg-slate-950/85 p-3.5 sm:p-4 rounded-2xl sm:rounded-3xl border border-amber-400/50 shadow-md dark:shadow-2xl flex flex-col gap-2.5">
+          {/* Right Live Date-Time & Tax Year Card */}
+          <div className="w-full lg:w-auto lg:min-w-[300px] bg-white/95 dark:bg-slate-950/85 p-3.5 sm:p-4 rounded-2xl border border-amber-400/50 shadow-md dark:shadow-2xl flex flex-col gap-2.5">
             
-            {/* Top row: Analog Clock + Title */}
-            <div className="flex items-center gap-3.5">
-              <AnalogClock size={68} />
-              <div className="text-left flex-1">
-                <p className="text-xs font-serif font-bold text-amber-700 dark:text-amber-400 uppercase tracking-widest">TASK-VAANI CHRONO</p>
-                <p className="text-[11px] text-slate-500 dark:text-slate-400">Statutory 10:30 AM Chime</p>
-                <div className="mt-1 inline-flex items-center gap-1 text-[9px] bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 px-2 py-0.5 rounded font-mono text-emerald-700 dark:text-emerald-400 font-bold">
-                  ● Auto-Sync Active
-                </div>
-              </div>
-            </div>
-
-            {/* Single Row: Live Date & Time directly below Clock */}
-            <div className="flex items-center justify-between gap-2 pt-2 border-t border-slate-100 dark:border-slate-800/80 text-xs text-slate-700 dark:text-slate-300 font-medium">
+            {/* Live Date & Time */}
+            <div className="flex items-center justify-between gap-2 text-xs text-slate-700 dark:text-slate-300 font-medium">
               <div className="flex items-center gap-1.5">
-                <Calendar size={13} className="text-amber-500 shrink-0" />
+                <Calendar size={14} className="text-amber-500 shrink-0" />
                 <span className="font-semibold text-slate-900 dark:text-white">{formattedDate}</span>
               </div>
               <span className="font-mono text-amber-700 dark:text-amber-400 font-bold tracking-wide">
