@@ -22,6 +22,7 @@ export const Navbar: React.FC<{
     logoffOffice, 
     startLunchBreak, 
     endLunchBreak,
+    autoSetupNextCycleRecurringTasks,
     settings
   } = useTasks();
 
@@ -52,7 +53,7 @@ export const Navbar: React.FC<{
             <div className="flex items-center gap-1.5">
               <span className="text-sm sm:text-lg font-black tracking-wider text-slate-900 dark:text-white font-serif whitespace-nowrap">TASK-VAANI</span>
             </div>
-            <p className="text-[9px] sm:text-[10px] text-slate-500 dark:text-slate-400 tracking-wide font-medium whitespace-nowrap truncate">Statutory Compliance Hub</p>
+            <p className="hidden sm:block text-[10px] text-slate-500 dark:text-slate-400 tracking-wide font-medium whitespace-nowrap truncate">Statutory Compliance Hub</p>
           </div>
         </div>
 
@@ -133,6 +134,25 @@ export const Navbar: React.FC<{
         {/* Right Action Icons & User Status */}
         <div className="flex items-center gap-1 sm:gap-2 shrink-0">
           
+          {/* AI Next-Due Setup Button (Desktop & Mobile) */}
+          <button
+            type="button"
+            onClick={() => {
+              const count = autoSetupNextCycleRecurringTasks();
+              if (count > 0) {
+                alert(`🤖 CA CompliBot AI:\n${count} completed Repeated Compliance Task(s) have been automatically set to PENDING for their Next Due Date!`);
+              } else {
+                alert('🤖 CA CompliBot AI:\nAll Repeated Compliance Tasks are already active for their current Due Date. Whenever a Repeated task is marked DONE, AI will automatically set it up for the next due date!');
+              }
+            }}
+            title="CA CompliBot AI: Auto-setup completed Repeated tasks for their Next Due Date"
+            className="px-2 sm:px-2.5 py-1.5 sm:py-2 rounded-xl bg-blue-600/15 hover:bg-blue-600 text-blue-700 dark:text-blue-300 hover:text-white border border-blue-500/30 text-[10px] sm:text-xs font-bold transition-all cursor-pointer shadow-sm flex items-center gap-1 whitespace-nowrap"
+          >
+            <span>🔁</span>
+            <span className="sm:hidden">AI Next-Due</span>
+            <span className="hidden sm:inline">AI Next-Due Setup</span>
+          </button>
+
           {/* Desktop Mobile Screen Preview Toggle */}
           {onOpenMobilePreview && (
             <button

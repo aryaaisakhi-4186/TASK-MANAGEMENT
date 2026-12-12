@@ -34,7 +34,7 @@ import { PDFService } from '../../services/pdfService';
 import { TaskSessionRemarkModal } from '../tasks/TaskSessionRemarkModal';
 
 export const TodayTomorrowFocus: React.FC<{ onOpenTaskModal: (task: TaskItem | 'NEW') => void }> = ({ onOpenTaskModal }) => {
-  const { tasks, clients, settings, updateTask, updateTaskStatus, addTask, rollTaskToNextDueDate, autoSetupNextCycleRecurringTasks } = useTasks();
+  const { tasks, clients, settings, updateTask, updateTaskStatus, addTask, rollTaskToNextDueDate } = useTasks();
   const { currentRole, currentUser } = useAuth();
   
   const [activeFilter, setActiveFilter] = useState<'ALL' | 'CRITICAL' | 'PENDING' | 'IN_PROGRESS'>('ALL');
@@ -390,22 +390,6 @@ export const TodayTomorrowFocus: React.FC<{ onOpenTaskModal: (task: TaskItem | '
             <option value="YEARLY">Yearly (Repeated)</option>
             <option value="ONE_TIME">One-Time Only</option>
           </select>
-
-          <button
-            type="button"
-            onClick={() => {
-              const count = autoSetupNextCycleRecurringTasks();
-              if (count > 0) {
-                alert(`🤖 CA CompliBot AI:\n${count} completed Repeated Compliance Task(s) have been automatically set to PENDING for their Next Due Date!`);
-              } else {
-                alert('🤖 CA CompliBot AI:\nAll Repeated Compliance Tasks are already active for their current Due Date. Whenever a Repeated task is marked DONE, AI will automatically set it up for the next due date!');
-              }
-            }}
-            title="CA CompliBot AI: Auto-setup completed Repeated tasks for their Next Due Date"
-            className="px-2.5 py-1.5 rounded-xl bg-blue-600/15 hover:bg-blue-600 text-blue-700 dark:text-blue-300 hover:text-white border border-blue-500/30 text-[11px] font-bold transition-all cursor-pointer shadow-xs"
-          >
-            🔁 AI Next-Due Setup
-          </button>
 
           {/* Category Dropdown */}
           <select
