@@ -28,10 +28,12 @@ import { GuestOnboardingModal } from './components/auth/GuestOnboardingModal';
 import { GuestLeadsModal } from './components/settings/GuestLeadsModal';
 import { OnlineUpdateModal } from './components/common/OnlineUpdateModal';
 import { TaskItem } from './types';
-import { Smartphone } from 'lucide-react';
+import { Smartphone, Download } from 'lucide-react';
+import { usePWAInstall } from './hooks/usePWAInstall';
 
 const MainPortal: React.FC = () => {
   const { currentRole, currentUser, logout, isAuthenticated } = useAuth();
+  const { canDirectInstall, isInstalled, triggerInstall } = usePWAInstall();
 
   if (!isAuthenticated || !currentUser) {
     return (
@@ -83,19 +85,31 @@ const MainPortal: React.FC = () => {
       {/* Guest 15-Day Free Demo Lifecycle Banner */}
       <TrialBanner />
 
-      {/* Mobile Install Quick Banner on Phones */}
-      <div className="md:hidden bg-gradient-to-r from-amber-500 to-amber-600 text-slate-950 px-4 py-2 flex items-center justify-between text-xs font-bold shadow-sm">
-        <div className="flex items-center gap-2">
-          <Smartphone size={16} />
-          <span>Install TASK-VAANI on Phone</span>
+      {/* Mobile Install Quick Banner on Phones (hidden once installed) */}
+      {!isInstalled && (
+        <div className="md:hidden bg-gradient-to-r from-amber-500 to-amber-600 text-slate-950 px-3.5 py-2 flex items-center justify-between gap-2 text-xs font-bold shadow-sm">
+          <div className="flex items-center gap-2 min-w-0">
+            <Smartphone size={16} className="shrink-0" />
+            <span className="truncate">Install TASK-VAANI App on Phone</span>
+          </div>
+          <div className="flex items-center gap-1.5 shrink-0">
+            <button
+              onClick={async () => {
+                if (canDirectInstall) {
+                  const res = await triggerInstall();
+                  if (res === 'unavailable') setIsInstallModalOpen(true);
+                } else {
+                  setIsInstallModalOpen(true);
+                }
+              }}
+              className="px-2.5 py-1 rounded-lg bg-slate-950 text-white text-[11px] font-bold shadow flex items-center gap-1"
+            >
+              <Download size={12} />
+              <span>{canDirectInstall ? 'Install Now' : 'Install'}</span>
+            </button>
+          </div>
         </div>
-        <button
-          onClick={() => setIsInstallModalOpen(true)}
-          className="px-2.5 py-1 rounded-lg bg-slate-950 text-white text-[11px] font-bold shadow"
-        >
-          Open Guide
-        </button>
-      </div>
+      )}
 
       {/* Main Body */}
       <div className="flex-1 flex w-full max-w-full pb-24 md:pb-6 min-w-0">

@@ -24,13 +24,29 @@ import {
   Mail,
   MessageCircle,
   Eye,
-  EyeOff
+  EyeOff,
+  Download
 } from 'lucide-react';
+import { usePWAInstall } from '../../hooks/usePWAInstall';
+import { InstallPWAModal } from '../common/InstallPWAModal';
 
 export const HomePageLogin: React.FC = () => {
   const { loginAsAdmin, loginAsTeam, loginAsClient, loginAsGuestWithMobile } = useAuth();
   const { theme, toggleTheme, setTheme } = useTheme();
   const { team, clients, settings } = useTasks();
+  const { canDirectInstall, isInstalled, triggerInstall } = usePWAInstall();
+  const [isInstallModalOpen, setIsInstallModalOpen] = useState(false);
+
+  const handleInstallAppClick = async () => {
+    if (canDirectInstall) {
+      const res = await triggerInstall();
+      if (res === 'unavailable') {
+        setIsInstallModalOpen(true);
+      }
+    } else {
+      setIsInstallModalOpen(true);
+    }
+  };
 
   useEffect(() => {
     // Automatically switch to Day Light color mode on the login page as requested
@@ -199,7 +215,18 @@ export const HomePageLogin: React.FC = () => {
           </div>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2">
+          {!isInstalled && (
+            <button
+              type="button"
+              onClick={handleInstallAppClick}
+              className="px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-black flex items-center gap-1.5 shadow-sm shadow-amber-500/20 active:scale-95 transition-all"
+              title="Install TASK-VAANI Mobile App"
+            >
+              <Download size={14} />
+              <span>Install App</span>
+            </button>
+          )}
           <button
             onClick={toggleTheme}
             title="Toggle Light / Dark Theme"
@@ -338,6 +365,18 @@ export const HomePageLogin: React.FC = () => {
                   Guest Demo
                 </button>
               </div>
+
+              {/* Direct Mobile App Install Button */}
+              {!isInstalled && (
+                <button
+                  type="button"
+                  onClick={handleInstallAppClick}
+                  className="w-full py-2.5 px-4 rounded-2xl bg-slate-900 hover:bg-slate-800 dark:bg-amber-500/15 dark:hover:bg-amber-500/25 border border-slate-800 dark:border-amber-500/30 text-white dark:text-amber-300 font-bold text-xs flex items-center justify-center gap-2 shadow-sm active:scale-95 transition-all"
+                >
+                  <Smartphone size={15} className="text-amber-400" />
+                  <span>{canDirectInstall ? 'Install TASK-VAANI Mobile App (1-Tap)' : 'Install App on Phone (Home Screen)'}</span>
+                </button>
+              )}
 
             </form>
 
@@ -491,6 +530,11 @@ export const HomePageLogin: React.FC = () => {
 
         </div>
       </footer>
+
+      <InstallPWAModal
+        isOpen={isInstallModalOpen}
+        onClose={() => setIsInstallModalOpen(false)}
+      />
 
     </div>
   );

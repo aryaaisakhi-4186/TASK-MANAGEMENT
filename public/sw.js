@@ -1,17 +1,20 @@
-const CACHE_NAME = 'taskvaani-pwa-v3';
+const CACHE_NAME = 'taskvaani-pwa-v4';
 const ASSETS_TO_CACHE = [
-  '/',
-  '/index.html',
-  '/manifest.json',
-  '/icon-192.svg',
-  '/icon-512.svg'
+  './',
+  './index.html',
+  './manifest.json',
+  './icon-192.png',
+  './icon-512.png',
+  './icon-192-maskable.png',
+  './icon-512-maskable.png',
+  './apple-touch-icon.png'
 ];
 
 self.addEventListener('install', (e) => {
   self.skipWaiting();
   e.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => {
-      return cache.addAll(ASSETS_TO_CACHE);
+    caches.open(CACHE_NAME).then(async (cache) => {
+      await Promise.allSettled(ASSETS_TO_CACHE.map((url) => cache.add(url)));
     })
   );
 });
@@ -32,10 +35,30 @@ self.addEventListener('activate', (e) => {
 
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET') return;
+
+  const reqUrl = new URL(e.request.url);
+  if (reqUrl.origin !== self.location.origin) return;
+  if (reqUrl.pathname.includes('/api/') || reqUrl.pathname.endsWith('online-db.json')) {
+    return;
+  }
+
   e.respondWith(
-    fetch(e.request).catch(() => {
-      return caches.match(e.request);
-    })
+    fetch(e.request)
+      .then((networkRes) => {
+        if (networkRes && networkRes.status === 200 && networkRes.type === 'basic') {
+          const copy = networkRes.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(e.request, copy)).catch(() => {});
+        }
+        return networkRes;
+      })
+      .catch(async () => {
+        const cached = await caches.match(e.request);
+        if (cached) return cached;
+        if (e.request.mode === 'navigate') {
+          return caches.match('./index.html');
+        }
+        return Response.error();
+      })
   );
 });
 
@@ -52,14 +75,14 @@ function scheduleNext1030Alarm() {
     const delay = Math.max(1000, nextAlarm.getTime() - now.getTime());
     setTimeout(() => {
       if (self.registration && self.registration.showNotification) {
-        self.registration.showNotification('⏰ 10:30 AM Statutory Deadline Reminder', {
-          body: "Daily Compliance Alert: Statutory due dates & priority client tasks require attention today.",
-          icon: '/icon-192.svg',
-          badge: '/icon-192.svg',
+        self.registration.showNotification('10:30 AM Statutory Deadline Reminder', {
+          body: 'Daily Compliance Alert: Statutory due dates & priority client tasks require attention today.',
+          icon: './icon-192.png',
+          badge: './icon-192.png',
           vibrate: [300, 100, 300, 100, 300],
           tag: 'statutory-1030-alarm',
           requireInteraction: true,
-          data: { url: '/' }
+          data: { url: './' }
         });
       }
       scheduleNext1030Alarm();
@@ -72,6 +95,7 @@ function scheduleNext1030Alarm() {
 // When user clicks the background notification, open or focus the app
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
+  const targetUrl = (self.registration && self.registration.scope) || './';
   event.waitUntil(
     clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientList) => {
       for (const client of clientList) {
@@ -80,7 +104,7 @@ self.addEventListener('notificationclick', (event) => {
         }
       }
       if (clients.openWindow) {
-        return clients.openWindow('/');
+        return clients.openWindow(targetUrl);
       }
     })
   );
