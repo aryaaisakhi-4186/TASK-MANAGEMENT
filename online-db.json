@@ -17,14 +17,14 @@
       "complianceApplicability": {
         "AUDIT": false,
         "GST": true,
-        "GSTR9": false,
-        "GSTR9C": false,
+        "GSTR_9": false,
+        "GSTR_9C": false,
         "TDS": true,
         "ITR": true,
         "VAT": false,
-        "EINVOICE": false,
+        "E_INVOICE": false,
         "RCM": false,
-        "RULE86B": false
+        "RULE_86B": false
       },
       "gstin": "23AAJPN9957E1ZD",
       "tan": "BPLR04751F",
@@ -54,14 +54,14 @@
       "complianceApplicability": {
         "AUDIT": false,
         "GST": true,
-        "GSTR9": false,
-        "GSTR9C": false,
+        "GSTR_9": false,
+        "GSTR_9C": false,
         "TDS": false,
         "ITR": true,
         "VAT": false,
-        "EINVOICE": false,
+        "E_INVOICE": false,
         "RCM": false,
-        "RULE86B": false
+        "RULE_86B": false
       },
       "gstin": "23ADXPN8151F1Z7",
       "employeeName": "Rakesh Namdeo",
@@ -90,14 +90,14 @@
       "complianceApplicability": {
         "AUDIT": false,
         "GST": true,
-        "GSTR9": false,
-        "GSTR9C": false,
+        "GSTR_9": false,
+        "GSTR_9C": false,
         "TDS": true,
         "ITR": true,
         "VAT": false,
-        "EINVOICE": false,
+        "E_INVOICE": false,
         "RCM": false,
-        "RULE86B": false
+        "RULE_86B": false
       },
       "gstin": "23AADFB5406E1Z4",
       "tan": "BPLB02690C",
@@ -126,14 +126,14 @@
       "complianceApplicability": {
         "AUDIT": false,
         "GST": true,
-        "GSTR9": false,
-        "GSTR9C": false,
+        "GSTR_9": false,
+        "GSTR_9C": false,
         "TDS": true,
         "ITR": true,
         "VAT": false,
-        "EINVOICE": false,
+        "E_INVOICE": false,
         "RCM": false,
-        "RULE86B": false
+        "RULE_86B": false
       },
       "gstin": "23AAIFM0486E1ZI",
       "tan": "JBPM02987F",
@@ -162,14 +162,14 @@
       "complianceApplicability": {
         "AUDIT": false,
         "GST": true,
-        "GSTR9": false,
-        "GSTR9C": false,
+        "GSTR_9": false,
+        "GSTR_9C": false,
         "TDS": true,
         "ITR": true,
         "VAT": false,
-        "EINVOICE": false,
+        "E_INVOICE": false,
         "RCM": false,
-        "RULE86B": false
+        "RULE_86B": false
       },
       "gstin": "23AAMFC0655R1Z2",
       "tan": "BPLC04468C",
@@ -198,14 +198,14 @@
       "complianceApplicability": {
         "AUDIT": false,
         "GST": true,
-        "GSTR9": false,
-        "GSTR9C": false,
+        "GSTR_9": false,
+        "GSTR_9C": false,
         "TDS": false,
         "ITR": true,
         "VAT": false,
-        "EINVOICE": false,
+        "E_INVOICE": false,
         "RCM": false,
-        "RULE86B": false
+        "RULE_86B": false
       },
       "gstin": "23AFIPR5851F1ZD",
       "employeeName": "IRFAN",
@@ -231,14 +231,14 @@
       "complianceApplicability": {
         "AUDIT": false,
         "GST": true,
-        "GSTR9": false,
-        "GSTR9C": false,
+        "GSTR_9": false,
+        "GSTR_9C": false,
         "TDS": true,
         "ITR": true,
         "VAT": false,
-        "EINVOICE": false,
+        "E_INVOICE": false,
         "RCM": false,
-        "RULE86B": false
+        "RULE_86B": false
       },
       "gstin": "23AFIPR5908R1ZQ",
       "tan": "BPLN01439E",
@@ -266,14 +266,14 @@
       "complianceApplicability": {
         "AUDIT": false,
         "GST": true,
-        "GSTR9": false,
-        "GSTR9C": false,
+        "GSTR_9": false,
+        "GSTR_9C": false,
         "TDS": true,
         "ITR": true,
         "VAT": false,
-        "EINVOICE": false,
+        "E_INVOICE": false,
         "RCM": false,
-        "RULE86B": false
+        "RULE_86B": false
       },
       "gstin": "23AANHV7893K1Z6",
       "tan": "RTKV11281E",
@@ -300,14 +300,14 @@
       "complianceApplicability": {
         "AUDIT": false,
         "GST": true,
-        "GSTR9": false,
-        "GSTR9C": false,
+        "GSTR_9": false,
+        "GSTR_9C": false,
         "TDS": false,
         "ITR": true,
         "VAT": false,
-        "EINVOICE": false,
+        "E_INVOICE": false,
         "RCM": false,
-        "RULE86B": false
+        "RULE_86B": false
       },
       "gstin": "23AJUPR9282N1Z2",
       "employeeName": "IRFAN",
@@ -336,14 +336,14 @@
       "complianceApplicability": {
         "AUDIT": false,
         "GST": true,
-        "GSTR9": false,
-        "GSTR9C": false,
+        "GSTR_9": false,
+        "GSTR_9C": false,
         "TDS": false,
         "ITR": true,
         "VAT": false,
-        "EINVOICE": false,
+        "E_INVOICE": false,
         "RCM": false,
-        "RULE86B": false
+        "RULE_86B": false
       },
       "gstin": "23AYNPS9752J1ZN",
       "employeeName": "DHRUV",
@@ -371,14 +371,14 @@
       "complianceApplicability": {
         "AUDIT": false,
         "GST": true,
-        "GSTR9": false,
-        "GSTR9C": false,
+        "GSTR_9": false,
+        "GSTR_9C": false,
         "TDS": false,
         "ITR": true,
         "VAT": false,
-        "EINVOICE": false,
+        "E_INVOICE": false,
         "RCM": false,
-        "RULE86B": false
+        "RULE_86B": false
       },
       "gstin": "23AXAPS1336G1ZT",
       "employeeName": "DHRUV",
@@ -406,14 +406,14 @@
       "complianceApplicability": {
         "AUDIT": false,
         "GST": true,
-        "GSTR9": false,
-        "GSTR9C": false,
+        "GSTR_9": false,
+        "GSTR_9C": false,
         "TDS": false,
         "ITR": true,
         "VAT": false,
-        "EINVOICE": false,
+        "E_INVOICE": false,
         "RCM": false,
-        "RULE86B": false
+        "RULE_86B": false
       },
       "gstin": "23AAMPN3472D1ZU",
       "employeeName": "UDAY NAMDEO",
@@ -442,14 +442,14 @@
       "complianceApplicability": {
         "AUDIT": false,
         "GST": true,
-        "GSTR9": false,
-        "GSTR9C": false,
+        "GSTR_9": false,
+        "GSTR_9C": false,
         "TDS": false,
         "ITR": true,
         "VAT": false,
-        "EINVOICE": false,
+        "E_INVOICE": false,
         "RCM": false,
-        "RULE86B": false
+        "RULE_86B": false
       },
       "gstin": "23ADKPN1801B1Z9",
       "employeeName": "UDAY NAMDEO",
@@ -478,14 +478,14 @@
       "complianceApplicability": {
         "AUDIT": false,
         "GST": true,
-        "GSTR9": false,
-        "GSTR9C": false,
+        "GSTR_9": false,
+        "GSTR_9C": false,
         "TDS": false,
         "ITR": true,
         "VAT": false,
-        "EINVOICE": false,
+        "E_INVOICE": false,
         "RCM": false,
-        "RULE86B": false
+        "RULE_86B": false
       },
       "gstin": "23ADCPA5583D1Z3",
       "employeeName": "YASHKANT",
@@ -514,14 +514,14 @@
       "complianceApplicability": {
         "AUDIT": false,
         "GST": true,
-        "GSTR9": false,
-        "GSTR9C": false,
+        "GSTR_9": false,
+        "GSTR_9C": false,
         "TDS": false,
         "ITR": true,
         "VAT": false,
-        "EINVOICE": false,
+        "E_INVOICE": false,
         "RCM": false,
-        "RULE86B": false
+        "RULE_86B": false
       },
       "gstin": "23BGAPA3274K1ZR",
       "employeeName": "ANKIT ASATI",
@@ -549,14 +549,14 @@
       "complianceApplicability": {
         "AUDIT": false,
         "GST": true,
-        "GSTR9": false,
-        "GSTR9C": false,
+        "GSTR_9": false,
+        "GSTR_9C": false,
         "TDS": false,
         "ITR": true,
         "VAT": false,
-        "EINVOICE": false,
+        "E_INVOICE": false,
         "RCM": false,
-        "RULE86B": false
+        "RULE_86B": false
       },
       "gstin": "23ADMPS7859Q1ZD",
       "employeeName": "RAJENDRA",
@@ -585,14 +585,14 @@
       "complianceApplicability": {
         "AUDIT": false,
         "GST": true,
-        "GSTR9": false,
-        "GSTR9C": false,
+        "GSTR_9": false,
+        "GSTR_9C": false,
         "TDS": true,
         "ITR": true,
         "VAT": false,
-        "EINVOICE": false,
+        "E_INVOICE": false,
         "RCM": false,
-        "RULE86B": false
+        "RULE_86B": false
       },
       "gstin": "23ARVPS1860Q1ZU",
       "tan": "JBPR04884F",
@@ -622,14 +622,14 @@
       "complianceApplicability": {
         "AUDIT": false,
         "GST": true,
-        "GSTR9": false,
-        "GSTR9C": false,
+        "GSTR_9": false,
+        "GSTR_9C": false,
         "TDS": true,
         "ITR": true,
         "VAT": false,
-        "EINVOICE": false,
+        "E_INVOICE": false,
         "RCM": false,
-        "RULE86B": false
+        "RULE_86B": false
       },
       "gstin": "23AATPJ4305N1ZG",
       "tan": "JBPG01582A",
@@ -659,14 +659,14 @@
       "complianceApplicability": {
         "AUDIT": false,
         "GST": true,
-        "GSTR9": false,
-        "GSTR9C": false,
+        "GSTR_9": false,
+        "GSTR_9C": false,
         "TDS": false,
         "ITR": true,
         "VAT": false,
-        "EINVOICE": false,
+        "E_INVOICE": false,
         "RCM": false,
-        "RULE86B": false
+        "RULE_86B": false
       },
       "gstin": "23ALWPK7646R1Z4",
       "employeeName": "AKHILESH",
@@ -694,14 +694,14 @@
       "complianceApplicability": {
         "AUDIT": false,
         "GST": true,
-        "GSTR9": false,
-        "GSTR9C": false,
+        "GSTR_9": false,
+        "GSTR_9C": false,
         "TDS": false,
         "ITR": true,
         "VAT": false,
-        "EINVOICE": false,
+        "E_INVOICE": false,
         "RCM": false,
-        "RULE86B": false
+        "RULE_86B": false
       },
       "gstin": "23AOAPK8854J1ZR",
       "employeeName": "RAJENDRA",
@@ -729,14 +729,14 @@
       "complianceApplicability": {
         "AUDIT": false,
         "GST": true,
-        "GSTR9": false,
-        "GSTR9C": false,
+        "GSTR_9": false,
+        "GSTR_9C": false,
         "TDS": false,
         "ITR": true,
         "VAT": false,
-        "EINVOICE": false,
+        "E_INVOICE": false,
         "RCM": false,
-        "RULE86B": false
+        "RULE_86B": false
       },
       "employeeName": "CHOTE MIYAN",
       "employeePhone": "8359053570",
@@ -765,14 +765,14 @@
       "complianceApplicability": {
         "AUDIT": false,
         "GST": true,
-        "GSTR9": false,
-        "GSTR9C": false,
+        "GSTR_9": false,
+        "GSTR_9C": false,
         "TDS": false,
         "ITR": true,
         "VAT": false,
-        "EINVOICE": false,
+        "E_INVOICE": false,
         "RCM": false,
-        "RULE86B": false
+        "RULE_86B": false
       },
       "gstin": "23BVYPJ1495A1ZH",
       "employeeName": "RAHUL",
@@ -801,14 +801,14 @@
       "complianceApplicability": {
         "AUDIT": false,
         "GST": true,
-        "GSTR9": false,
-        "GSTR9C": false,
+        "GSTR_9": false,
+        "GSTR_9C": false,
         "TDS": false,
         "ITR": true,
         "VAT": false,
-        "EINVOICE": false,
+        "E_INVOICE": false,
         "RCM": false,
-        "RULE86B": false
+        "RULE_86B": false
       },
       "gstin": "23AGXPA6562G1Z9",
       "employeeName": "ARYAN",
@@ -837,14 +837,14 @@
       "complianceApplicability": {
         "AUDIT": false,
         "GST": true,
-        "GSTR9": false,
-        "GSTR9C": false,
+        "GSTR_9": false,
+        "GSTR_9C": false,
         "TDS": false,
         "ITR": true,
         "VAT": false,
-        "EINVOICE": false,
+        "E_INVOICE": false,
         "RCM": false,
-        "RULE86B": false
+        "RULE_86B": false
       },
       "gstin": "23AKQPA4123Q1Z1",
       "employeeName": "ARYAN",
@@ -873,14 +873,14 @@
       "complianceApplicability": {
         "AUDIT": false,
         "GST": true,
-        "GSTR9": false,
-        "GSTR9C": false,
+        "GSTR_9": false,
+        "GSTR_9C": false,
         "TDS": false,
         "ITR": true,
         "VAT": false,
-        "EINVOICE": false,
+        "E_INVOICE": false,
         "RCM": false,
-        "RULE86B": false
+        "RULE_86B": false
       },
       "gstin": "23ENHPA0969N1ZS",
       "employeeName": "ARYAN",
@@ -909,14 +909,14 @@
       "complianceApplicability": {
         "AUDIT": false,
         "GST": true,
-        "GSTR9": false,
-        "GSTR9C": false,
+        "GSTR_9": false,
+        "GSTR_9C": false,
         "TDS": true,
         "ITR": true,
         "VAT": false,
-        "EINVOICE": false,
+        "E_INVOICE": false,
         "RCM": false,
-        "RULE86B": false
+        "RULE_86B": false
       },
       "gstin": "23AGXPA6563H1Z6",
       "tan": "BPLS33309D",
@@ -946,14 +946,14 @@
       "complianceApplicability": {
         "AUDIT": false,
         "GST": true,
-        "GSTR9": false,
-        "GSTR9C": false,
+        "GSTR_9": false,
+        "GSTR_9C": false,
         "TDS": false,
         "ITR": true,
         "VAT": false,
-        "EINVOICE": false,
+        "E_INVOICE": false,
         "RCM": false,
-        "RULE86B": false
+        "RULE_86B": false
       },
       "gstin": "23BEDPA4868J1ZK",
       "employeeName": "VIJAY",
@@ -982,14 +982,14 @@
       "complianceApplicability": {
         "AUDIT": false,
         "GST": true,
-        "GSTR9": false,
-        "GSTR9C": false,
+        "GSTR_9": false,
+        "GSTR_9C": false,
         "TDS": true,
         "ITR": true,
         "VAT": false,
-        "EINVOICE": false,
+        "E_INVOICE": false,
         "RCM": false,
-        "RULE86B": false
+        "RULE_86B": false
       },
       "gstin": "23ACWPN3083A1ZN",
       "tan": "JBPR03771F",
@@ -1019,14 +1019,14 @@
       "complianceApplicability": {
         "AUDIT": false,
         "GST": true,
-        "GSTR9": false,
-        "GSTR9C": false,
+        "GSTR_9": false,
+        "GSTR_9C": false,
         "TDS": false,
         "ITR": true,
         "VAT": false,
-        "EINVOICE": false,
+        "E_INVOICE": false,
         "RCM": false,
-        "RULE86B": false
+        "RULE_86B": false
       },
       "gstin": "23AHCPN2665H1ZH",
       "employeeName": "BOBBY",
@@ -1055,14 +1055,14 @@
       "complianceApplicability": {
         "AUDIT": false,
         "GST": true,
-        "GSTR9": false,
-        "GSTR9C": false,
+        "GSTR_9": false,
+        "GSTR_9C": false,
         "TDS": false,
         "ITR": true,
         "VAT": false,
-        "EINVOICE": false,
+        "E_INVOICE": false,
         "RCM": false,
-        "RULE86B": false
+        "RULE_86B": false
       },
       "gstin": "23AAZFK5511B1ZH",
       "employeeName": "BOBBY",
@@ -1090,14 +1090,14 @@
       "complianceApplicability": {
         "AUDIT": false,
         "GST": true,
-        "GSTR9": false,
-        "GSTR9C": false,
+        "GSTR_9": false,
+        "GSTR_9C": false,
         "TDS": false,
         "ITR": true,
         "VAT": false,
-        "EINVOICE": false,
+        "E_INVOICE": false,
         "RCM": false,
-        "RULE86B": false
+        "RULE_86B": false
       },
       "gstin": "23ACWPN3081C1ZL",
       "employeeName": "BOBBY",
@@ -1126,14 +1126,14 @@
       "complianceApplicability": {
         "AUDIT": false,
         "GST": true,
-        "GSTR9": false,
-        "GSTR9C": false,
+        "GSTR_9": false,
+        "GSTR_9C": false,
         "TDS": true,
         "ITR": true,
         "VAT": true,
-        "EINVOICE": false,
+        "E_INVOICE": false,
         "RCM": false,
-        "RULE86B": false
+        "RULE_86B": false
       },
       "gstin": "23ABAFK0068P1Z9",
       "tan": "BPLK08775E",
@@ -1163,14 +1163,14 @@
       "complianceApplicability": {
         "AUDIT": false,
         "GST": true,
-        "GSTR9": false,
-        "GSTR9C": false,
+        "GSTR_9": false,
+        "GSTR_9C": false,
         "TDS": false,
         "ITR": true,
         "VAT": false,
-        "EINVOICE": false,
+        "E_INVOICE": false,
         "RCM": false,
-        "RULE86B": false
+        "RULE_86B": false
       },
       "gstin": "23AABTM5584C1ZR",
       "employeeName": "BOBBY",
@@ -1198,14 +1198,14 @@
       "complianceApplicability": {
         "AUDIT": false,
         "GST": true,
-        "GSTR9": false,
-        "GSTR9C": false,
+        "GSTR_9": false,
+        "GSTR_9C": false,
         "TDS": false,
         "ITR": true,
         "VAT": false,
-        "EINVOICE": false,
+        "E_INVOICE": false,
         "RCM": false,
-        "RULE86B": false
+        "RULE_86B": false
       },
       "gstin": "23AAATR9820R1ZX",
       "employeeName": "BOBBY",
@@ -1233,14 +1233,14 @@
       "complianceApplicability": {
         "AUDIT": false,
         "GST": true,
-        "GSTR9": false,
-        "GSTR9C": false,
+        "GSTR_9": false,
+        "GSTR_9C": false,
         "TDS": false,
         "ITR": true,
         "VAT": false,
-        "EINVOICE": false,
+        "E_INVOICE": false,
         "RCM": false,
-        "RULE86B": false
+        "RULE_86B": false
       },
       "gstin": "23ASYPN2734N1Z1",
       "employeeName": "SUBHASH",
@@ -1267,14 +1267,14 @@
       "complianceApplicability": {
         "AUDIT": false,
         "GST": true,
-        "GSTR9": false,
-        "GSTR9C": false,
+        "GSTR_9": false,
+        "GSTR_9C": false,
         "TDS": false,
         "ITR": true,
         "VAT": false,
-        "EINVOICE": false,
+        "E_INVOICE": false,
         "RCM": false,
-        "RULE86B": false
+        "RULE_86B": false
       },
       "gstin": "23AAZPG8471E1ZD",
       "employeeName": "ANSHUL",
@@ -1302,14 +1302,14 @@
       "complianceApplicability": {
         "AUDIT": false,
         "GST": true,
-        "GSTR9": false,
-        "GSTR9C": false,
+        "GSTR_9": false,
+        "GSTR_9C": false,
         "TDS": false,
         "ITR": true,
         "VAT": false,
-        "EINVOICE": false,
+        "E_INVOICE": false,
         "RCM": false,
-        "RULE86B": false
+        "RULE_86B": false
       },
       "gstin": "23AEEPG3505L1ZU",
       "employeeName": "ANSHUL",
@@ -1337,14 +1337,14 @@
       "complianceApplicability": {
         "AUDIT": false,
         "GST": true,
-        "GSTR9": false,
-        "GSTR9C": false,
+        "GSTR_9": false,
+        "GSTR_9C": false,
         "TDS": false,
         "ITR": true,
         "VAT": false,
-        "EINVOICE": false,
+        "E_INVOICE": false,
         "RCM": false,
-        "RULE86B": false
+        "RULE_86B": false
       },
       "gstin": "23AAZPG8472H1Z6",
       "employeeName": "ANKIT GUPTA",
@@ -1370,14 +1370,14 @@
       "complianceApplicability": {
         "AUDIT": false,
         "GST": true,
-        "GSTR9": false,
-        "GSTR9C": false,
+        "GSTR_9": false,
+        "GSTR_9C": false,
         "TDS": false,
         "ITR": true,
         "VAT": false,
-        "EINVOICE": false,
+        "E_INVOICE": false,
         "RCM": false,
-        "RULE86B": false
+        "RULE_86B": false
       },
       "gstin": "23AIZPG5456D1Z3",
       "employeeName": "ANKIT GUPTA",
@@ -1403,14 +1403,14 @@
       "complianceApplicability": {
         "AUDIT": false,
         "GST": true,
-        "GSTR9": false,
-        "GSTR9C": false,
+        "GSTR_9": false,
+        "GSTR_9C": false,
         "TDS": true,
         "ITR": true,
         "VAT": true,
-        "EINVOICE": false,
+        "E_INVOICE": false,
         "RCM": false,
-        "RULE86B": false
+        "RULE_86B": false
       },
       "gstin": "23AAFFN0267M1Z8",
       "tan": "BPLN01975B",
@@ -1440,14 +1440,14 @@
       "complianceApplicability": {
         "AUDIT": false,
         "GST": true,
-        "GSTR9": false,
-        "GSTR9C": false,
+        "GSTR_9": false,
+        "GSTR_9C": false,
         "TDS": false,
         "ITR": true,
         "VAT": true,
-        "EINVOICE": false,
+        "E_INVOICE": false,
         "RCM": false,
-        "RULE86B": false
+        "RULE_86B": false
       },
       "gstin": "23BPQPS6396F1Z8",
       "vatNumber": "23789254299",
@@ -1477,14 +1477,14 @@
       "complianceApplicability": {
         "AUDIT": false,
         "GST": true,
-        "GSTR9": false,
-        "GSTR9C": false,
+        "GSTR_9": false,
+        "GSTR_9C": false,
         "TDS": false,
         "ITR": true,
         "VAT": false,
-        "EINVOICE": false,
+        "E_INVOICE": false,
         "RCM": false,
-        "RULE86B": false
+        "RULE_86B": false
       },
       "gstin": "23AERPA8188G1Z9",
       "employeeName": "MOHIT",
@@ -1513,14 +1513,14 @@
       "complianceApplicability": {
         "AUDIT": false,
         "GST": true,
-        "GSTR9": false,
-        "GSTR9C": false,
+        "GSTR_9": false,
+        "GSTR_9C": false,
         "TDS": true,
         "ITR": true,
         "VAT": false,
-        "EINVOICE": false,
+        "E_INVOICE": false,
         "RCM": false,
-        "RULE86B": false
+        "RULE_86B": false
       },
       "gstin": "23AGJPA8216D1ZY",
       "tan": "BPLJ05150F",
@@ -1550,14 +1550,14 @@
       "complianceApplicability": {
         "AUDIT": false,
         "GST": true,
-        "GSTR9": false,
-        "GSTR9C": false,
+        "GSTR_9": false,
+        "GSTR_9C": false,
         "TDS": false,
         "ITR": true,
         "VAT": false,
-        "EINVOICE": false,
+        "E_INVOICE": false,
         "RCM": false,
-        "RULE86B": false
+        "RULE_86B": false
       },
       "gstin": "23AZXPA4923C1ZL",
       "employeeName": "MOHIT",
@@ -1585,14 +1585,14 @@
       "complianceApplicability": {
         "AUDIT": false,
         "GST": true,
-        "GSTR9": false,
-        "GSTR9C": false,
+        "GSTR_9": false,
+        "GSTR_9C": false,
         "TDS": true,
         "ITR": true,
         "VAT": true,
-        "EINVOICE": false,
+        "E_INVOICE": false,
         "RCM": false,
-        "RULE86B": false
+        "RULE_86B": false
       },
       "gstin": "23AGNPG7827Q2ZP",
       "tan": "BPLS09945F",
@@ -1623,14 +1623,14 @@
       "complianceApplicability": {
         "AUDIT": false,
         "GST": true,
-        "GSTR9": false,
-        "GSTR9C": false,
+        "GSTR_9": false,
+        "GSTR_9C": false,
         "TDS": true,
         "ITR": true,
         "VAT": false,
-        "EINVOICE": false,
+        "E_INVOICE": false,
         "RCM": false,
-        "RULE86B": false
+        "RULE_86B": false
       },
       "gstin": "23AGNPG8318A1ZR",
       "tan": "BPLD03258D",
@@ -1660,14 +1660,14 @@
       "complianceApplicability": {
         "AUDIT": false,
         "GST": true,
-        "GSTR9": false,
-        "GSTR9C": false,
+        "GSTR_9": false,
+        "GSTR_9C": false,
         "TDS": true,
         "ITR": true,
         "VAT": false,
-        "EINVOICE": false,
+        "E_INVOICE": false,
         "RCM": false,
-        "RULE86B": false
+        "RULE_86B": false
       },
       "gstin": "23BBAPG9474L1ZF",
       "tan": "BPLA07473E",
@@ -1697,14 +1697,14 @@
       "complianceApplicability": {
         "AUDIT": false,
         "GST": true,
-        "GSTR9": false,
-        "GSTR9C": false,
+        "GSTR_9": false,
+        "GSTR_9C": false,
         "TDS": false,
         "ITR": true,
         "VAT": false,
-        "EINVOICE": false,
+        "E_INVOICE": false,
         "RCM": false,
-        "RULE86B": false
+        "RULE_86B": false
       },
       "gstin": "23AAXHS9062D1ZP",
       "employeeName": "RAVI",
@@ -1732,14 +1732,14 @@
       "complianceApplicability": {
         "AUDIT": false,
         "GST": true,
-        "GSTR9": false,
-        "GSTR9C": false,
+        "GSTR_9": false,
+        "GSTR_9C": false,
         "TDS": false,
         "ITR": true,
         "VAT": false,
-        "EINVOICE": false,
+        "E_INVOICE": false,
         "RCM": false,
-        "RULE86B": false
+        "RULE_86B": false
       },
       "gstin": "23AKGPR0686P2ZJ",
       "employeeName": "PAWAN",
@@ -1767,14 +1767,14 @@
       "complianceApplicability": {
         "AUDIT": false,
         "GST": true,
-        "GSTR9": false,
-        "GSTR9C": false,
+        "GSTR_9": false,
+        "GSTR_9C": false,
         "TDS": false,
         "ITR": true,
         "VAT": false,
-        "EINVOICE": false,
+        "E_INVOICE": false,
         "RCM": false,
-        "RULE86B": false
+        "RULE_86B": false
       },
       "gstin": "23AMQPJ4727M1ZM",
       "employeeName": "SHAILENDRA",
@@ -1803,14 +1803,14 @@
       "complianceApplicability": {
         "AUDIT": false,
         "GST": true,
-        "GSTR9": false,
-        "GSTR9C": false,
+        "GSTR_9": false,
+        "GSTR_9C": false,
         "TDS": false,
         "ITR": true,
         "VAT": false,
-        "EINVOICE": false,
+        "E_INVOICE": false,
         "RCM": false,
-        "RULE86B": false
+        "RULE_86B": false
       },
       "gstin": "23AFFPJ1863A1Z2",
       "employeeName": "SHAILENDRA",
@@ -1839,14 +1839,14 @@
       "complianceApplicability": {
         "AUDIT": false,
         "GST": true,
-        "GSTR9": false,
-        "GSTR9C": false,
+        "GSTR_9": false,
+        "GSTR_9C": false,
         "TDS": false,
         "ITR": true,
         "VAT": false,
-        "EINVOICE": false,
+        "E_INVOICE": false,
         "RCM": false,
-        "RULE86B": false
+        "RULE_86B": false
       },
       "gstin": "23AKIPJ8106C1ZM",
       "employeeName": "DEVENDRA JAIN",
@@ -1875,14 +1875,14 @@
       "complianceApplicability": {
         "AUDIT": false,
         "GST": true,
-        "GSTR9": false,
-        "GSTR9C": false,
+        "GSTR_9": false,
+        "GSTR_9C": false,
         "TDS": true,
         "ITR": true,
         "VAT": false,
-        "EINVOICE": false,
+        "E_INVOICE": false,
         "RCM": false,
-        "RULE86B": false
+        "RULE_86B": false
       },
       "gstin": "23CMGPK9444J2ZQ",
       "tan": "BPLY00991E",
@@ -1910,14 +1910,14 @@
       "complianceApplicability": {
         "AUDIT": false,
         "GST": true,
-        "GSTR9": false,
-        "GSTR9C": false,
+        "GSTR_9": false,
+        "GSTR_9C": false,
         "TDS": false,
         "ITR": true,
         "VAT": false,
-        "EINVOICE": false,
+        "E_INVOICE": false,
         "RCM": false,
-        "RULE86B": false
+        "RULE_86B": false
       },
       "gstin": "23ARCPN5350K1ZT",
       "employeeName": "AASHIQ",
@@ -1944,14 +1944,14 @@
       "complianceApplicability": {
         "AUDIT": false,
         "GST": true,
-        "GSTR9": false,
-        "GSTR9C": false,
+        "GSTR_9": false,
+        "GSTR_9C": false,
         "TDS": false,
         "ITR": true,
         "VAT": false,
-        "EINVOICE": false,
+        "E_INVOICE": false,
         "RCM": false,
-        "RULE86B": false
+        "RULE_86B": false
       },
       "gstin": "23EYLPK1891J1Z1",
       "employeeName": "PAWAN",
@@ -1980,14 +1980,14 @@
       "complianceApplicability": {
         "AUDIT": false,
         "GST": true,
-        "GSTR9": false,
-        "GSTR9C": false,
+        "GSTR_9": false,
+        "GSTR_9C": false,
         "TDS": false,
         "ITR": true,
         "VAT": false,
-        "EINVOICE": false,
+        "E_INVOICE": false,
         "RCM": false,
-        "RULE86B": false
+        "RULE_86B": false
       },
       "gstin": "23AJYPP2578F1ZO",
       "employeeName": "VISHNU",
@@ -2016,14 +2016,14 @@
       "complianceApplicability": {
         "AUDIT": false,
         "GST": true,
-        "GSTR9": false,
-        "GSTR9C": false,
+        "GSTR_9": false,
+        "GSTR_9C": false,
         "TDS": true,
         "ITR": true,
         "VAT": false,
-        "EINVOICE": false,
+        "E_INVOICE": false,
         "RCM": false,
-        "RULE86B": false
+        "RULE_86B": false
       },
       "gstin": "23EEDPP1580K1ZD",
       "tan": "BPLA15322G",
@@ -2053,14 +2053,14 @@
       "complianceApplicability": {
         "AUDIT": false,
         "GST": true,
-        "GSTR9": false,
-        "GSTR9C": false,
+        "GSTR_9": false,
+        "GSTR_9C": false,
         "TDS": false,
         "ITR": true,
         "VAT": false,
-        "EINVOICE": false,
+        "E_INVOICE": false,
         "RCM": false,
-        "RULE86B": false
+        "RULE_86B": false
       },
       "gstin": "23ABLPP0414D1Z7",
       "employeeName": "ANAND",
@@ -2089,14 +2089,14 @@
       "complianceApplicability": {
         "AUDIT": false,
         "GST": true,
-        "GSTR9": false,
-        "GSTR9C": false,
+        "GSTR_9": false,
+        "GSTR_9C": false,
         "TDS": false,
         "ITR": true,
         "VAT": false,
-        "EINVOICE": false,
+        "E_INVOICE": false,
         "RCM": false,
-        "RULE86B": false
+        "RULE_86B": false
       },
       "gstin": "23AAYPJ5089L2ZV",
       "employeeName": "RAJEEV",
@@ -2125,14 +2125,14 @@
       "complianceApplicability": {
         "AUDIT": false,
         "GST": true,
-        "GSTR9": false,
-        "GSTR9C": false,
+        "GSTR_9": false,
+        "GSTR_9C": false,
         "TDS": false,
         "ITR": true,
         "VAT": false,
-        "EINVOICE": false,
+        "E_INVOICE": false,
         "RCM": false,
-        "RULE86B": false
+        "RULE_86B": false
       },
       "gstin": "23AGSPJ3050D1ZQ",
       "employeeName": "RAJEEV",
@@ -2161,14 +2161,14 @@
       "complianceApplicability": {
         "AUDIT": false,
         "GST": true,
-        "GSTR9": false,
-        "GSTR9C": false,
+        "GSTR_9": false,
+        "GSTR_9C": false,
         "TDS": false,
         "ITR": true,
         "VAT": false,
-        "EINVOICE": false,
+        "E_INVOICE": false,
         "RCM": false,
-        "RULE86B": false
+        "RULE_86B": false
       },
       "gstin": "23ACXPO6867A1Z7",
       "employeeName": "KABIR",
@@ -2197,14 +2197,14 @@
       "complianceApplicability": {
         "AUDIT": false,
         "GST": true,
-        "GSTR9": false,
-        "GSTR9C": false,
+        "GSTR_9": false,
+        "GSTR_9C": false,
         "TDS": false,
         "ITR": true,
         "VAT": false,
-        "EINVOICE": false,
+        "E_INVOICE": false,
         "RCM": false,
-        "RULE86B": false
+        "RULE_86B": false
       },
       "gstin": "23AGIPA7741A1Z1",
       "employeeName": "KABIR",
@@ -2233,14 +2233,14 @@
       "complianceApplicability": {
         "AUDIT": false,
         "GST": true,
-        "GSTR9": false,
-        "GSTR9C": false,
+        "GSTR_9": false,
+        "GSTR_9C": false,
         "TDS": false,
         "ITR": true,
         "VAT": false,
-        "EINVOICE": false,
+        "E_INVOICE": false,
         "RCM": false,
-        "RULE86B": false
+        "RULE_86B": false
       },
       "gstin": "23AGIPA7742D1ZU",
       "employeeName": "KABIR",
@@ -2269,14 +2269,14 @@
       "complianceApplicability": {
         "AUDIT": false,
         "GST": true,
-        "GSTR9": false,
-        "GSTR9C": false,
+        "GSTR_9": false,
+        "GSTR_9C": false,
         "TDS": false,
         "ITR": true,
         "VAT": false,
-        "EINVOICE": false,
+        "E_INVOICE": false,
         "RCM": false,
-        "RULE86B": false
+        "RULE_86B": false
       },
       "gstin": "23GZIPP9724H1ZW",
       "employeeName": "SUMIT",
@@ -2305,14 +2305,14 @@
       "complianceApplicability": {
         "AUDIT": false,
         "GST": true,
-        "GSTR9": false,
-        "GSTR9C": false,
+        "GSTR_9": false,
+        "GSTR_9C": false,
         "TDS": false,
         "ITR": true,
         "VAT": false,
-        "EINVOICE": false,
+        "E_INVOICE": false,
         "RCM": false,
-        "RULE86B": false
+        "RULE_86B": false
       },
       "gstin": "23DYFPR4251E1ZK",
       "employeeName": "KABIR",
@@ -2341,14 +2341,14 @@
       "complianceApplicability": {
         "AUDIT": false,
         "GST": true,
-        "GSTR9": false,
-        "GSTR9C": false,
+        "GSTR_9": false,
+        "GSTR_9C": false,
         "TDS": false,
         "ITR": true,
         "VAT": false,
-        "EINVOICE": false,
+        "E_INVOICE": false,
         "RCM": false,
-        "RULE86B": false
+        "RULE_86B": false
       },
       "gstin": "23ACFFS3939P1ZK",
       "employeeName": "CHOTE MIYAN",
@@ -2374,14 +2374,14 @@
       "complianceApplicability": {
         "AUDIT": false,
         "GST": true,
-        "GSTR9": false,
-        "GSTR9C": false,
+        "GSTR_9": false,
+        "GSTR_9C": false,
         "TDS": false,
         "ITR": true,
         "VAT": false,
-        "EINVOICE": false,
+        "E_INVOICE": false,
         "RCM": false,
-        "RULE86B": false
+        "RULE_86B": false
       },
       "gstin": "23FMBPS4943E1Z2",
       "employeeName": "CHOTE MIYAN",
@@ -2408,14 +2408,14 @@
       "complianceApplicability": {
         "AUDIT": false,
         "GST": false,
-        "GSTR9": false,
-        "GSTR9C": false,
+        "GSTR_9": false,
+        "GSTR_9C": false,
         "TDS": false,
         "ITR": false,
         "VAT": false,
-        "EINVOICE": false,
+        "E_INVOICE": false,
         "RCM": false,
-        "RULE86B": false
+        "RULE_86B": false
       },
       "serialNumber": 68
     }
@@ -2434,7 +2434,10 @@
       "assignedTeamId": "",
       "assignedTeamName": "Assigned Staff",
       "priority": "CRITICAL",
-      "financialYear": "2026-2027"
+      "financialYear": "2026-2027",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2026-10-11"
     },
     {
       "id": "tsk-3-cli-1792925712032-998-GST",
@@ -2449,7 +2452,10 @@
       "assignedTeamId": "",
       "assignedTeamName": "Assigned Staff",
       "priority": "CRITICAL",
-      "financialYear": "2026-2027"
+      "financialYear": "2026-2027",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2026-10-20"
     },
     {
       "id": "tsk-5-cli-1792925712031-862-GST",
@@ -2464,7 +2470,10 @@
       "assignedTeamId": "",
       "assignedTeamName": "Assigned Staff",
       "priority": "CRITICAL",
-      "financialYear": "2026-2027"
+      "financialYear": "2026-2027",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2026-10-11"
     },
     {
       "id": "tsk-6-cli-1792925712031-862-GST",
@@ -2479,7 +2488,10 @@
       "assignedTeamId": "",
       "assignedTeamName": "Assigned Staff",
       "priority": "CRITICAL",
-      "financialYear": "2026-2027"
+      "financialYear": "2026-2027",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2026-10-20"
     },
     {
       "id": "tsk-8-cli-1792925712031-455-GST",
@@ -2494,7 +2506,10 @@
       "assignedTeamId": "",
       "assignedTeamName": "Assigned Staff",
       "priority": "CRITICAL",
-      "financialYear": "2026-2027"
+      "financialYear": "2026-2027",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2026-10-11"
     },
     {
       "id": "tsk-9-cli-1792925712031-455-GST",
@@ -2509,7 +2524,10 @@
       "assignedTeamId": "",
       "assignedTeamName": "Assigned Staff",
       "priority": "CRITICAL",
-      "financialYear": "2026-2027"
+      "financialYear": "2026-2027",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2026-10-20"
     },
     {
       "id": "tsk-11-cli-1792925712030-869-GST",
@@ -2524,7 +2542,10 @@
       "assignedTeamId": "",
       "assignedTeamName": "Assigned Staff",
       "priority": "CRITICAL",
-      "financialYear": "2026-2027"
+      "financialYear": "2026-2027",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2026-10-11"
     },
     {
       "id": "tsk-12-cli-1792925712030-869-GST",
@@ -2539,7 +2560,10 @@
       "assignedTeamId": "",
       "assignedTeamName": "Assigned Staff",
       "priority": "CRITICAL",
-      "financialYear": "2026-2027"
+      "financialYear": "2026-2027",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2026-10-20"
     },
     {
       "id": "tsk-14-cli-1792925712030-578-GST",
@@ -2554,7 +2578,10 @@
       "assignedTeamId": "",
       "assignedTeamName": "Assigned Staff",
       "priority": "CRITICAL",
-      "financialYear": "2026-2027"
+      "financialYear": "2026-2027",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2026-10-11"
     },
     {
       "id": "tsk-15-cli-1792925712030-578-GST",
@@ -2569,7 +2596,10 @@
       "assignedTeamId": "",
       "assignedTeamName": "Assigned Staff",
       "priority": "CRITICAL",
-      "financialYear": "2026-2027"
+      "financialYear": "2026-2027",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2026-10-20"
     },
     {
       "id": "tsk-17-cli-1792925712029-721-GST",
@@ -2584,7 +2614,10 @@
       "assignedTeamId": "",
       "assignedTeamName": "Assigned Staff",
       "priority": "CRITICAL",
-      "financialYear": "2026-2027"
+      "financialYear": "2026-2027",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2026-10-11"
     },
     {
       "id": "tsk-18-cli-1792925712029-721-GST",
@@ -2599,7 +2632,10 @@
       "assignedTeamId": "",
       "assignedTeamName": "Assigned Staff",
       "priority": "CRITICAL",
-      "financialYear": "2026-2027"
+      "financialYear": "2026-2027",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2026-10-20"
     },
     {
       "id": "tsk-20-cli-1792925712028-118-GST",
@@ -2614,7 +2650,10 @@
       "assignedTeamId": "",
       "assignedTeamName": "Assigned Staff",
       "priority": "CRITICAL",
-      "financialYear": "2026-2027"
+      "financialYear": "2026-2027",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2026-10-11"
     },
     {
       "id": "tsk-21-cli-1792925712028-118-GST",
@@ -2629,7 +2668,10 @@
       "assignedTeamId": "",
       "assignedTeamName": "Assigned Staff",
       "priority": "CRITICAL",
-      "financialYear": "2026-2027"
+      "financialYear": "2026-2027",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2026-10-20"
     },
     {
       "id": "tsk-22-cli-1792925712027-728-TDS",
@@ -2644,7 +2686,10 @@
       "assignedTeamId": "",
       "assignedTeamName": "Assigned Staff",
       "priority": "HIGH",
-      "financialYear": "2026-2027"
+      "financialYear": "2026-2027",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2026-10-07"
     },
     {
       "id": "tsk-23-cli-1792925712027-728-GST",
@@ -2659,7 +2704,10 @@
       "assignedTeamId": "",
       "assignedTeamName": "Assigned Staff",
       "priority": "CRITICAL",
-      "financialYear": "2026-2027"
+      "financialYear": "2026-2027",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2026-10-11"
     },
     {
       "id": "tsk-24-cli-1792925712027-728-GST",
@@ -2674,7 +2722,10 @@
       "assignedTeamId": "",
       "assignedTeamName": "Assigned Staff",
       "priority": "CRITICAL",
-      "financialYear": "2026-2027"
+      "financialYear": "2026-2027",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2026-10-20"
     },
     {
       "id": "tsk-29-cli-1792925712025-935-GST",
@@ -2689,7 +2740,10 @@
       "assignedTeamId": "",
       "assignedTeamName": "Assigned Staff",
       "priority": "CRITICAL",
-      "financialYear": "2026-2027"
+      "financialYear": "2026-2027",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2026-10-11"
     },
     {
       "id": "tsk-30-cli-1792925712025-935-GST",
@@ -2704,7 +2758,10 @@
       "assignedTeamId": "",
       "assignedTeamName": "Assigned Staff",
       "priority": "CRITICAL",
-      "financialYear": "2026-2027"
+      "financialYear": "2026-2027",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2026-10-20"
     },
     {
       "id": "tsk-32-cli-1792925712024-87-GST",
@@ -2719,7 +2776,10 @@
       "assignedTeamId": "",
       "assignedTeamName": "Assigned Staff",
       "priority": "CRITICAL",
-      "financialYear": "2026-2027"
+      "financialYear": "2026-2027",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2026-10-11"
     },
     {
       "id": "tsk-33-cli-1792925712024-87-GST",
@@ -2734,7 +2794,10 @@
       "assignedTeamId": "",
       "assignedTeamName": "Assigned Staff",
       "priority": "CRITICAL",
-      "financialYear": "2026-2027"
+      "financialYear": "2026-2027",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2026-10-20"
     },
     {
       "id": "tsk-35-cli-1792925712023-382-GST",
@@ -2749,7 +2812,10 @@
       "assignedTeamId": "",
       "assignedTeamName": "Assigned Staff",
       "priority": "CRITICAL",
-      "financialYear": "2026-2027"
+      "financialYear": "2026-2027",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2026-10-11"
     },
     {
       "id": "tsk-36-cli-1792925712023-382-GST",
@@ -2764,7 +2830,10 @@
       "assignedTeamId": "",
       "assignedTeamName": "Assigned Staff",
       "priority": "CRITICAL",
-      "financialYear": "2026-2027"
+      "financialYear": "2026-2027",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2026-10-20"
     },
     {
       "id": "tsk-37-cli-1792925712022-719-TDS",
@@ -2779,7 +2848,10 @@
       "assignedTeamId": "",
       "assignedTeamName": "Assigned Staff",
       "priority": "HIGH",
-      "financialYear": "2026-2027"
+      "financialYear": "2026-2027",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2026-10-07"
     },
     {
       "id": "tsk-38-cli-1792925712022-719-GST",
@@ -2794,7 +2866,10 @@
       "assignedTeamId": "",
       "assignedTeamName": "Assigned Staff",
       "priority": "CRITICAL",
-      "financialYear": "2026-2027"
+      "financialYear": "2026-2027",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2026-10-11"
     },
     {
       "id": "tsk-39-cli-1792925712022-719-GST",
@@ -2809,7 +2884,10 @@
       "assignedTeamId": "",
       "assignedTeamName": "Assigned Staff",
       "priority": "CRITICAL",
-      "financialYear": "2026-2027"
+      "financialYear": "2026-2027",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2026-10-20"
     },
     {
       "id": "tsk-41-cli-1792925712021-131-GST",
@@ -2824,7 +2902,10 @@
       "assignedTeamId": "",
       "assignedTeamName": "Assigned Staff",
       "priority": "CRITICAL",
-      "financialYear": "2026-2027"
+      "financialYear": "2026-2027",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2026-10-11"
     },
     {
       "id": "tsk-42-cli-1792925712021-131-GST",
@@ -2839,7 +2920,10 @@
       "assignedTeamId": "",
       "assignedTeamName": "Assigned Staff",
       "priority": "CRITICAL",
-      "financialYear": "2026-2027"
+      "financialYear": "2026-2027",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2026-10-20"
     },
     {
       "id": "tsk-44-cli-1792925712020-324-GST",
@@ -2854,7 +2938,10 @@
       "assignedTeamId": "",
       "assignedTeamName": "Assigned Staff",
       "priority": "CRITICAL",
-      "financialYear": "2026-2027"
+      "financialYear": "2026-2027",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2026-10-11"
     },
     {
       "id": "tsk-45-cli-1792925712020-324-GST",
@@ -2869,7 +2956,10 @@
       "assignedTeamId": "",
       "assignedTeamName": "Assigned Staff",
       "priority": "CRITICAL",
-      "financialYear": "2026-2027"
+      "financialYear": "2026-2027",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2026-10-20"
     },
     {
       "id": "tsk-47-cli-1792925712019-990-GST",
@@ -2884,7 +2974,10 @@
       "assignedTeamId": "",
       "assignedTeamName": "Assigned Staff",
       "priority": "CRITICAL",
-      "financialYear": "2026-2027"
+      "financialYear": "2026-2027",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2026-10-11"
     },
     {
       "id": "tsk-48-cli-1792925712019-990-GST",
@@ -2899,7 +2992,10 @@
       "assignedTeamId": "",
       "assignedTeamName": "Assigned Staff",
       "priority": "CRITICAL",
-      "financialYear": "2026-2027"
+      "financialYear": "2026-2027",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2026-10-20"
     },
     {
       "id": "tsk-50-cli-1792925712019-885-GST",
@@ -2914,7 +3010,10 @@
       "assignedTeamId": "",
       "assignedTeamName": "Assigned Staff",
       "priority": "CRITICAL",
-      "financialYear": "2026-2027"
+      "financialYear": "2026-2027",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2026-10-11"
     },
     {
       "id": "tsk-51-cli-1792925712019-885-GST",
@@ -2929,7 +3028,10 @@
       "assignedTeamId": "",
       "assignedTeamName": "Assigned Staff",
       "priority": "CRITICAL",
-      "financialYear": "2026-2027"
+      "financialYear": "2026-2027",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2026-10-20"
     },
     {
       "id": "tsk-53-cli-1792925712018-677-GST",
@@ -2944,7 +3046,10 @@
       "assignedTeamId": "",
       "assignedTeamName": "Assigned Staff",
       "priority": "CRITICAL",
-      "financialYear": "2026-2027"
+      "financialYear": "2026-2027",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2026-10-11"
     },
     {
       "id": "tsk-54-cli-1792925712018-677-GST",
@@ -2959,7 +3064,10 @@
       "assignedTeamId": "",
       "assignedTeamName": "Assigned Staff",
       "priority": "CRITICAL",
-      "financialYear": "2026-2027"
+      "financialYear": "2026-2027",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2026-10-20"
     },
     {
       "id": "tsk-56-cli-1792925712016-554-GST",
@@ -2974,7 +3082,10 @@
       "assignedTeamId": "",
       "assignedTeamName": "Assigned Staff",
       "priority": "CRITICAL",
-      "financialYear": "2026-2027"
+      "financialYear": "2026-2027",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2026-10-11"
     },
     {
       "id": "tsk-57-cli-1792925712016-554-GST",
@@ -2989,7 +3100,10 @@
       "assignedTeamId": "",
       "assignedTeamName": "Assigned Staff",
       "priority": "CRITICAL",
-      "financialYear": "2026-2027"
+      "financialYear": "2026-2027",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2026-10-20"
     },
     {
       "id": "tsk-58-cli-1792925712012-696-TDS",
@@ -3004,7 +3118,10 @@
       "assignedTeamId": "",
       "assignedTeamName": "Assigned Staff",
       "priority": "HIGH",
-      "financialYear": "2026-2027"
+      "financialYear": "2026-2027",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2026-10-07"
     },
     {
       "id": "tsk-59-cli-1792925712012-696-GST",
@@ -3019,7 +3136,10 @@
       "assignedTeamId": "",
       "assignedTeamName": "Assigned Staff",
       "priority": "CRITICAL",
-      "financialYear": "2026-2027"
+      "financialYear": "2026-2027",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2026-10-11"
     },
     {
       "id": "tsk-60-cli-1792925712012-696-GST",
@@ -3034,7 +3154,10 @@
       "assignedTeamId": "",
       "assignedTeamName": "Assigned Staff",
       "priority": "CRITICAL",
-      "financialYear": "2026-2027"
+      "financialYear": "2026-2027",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2026-10-20"
     },
     {
       "id": "tsk-61-cli-1792925712011-889-TDS",
@@ -3049,7 +3172,10 @@
       "assignedTeamId": "",
       "assignedTeamName": "Assigned Staff",
       "priority": "HIGH",
-      "financialYear": "2026-2027"
+      "financialYear": "2026-2027",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2026-10-07"
     },
     {
       "id": "tsk-62-cli-1792925712011-889-GST",
@@ -3064,7 +3190,10 @@
       "assignedTeamId": "",
       "assignedTeamName": "Assigned Staff",
       "priority": "CRITICAL",
-      "financialYear": "2026-2027"
+      "financialYear": "2026-2027",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2026-10-11"
     },
     {
       "id": "tsk-63-cli-1792925712011-889-GST",
@@ -3079,7 +3208,10 @@
       "assignedTeamId": "",
       "assignedTeamName": "Assigned Staff",
       "priority": "CRITICAL",
-      "financialYear": "2026-2027"
+      "financialYear": "2026-2027",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2026-10-20"
     },
     {
       "id": "tsk-64-cli-1792925712010-779-TDS",
@@ -3094,7 +3226,10 @@
       "assignedTeamId": "",
       "assignedTeamName": "Assigned Staff",
       "priority": "HIGH",
-      "financialYear": "2026-2027"
+      "financialYear": "2026-2027",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2026-10-07"
     },
     {
       "id": "tsk-65-cli-1792925712010-779-GST",
@@ -3109,7 +3244,10 @@
       "assignedTeamId": "",
       "assignedTeamName": "Assigned Staff",
       "priority": "CRITICAL",
-      "financialYear": "2026-2027"
+      "financialYear": "2026-2027",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2026-10-11"
     },
     {
       "id": "tsk-66-cli-1792925712010-779-GST",
@@ -3124,7 +3262,10 @@
       "assignedTeamId": "",
       "assignedTeamName": "Assigned Staff",
       "priority": "CRITICAL",
-      "financialYear": "2026-2027"
+      "financialYear": "2026-2027",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2026-10-20"
     },
     {
       "id": "tsk-71-cli-1792925712008-247-GST",
@@ -3139,7 +3280,10 @@
       "assignedTeamId": "",
       "assignedTeamName": "Assigned Staff",
       "priority": "CRITICAL",
-      "financialYear": "2026-2027"
+      "financialYear": "2026-2027",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2026-10-11"
     },
     {
       "id": "tsk-72-cli-1792925712008-247-GST",
@@ -3154,7 +3298,10 @@
       "assignedTeamId": "",
       "assignedTeamName": "Assigned Staff",
       "priority": "CRITICAL",
-      "financialYear": "2026-2027"
+      "financialYear": "2026-2027",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2026-10-20"
     },
     {
       "id": "tsk-73-cli-1792925712007-138-TDS",
@@ -3169,7 +3316,10 @@
       "assignedTeamId": "",
       "assignedTeamName": "Assigned Staff",
       "priority": "HIGH",
-      "financialYear": "2026-2027"
+      "financialYear": "2026-2027",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2026-10-07"
     },
     {
       "id": "tsk-74-cli-1792925712007-138-GST",
@@ -3184,7 +3334,10 @@
       "assignedTeamId": "",
       "assignedTeamName": "Assigned Staff",
       "priority": "CRITICAL",
-      "financialYear": "2026-2027"
+      "financialYear": "2026-2027",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2026-10-11"
     },
     {
       "id": "tsk-75-cli-1792925712007-138-GST",
@@ -3199,7 +3352,10 @@
       "assignedTeamId": "",
       "assignedTeamName": "Assigned Staff",
       "priority": "CRITICAL",
-      "financialYear": "2026-2027"
+      "financialYear": "2026-2027",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2026-10-20"
     },
     {
       "id": "tsk-77-cli-1792925712006-106-GST",
@@ -3214,7 +3370,10 @@
       "assignedTeamId": "",
       "assignedTeamName": "Assigned Staff",
       "priority": "CRITICAL",
-      "financialYear": "2026-2027"
+      "financialYear": "2026-2027",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2026-10-11"
     },
     {
       "id": "tsk-78-cli-1792925712006-106-GST",
@@ -3229,7 +3388,10 @@
       "assignedTeamId": "",
       "assignedTeamName": "Assigned Staff",
       "priority": "CRITICAL",
-      "financialYear": "2026-2027"
+      "financialYear": "2026-2027",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2026-10-20"
     },
     {
       "id": "tsk-80-cli-1792925712006-476-GST",
@@ -3244,7 +3406,10 @@
       "assignedTeamId": "",
       "assignedTeamName": "Assigned Staff",
       "priority": "CRITICAL",
-      "financialYear": "2026-2027"
+      "financialYear": "2026-2027",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2026-10-11"
     },
     {
       "id": "tsk-81-cli-1792925712006-476-GST",
@@ -3259,7 +3424,10 @@
       "assignedTeamId": "",
       "assignedTeamName": "Assigned Staff",
       "priority": "CRITICAL",
-      "financialYear": "2026-2027"
+      "financialYear": "2026-2027",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2026-10-20"
     },
     {
       "id": "tsk-82-cli-1792925712006-276-TDS",
@@ -3274,7 +3442,10 @@
       "assignedTeamId": "",
       "assignedTeamName": "Assigned Staff",
       "priority": "HIGH",
-      "financialYear": "2026-2027"
+      "financialYear": "2026-2027",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2026-10-07"
     },
     {
       "id": "tsk-83-cli-1792925712006-276-GST",
@@ -3289,7 +3460,10 @@
       "assignedTeamId": "",
       "assignedTeamName": "Assigned Staff",
       "priority": "CRITICAL",
-      "financialYear": "2026-2027"
+      "financialYear": "2026-2027",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2026-10-11"
     },
     {
       "id": "tsk-84-cli-1792925712006-276-GST",
@@ -3304,7 +3478,10 @@
       "assignedTeamId": "",
       "assignedTeamName": "Assigned Staff",
       "priority": "CRITICAL",
-      "financialYear": "2026-2027"
+      "financialYear": "2026-2027",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2026-10-20"
     },
     {
       "id": "tsk-86-cli-1792925712005-702-GST",
@@ -3319,7 +3496,10 @@
       "assignedTeamId": "",
       "assignedTeamName": "Assigned Staff",
       "priority": "CRITICAL",
-      "financialYear": "2026-2027"
+      "financialYear": "2026-2027",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2026-10-11"
     },
     {
       "id": "tsk-87-cli-1792925712005-702-GST",
@@ -3334,7 +3514,10 @@
       "assignedTeamId": "",
       "assignedTeamName": "Assigned Staff",
       "priority": "CRITICAL",
-      "financialYear": "2026-2027"
+      "financialYear": "2026-2027",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2026-10-20"
     },
     {
       "id": "tsk-89-cli-1792925712005-815-GST",
@@ -3349,7 +3532,10 @@
       "assignedTeamId": "",
       "assignedTeamName": "Assigned Staff",
       "priority": "CRITICAL",
-      "financialYear": "2026-2027"
+      "financialYear": "2026-2027",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2026-10-11"
     },
     {
       "id": "tsk-90-cli-1792925712005-815-GST",
@@ -3364,7 +3550,10 @@
       "assignedTeamId": "",
       "assignedTeamName": "Assigned Staff",
       "priority": "CRITICAL",
-      "financialYear": "2026-2027"
+      "financialYear": "2026-2027",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2026-10-20"
     },
     {
       "id": "tsk-92-cli-1792925712004-598-GST",
@@ -3379,7 +3568,10 @@
       "assignedTeamId": "",
       "assignedTeamName": "Assigned Staff",
       "priority": "CRITICAL",
-      "financialYear": "2026-2027"
+      "financialYear": "2026-2027",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2026-10-11"
     },
     {
       "id": "tsk-93-cli-1792925712004-598-GST",
@@ -3394,7 +3586,10 @@
       "assignedTeamId": "",
       "assignedTeamName": "Assigned Staff",
       "priority": "CRITICAL",
-      "financialYear": "2026-2027"
+      "financialYear": "2026-2027",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2026-10-20"
     },
     {
       "id": "tsk-95-cli-1792925712003-159-GST",
@@ -3409,7 +3604,10 @@
       "assignedTeamId": "",
       "assignedTeamName": "Assigned Staff",
       "priority": "CRITICAL",
-      "financialYear": "2026-2027"
+      "financialYear": "2026-2027",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2026-10-11"
     },
     {
       "id": "tsk-96-cli-1792925712003-159-GST",
@@ -3424,7 +3622,10 @@
       "assignedTeamId": "",
       "assignedTeamName": "Assigned Staff",
       "priority": "CRITICAL",
-      "financialYear": "2026-2027"
+      "financialYear": "2026-2027",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2026-10-20"
     },
     {
       "id": "tsk-98-cli-1792925712003-181-GST",
@@ -3439,7 +3640,10 @@
       "assignedTeamId": "",
       "assignedTeamName": "Assigned Staff",
       "priority": "CRITICAL",
-      "financialYear": "2026-2027"
+      "financialYear": "2026-2027",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2026-10-11"
     },
     {
       "id": "tsk-99-cli-1792925712003-181-GST",
@@ -3454,7 +3658,10 @@
       "assignedTeamId": "",
       "assignedTeamName": "Assigned Staff",
       "priority": "CRITICAL",
-      "financialYear": "2026-2027"
+      "financialYear": "2026-2027",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2026-10-20"
     },
     {
       "id": "tsk-101-cli-1792925712003-675-GST",
@@ -3469,7 +3676,10 @@
       "assignedTeamId": "",
       "assignedTeamName": "Assigned Staff",
       "priority": "CRITICAL",
-      "financialYear": "2026-2027"
+      "financialYear": "2026-2027",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2026-10-11"
     },
     {
       "id": "tsk-102-cli-1792925712003-675-GST",
@@ -3484,7 +3694,10 @@
       "assignedTeamId": "",
       "assignedTeamName": "Assigned Staff",
       "priority": "CRITICAL",
-      "financialYear": "2026-2027"
+      "financialYear": "2026-2027",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2026-10-20"
     },
     {
       "id": "tsk-104-cli-1792925712002-241-GST",
@@ -3499,7 +3712,10 @@
       "assignedTeamId": "",
       "assignedTeamName": "Assigned Staff",
       "priority": "CRITICAL",
-      "financialYear": "2026-2027"
+      "financialYear": "2026-2027",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2026-10-11"
     },
     {
       "id": "tsk-105-cli-1792925712002-241-GST",
@@ -3514,7 +3730,10 @@
       "assignedTeamId": "",
       "assignedTeamName": "Assigned Staff",
       "priority": "CRITICAL",
-      "financialYear": "2026-2027"
+      "financialYear": "2026-2027",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2026-10-20"
     },
     {
       "id": "tsk-106-cli-1792925712002-528-TDS",
@@ -3529,7 +3748,10 @@
       "assignedTeamId": "",
       "assignedTeamName": "Assigned Staff",
       "priority": "HIGH",
-      "financialYear": "2026-2027"
+      "financialYear": "2026-2027",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2026-10-07"
     },
     {
       "id": "tsk-107-cli-1792925712002-528-GST",
@@ -3544,7 +3766,10 @@
       "assignedTeamId": "",
       "assignedTeamName": "Assigned Staff",
       "priority": "CRITICAL",
-      "financialYear": "2026-2027"
+      "financialYear": "2026-2027",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2026-10-11"
     },
     {
       "id": "tsk-108-cli-1792925712002-528-GST",
@@ -3559,7 +3784,10 @@
       "assignedTeamId": "",
       "assignedTeamName": "Assigned Staff",
       "priority": "CRITICAL",
-      "financialYear": "2026-2027"
+      "financialYear": "2026-2027",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2026-10-20"
     },
     {
       "id": "tsk-110-cli-1792925712001-399-GST",
@@ -3574,7 +3802,10 @@
       "assignedTeamId": "",
       "assignedTeamName": "Assigned Staff",
       "priority": "CRITICAL",
-      "financialYear": "2026-2027"
+      "financialYear": "2026-2027",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2026-10-11"
     },
     {
       "id": "tsk-111-cli-1792925712001-399-GST",
@@ -3589,7 +3820,10 @@
       "assignedTeamId": "",
       "assignedTeamName": "Assigned Staff",
       "priority": "CRITICAL",
-      "financialYear": "2026-2027"
+      "financialYear": "2026-2027",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2026-10-20"
     },
     {
       "id": "tsk-113-cli-1792925712001-665-GST",
@@ -3604,7 +3838,10 @@
       "assignedTeamId": "",
       "assignedTeamName": "Assigned Staff",
       "priority": "CRITICAL",
-      "financialYear": "2026-2027"
+      "financialYear": "2026-2027",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2026-10-11"
     },
     {
       "id": "tsk-114-cli-1792925712001-665-GST",
@@ -3619,7 +3856,10 @@
       "assignedTeamId": "",
       "assignedTeamName": "Assigned Staff",
       "priority": "CRITICAL",
-      "financialYear": "2026-2027"
+      "financialYear": "2026-2027",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2026-10-20"
     },
     {
       "id": "tsk-116-cli-1792925712000-543-GST",
@@ -3634,7 +3874,10 @@
       "assignedTeamId": "",
       "assignedTeamName": "Assigned Staff",
       "priority": "CRITICAL",
-      "financialYear": "2026-2027"
+      "financialYear": "2026-2027",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2026-10-11"
     },
     {
       "id": "tsk-117-cli-1792925712000-543-GST",
@@ -3649,7 +3892,10 @@
       "assignedTeamId": "",
       "assignedTeamName": "Assigned Staff",
       "priority": "CRITICAL",
-      "financialYear": "2026-2027"
+      "financialYear": "2026-2027",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2026-10-20"
     },
     {
       "id": "tsk-118-cli-1792925712000-807-TDS",
@@ -3664,7 +3910,10 @@
       "assignedTeamId": "",
       "assignedTeamName": "Assigned Staff",
       "priority": "HIGH",
-      "financialYear": "2026-2027"
+      "financialYear": "2026-2027",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2026-10-07"
     },
     {
       "id": "tsk-119-cli-1792925712000-807-GST",
@@ -3679,7 +3928,10 @@
       "assignedTeamId": "",
       "assignedTeamName": "Assigned Staff",
       "priority": "CRITICAL",
-      "financialYear": "2026-2027"
+      "financialYear": "2026-2027",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2026-10-11"
     },
     {
       "id": "tsk-120-cli-1792925712000-807-GST",
@@ -3694,7 +3946,10 @@
       "assignedTeamId": "",
       "assignedTeamName": "Assigned Staff",
       "priority": "CRITICAL",
-      "financialYear": "2026-2027"
+      "financialYear": "2026-2027",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2026-10-20"
     },
     {
       "id": "tsk-125-cli-1792925711999-625-GST",
@@ -3709,7 +3964,10 @@
       "assignedTeamId": "",
       "assignedTeamName": "Assigned Staff",
       "priority": "CRITICAL",
-      "financialYear": "2026-2027"
+      "financialYear": "2026-2027",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2026-10-11"
     },
     {
       "id": "tsk-126-cli-1792925711999-625-GST",
@@ -3724,7 +3982,10 @@
       "assignedTeamId": "",
       "assignedTeamName": "Assigned Staff",
       "priority": "CRITICAL",
-      "financialYear": "2026-2027"
+      "financialYear": "2026-2027",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2026-10-20"
     },
     {
       "id": "tsk-127-cli-1792925711999-178-TDS",
@@ -3739,7 +4000,10 @@
       "assignedTeamId": "",
       "assignedTeamName": "Assigned Staff",
       "priority": "HIGH",
-      "financialYear": "2026-2027"
+      "financialYear": "2026-2027",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2026-10-07"
     },
     {
       "id": "tsk-128-cli-1792925711999-178-GST",
@@ -3754,7 +4018,10 @@
       "assignedTeamId": "",
       "assignedTeamName": "Assigned Staff",
       "priority": "CRITICAL",
-      "financialYear": "2026-2027"
+      "financialYear": "2026-2027",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2026-10-11"
     },
     {
       "id": "tsk-129-cli-1792925711999-178-GST",
@@ -3769,7 +4036,10 @@
       "assignedTeamId": "",
       "assignedTeamName": "Assigned Staff",
       "priority": "CRITICAL",
-      "financialYear": "2026-2027"
+      "financialYear": "2026-2027",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2026-10-20"
     },
     {
       "id": "tsk-131-cli-1792925711998-640-GST",
@@ -3784,7 +4054,10 @@
       "assignedTeamId": "",
       "assignedTeamName": "Assigned Staff",
       "priority": "CRITICAL",
-      "financialYear": "2026-2027"
+      "financialYear": "2026-2027",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2026-10-11"
     },
     {
       "id": "tsk-132-cli-1792925711998-640-GST",
@@ -3799,7 +4072,10 @@
       "assignedTeamId": "",
       "assignedTeamName": "Assigned Staff",
       "priority": "CRITICAL",
-      "financialYear": "2026-2027"
+      "financialYear": "2026-2027",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2026-10-20"
     },
     {
       "id": "tsk-134-cli-1792925711998-378-GST",
@@ -3814,7 +4090,10 @@
       "assignedTeamId": "",
       "assignedTeamName": "Assigned Staff",
       "priority": "CRITICAL",
-      "financialYear": "2026-2027"
+      "financialYear": "2026-2027",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2026-10-11"
     },
     {
       "id": "tsk-135-cli-1792925711998-378-GST",
@@ -3829,7 +4108,10 @@
       "assignedTeamId": "",
       "assignedTeamName": "Assigned Staff",
       "priority": "CRITICAL",
-      "financialYear": "2026-2027"
+      "financialYear": "2026-2027",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2026-10-20"
     },
     {
       "id": "tsk-137-cli-1792925711998-931-GST",
@@ -3844,7 +4126,10 @@
       "assignedTeamId": "",
       "assignedTeamName": "Assigned Staff",
       "priority": "CRITICAL",
-      "financialYear": "2026-2027"
+      "financialYear": "2026-2027",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2026-10-11"
     },
     {
       "id": "tsk-138-cli-1792925711998-931-GST",
@@ -3859,7 +4144,10 @@
       "assignedTeamId": "",
       "assignedTeamName": "Assigned Staff",
       "priority": "CRITICAL",
-      "financialYear": "2026-2027"
+      "financialYear": "2026-2027",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2026-10-20"
     },
     {
       "id": "tsk-140-cli-1792925711997-851-GST",
@@ -3874,7 +4162,10 @@
       "assignedTeamId": "",
       "assignedTeamName": "Assigned Staff",
       "priority": "CRITICAL",
-      "financialYear": "2026-2027"
+      "financialYear": "2026-2027",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2026-10-11"
     },
     {
       "id": "tsk-141-cli-1792925711997-851-GST",
@@ -3889,7 +4180,10 @@
       "assignedTeamId": "",
       "assignedTeamName": "Assigned Staff",
       "priority": "CRITICAL",
-      "financialYear": "2026-2027"
+      "financialYear": "2026-2027",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2026-10-20"
     },
     {
       "id": "tsk-146-cli-1792925711994-990-GST",
@@ -3904,7 +4198,10 @@
       "assignedTeamId": "",
       "assignedTeamName": "Assigned Staff",
       "priority": "CRITICAL",
-      "financialYear": "2026-2027"
+      "financialYear": "2026-2027",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2026-10-11"
     },
     {
       "id": "tsk-147-cli-1792925711994-990-GST",
@@ -3919,7 +4216,10 @@
       "assignedTeamId": "",
       "assignedTeamName": "Assigned Staff",
       "priority": "CRITICAL",
-      "financialYear": "2026-2027"
+      "financialYear": "2026-2027",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2026-10-20"
     },
     {
       "id": "tsk-149-cli-1792925711993-579-GST",
@@ -3934,7 +4234,10 @@
       "assignedTeamId": "",
       "assignedTeamName": "Assigned Staff",
       "priority": "CRITICAL",
-      "financialYear": "2026-2027"
+      "financialYear": "2026-2027",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2026-10-11"
     },
     {
       "id": "tsk-150-cli-1792925711993-579-GST",
@@ -3949,7 +4252,10 @@
       "assignedTeamId": "",
       "assignedTeamName": "Assigned Staff",
       "priority": "CRITICAL",
-      "financialYear": "2026-2027"
+      "financialYear": "2026-2027",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2026-10-20"
     },
     {
       "id": "tsk-151-cli-1792925711992-613-TDS",
@@ -3964,7 +4270,10 @@
       "assignedTeamId": "",
       "assignedTeamName": "Assigned Staff",
       "priority": "HIGH",
-      "financialYear": "2026-2027"
+      "financialYear": "2026-2027",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2026-10-07"
     },
     {
       "id": "tsk-152-cli-1792925711992-613-GST",
@@ -3979,7 +4288,10 @@
       "assignedTeamId": "",
       "assignedTeamName": "Assigned Staff",
       "priority": "CRITICAL",
-      "financialYear": "2026-2027"
+      "financialYear": "2026-2027",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2026-10-11"
     },
     {
       "id": "tsk-153-cli-1792925711992-613-GST",
@@ -3994,7 +4306,10 @@
       "assignedTeamId": "",
       "assignedTeamName": "Assigned Staff",
       "priority": "CRITICAL",
-      "financialYear": "2026-2027"
+      "financialYear": "2026-2027",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2026-10-20"
     },
     {
       "id": "tsk-154-cli-1792925711992-681-TDS",
@@ -4009,7 +4324,10 @@
       "assignedTeamId": "",
       "assignedTeamName": "Assigned Staff",
       "priority": "HIGH",
-      "financialYear": "2026-2027"
+      "financialYear": "2026-2027",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2026-10-07"
     },
     {
       "id": "tsk-155-cli-1792925711992-681-GST",
@@ -4024,7 +4342,10 @@
       "assignedTeamId": "",
       "assignedTeamName": "Assigned Staff",
       "priority": "CRITICAL",
-      "financialYear": "2026-2027"
+      "financialYear": "2026-2027",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2026-10-11"
     },
     {
       "id": "tsk-156-cli-1792925711992-681-GST",
@@ -4039,7 +4360,10 @@
       "assignedTeamId": "",
       "assignedTeamName": "Assigned Staff",
       "priority": "CRITICAL",
-      "financialYear": "2026-2027"
+      "financialYear": "2026-2027",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2026-10-20"
     },
     {
       "id": "tsk-158-cli-1792925711991-567-GST",
@@ -4054,7 +4378,10 @@
       "assignedTeamId": "",
       "assignedTeamName": "Assigned Staff",
       "priority": "CRITICAL",
-      "financialYear": "2026-2027"
+      "financialYear": "2026-2027",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2026-10-11"
     },
     {
       "id": "tsk-159-cli-1792925711991-567-GST",
@@ -4069,7 +4396,10 @@
       "assignedTeamId": "",
       "assignedTeamName": "Assigned Staff",
       "priority": "CRITICAL",
-      "financialYear": "2026-2027"
+      "financialYear": "2026-2027",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2026-10-20"
     },
     {
       "id": "tsk-161-cli-1792925711990-68-GST",
@@ -4084,7 +4414,10 @@
       "assignedTeamId": "",
       "assignedTeamName": "Assigned Staff",
       "priority": "CRITICAL",
-      "financialYear": "2026-2027"
+      "financialYear": "2026-2027",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2026-10-11"
     },
     {
       "id": "tsk-162-cli-1792925711990-68-GST",
@@ -4099,7 +4432,10 @@
       "assignedTeamId": "",
       "assignedTeamName": "Assigned Staff",
       "priority": "CRITICAL",
-      "financialYear": "2026-2027"
+      "financialYear": "2026-2027",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2026-10-20"
     },
     {
       "id": "tsk-164-cli-1792925711989-534-GST",
@@ -4114,7 +4450,10 @@
       "assignedTeamId": "",
       "assignedTeamName": "Assigned Staff",
       "priority": "CRITICAL",
-      "financialYear": "2026-2027"
+      "financialYear": "2026-2027",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2026-10-11"
     },
     {
       "id": "tsk-165-cli-1792925711989-534-GST",
@@ -4129,7 +4468,10 @@
       "assignedTeamId": "",
       "assignedTeamName": "Assigned Staff",
       "priority": "CRITICAL",
-      "financialYear": "2026-2027"
+      "financialYear": "2026-2027",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2026-10-20"
     },
     {
       "id": "tsk-167-cli-1792925711988-288-GST",
@@ -4144,7 +4486,10 @@
       "assignedTeamId": "",
       "assignedTeamName": "Assigned Staff",
       "priority": "CRITICAL",
-      "financialYear": "2026-2027"
+      "financialYear": "2026-2027",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2026-10-11"
     },
     {
       "id": "tsk-168-cli-1792925711988-288-GST",
@@ -4159,7 +4504,10 @@
       "assignedTeamId": "",
       "assignedTeamName": "Assigned Staff",
       "priority": "CRITICAL",
-      "financialYear": "2026-2027"
+      "financialYear": "2026-2027",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2026-10-20"
     },
     {
       "id": "tsk-170-cli-1792925711988-939-GST",
@@ -4174,7 +4522,10 @@
       "assignedTeamId": "",
       "assignedTeamName": "Assigned Staff",
       "priority": "CRITICAL",
-      "financialYear": "2026-2027"
+      "financialYear": "2026-2027",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2026-10-11"
     },
     {
       "id": "tsk-171-cli-1792925711988-939-GST",
@@ -4189,7 +4540,10 @@
       "assignedTeamId": "",
       "assignedTeamName": "Assigned Staff",
       "priority": "CRITICAL",
-      "financialYear": "2026-2027"
+      "financialYear": "2026-2027",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2026-10-20"
     },
     {
       "id": "tsk-173-cli-1792925711987-943-GST",
@@ -4204,7 +4558,10 @@
       "assignedTeamId": "",
       "assignedTeamName": "Assigned Staff",
       "priority": "CRITICAL",
-      "financialYear": "2026-2027"
+      "financialYear": "2026-2027",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2026-10-11"
     },
     {
       "id": "tsk-174-cli-1792925711987-943-GST",
@@ -4219,7 +4576,10 @@
       "assignedTeamId": "",
       "assignedTeamName": "Assigned Staff",
       "priority": "CRITICAL",
-      "financialYear": "2026-2027"
+      "financialYear": "2026-2027",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2026-10-20"
     },
     {
       "id": "tsk-176-cli-1792925711987-626-GST",
@@ -4234,7 +4594,10 @@
       "assignedTeamId": "",
       "assignedTeamName": "Assigned Staff",
       "priority": "CRITICAL",
-      "financialYear": "2026-2027"
+      "financialYear": "2026-2027",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2026-10-11"
     },
     {
       "id": "tsk-177-cli-1792925711987-626-GST",
@@ -4249,7 +4612,10 @@
       "assignedTeamId": "",
       "assignedTeamName": "Assigned Staff",
       "priority": "CRITICAL",
-      "financialYear": "2026-2027"
+      "financialYear": "2026-2027",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2026-10-20"
     },
     {
       "id": "tsk-179-cli-1792925711987-475-GST",
@@ -4264,7 +4630,10 @@
       "assignedTeamId": "",
       "assignedTeamName": "Assigned Staff",
       "priority": "CRITICAL",
-      "financialYear": "2026-2027"
+      "financialYear": "2026-2027",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2026-10-11"
     },
     {
       "id": "tsk-180-cli-1792925711987-475-GST",
@@ -4279,7 +4648,10 @@
       "assignedTeamId": "",
       "assignedTeamName": "Assigned Staff",
       "priority": "CRITICAL",
-      "financialYear": "2026-2027"
+      "financialYear": "2026-2027",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2026-10-20"
     },
     {
       "id": "tsk-181-cli-1792925711986-252-TDS",
@@ -4294,7 +4666,10 @@
       "assignedTeamId": "",
       "assignedTeamName": "Assigned Staff",
       "priority": "HIGH",
-      "financialYear": "2026-2027"
+      "financialYear": "2026-2027",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2026-10-07"
     },
     {
       "id": "tsk-182-cli-1792925711986-252-GST",
@@ -4309,7 +4684,10 @@
       "assignedTeamId": "",
       "assignedTeamName": "Assigned Staff",
       "priority": "CRITICAL",
-      "financialYear": "2026-2027"
+      "financialYear": "2026-2027",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2026-10-11"
     },
     {
       "id": "tsk-183-cli-1792925711986-252-GST",
@@ -4324,7 +4702,10 @@
       "assignedTeamId": "",
       "assignedTeamName": "Assigned Staff",
       "priority": "CRITICAL",
-      "financialYear": "2026-2027"
+      "financialYear": "2026-2027",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2026-10-20"
     },
     {
       "id": "tsk-184-cli-1792925711986-544-TDS",
@@ -4339,7 +4720,10 @@
       "assignedTeamId": "",
       "assignedTeamName": "Assigned Staff",
       "priority": "HIGH",
-      "financialYear": "2026-2027"
+      "financialYear": "2026-2027",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2026-10-07"
     },
     {
       "id": "tsk-185-cli-1792925711986-544-GST",
@@ -4354,7 +4738,10 @@
       "assignedTeamId": "",
       "assignedTeamName": "Assigned Staff",
       "priority": "CRITICAL",
-      "financialYear": "2026-2027"
+      "financialYear": "2026-2027",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2026-10-11"
     },
     {
       "id": "tsk-186-cli-1792925711986-544-GST",
@@ -4369,7 +4756,10 @@
       "assignedTeamId": "",
       "assignedTeamName": "Assigned Staff",
       "priority": "CRITICAL",
-      "financialYear": "2026-2027"
+      "financialYear": "2026-2027",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2026-10-20"
     },
     {
       "id": "tsk-188-cli-1792925711985-61-GST",
@@ -4384,7 +4774,10 @@
       "assignedTeamId": "",
       "assignedTeamName": "Assigned Staff",
       "priority": "CRITICAL",
-      "financialYear": "2026-2027"
+      "financialYear": "2026-2027",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2026-10-11"
     },
     {
       "id": "tsk-189-cli-1792925711985-61-GST",
@@ -4399,7 +4792,10 @@
       "assignedTeamId": "",
       "assignedTeamName": "Assigned Staff",
       "priority": "CRITICAL",
-      "financialYear": "2026-2027"
+      "financialYear": "2026-2027",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2026-10-20"
     },
     {
       "id": "tsk-190-cli-1792925711985-357-TDS",
@@ -4414,7 +4810,10 @@
       "assignedTeamId": "",
       "assignedTeamName": "Assigned Staff",
       "priority": "HIGH",
-      "financialYear": "2026-2027"
+      "financialYear": "2026-2027",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2026-10-07"
     },
     {
       "id": "tsk-191-cli-1792925711985-357-GST",
@@ -4429,7 +4828,10 @@
       "assignedTeamId": "",
       "assignedTeamName": "Assigned Staff",
       "priority": "CRITICAL",
-      "financialYear": "2026-2027"
+      "financialYear": "2026-2027",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2026-10-11"
     },
     {
       "id": "tsk-192-cli-1792925711985-357-GST",
@@ -4444,7 +4846,10 @@
       "assignedTeamId": "",
       "assignedTeamName": "Assigned Staff",
       "priority": "CRITICAL",
-      "financialYear": "2026-2027"
+      "financialYear": "2026-2027",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2026-10-20"
     },
     {
       "id": "tsk-193-cli-1792925711984-420-TDS",
@@ -4459,7 +4864,10 @@
       "assignedTeamId": "",
       "assignedTeamName": "Assigned Staff",
       "priority": "HIGH",
-      "financialYear": "2026-2027"
+      "financialYear": "2026-2027",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2026-10-07"
     },
     {
       "id": "tsk-194-cli-1792925711984-420-GST",
@@ -4474,7 +4882,10 @@
       "assignedTeamId": "",
       "assignedTeamName": "Assigned Staff",
       "priority": "CRITICAL",
-      "financialYear": "2026-2027"
+      "financialYear": "2026-2027",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2026-10-11"
     },
     {
       "id": "tsk-195-cli-1792925711984-420-GST",
@@ -4489,7 +4900,10 @@
       "assignedTeamId": "",
       "assignedTeamName": "Assigned Staff",
       "priority": "CRITICAL",
-      "financialYear": "2026-2027"
+      "financialYear": "2026-2027",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2026-10-20"
     },
     {
       "id": "tsk-196-cli-1792925711984-853-TDS",
@@ -4504,7 +4918,10 @@
       "assignedTeamId": "",
       "assignedTeamName": "Assigned Staff",
       "priority": "HIGH",
-      "financialYear": "2026-2027"
+      "financialYear": "2026-2027",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2026-10-07"
     },
     {
       "id": "tsk-197-cli-1792925711984-853-GST",
@@ -4519,7 +4936,10 @@
       "assignedTeamId": "",
       "assignedTeamName": "Assigned Staff",
       "priority": "CRITICAL",
-      "financialYear": "2026-2027"
+      "financialYear": "2026-2027",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2026-10-11"
     },
     {
       "id": "tsk-198-cli-1792925711984-853-GST",
@@ -4534,7 +4954,10 @@
       "assignedTeamId": "",
       "assignedTeamName": "Assigned Staff",
       "priority": "CRITICAL",
-      "financialYear": "2026-2027"
+      "financialYear": "2026-2027",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2026-10-20"
     },
     {
       "id": "tsk-200-cli-1792925711984-605-GST",
@@ -4549,7 +4972,10 @@
       "assignedTeamId": "",
       "assignedTeamName": "Assigned Staff",
       "priority": "CRITICAL",
-      "financialYear": "2026-2027"
+      "financialYear": "2026-2027",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2026-10-11"
     },
     {
       "id": "tsk-201-cli-1792925711984-605-GST",
@@ -4564,7 +4990,10 @@
       "assignedTeamId": "",
       "assignedTeamName": "Assigned Staff",
       "priority": "CRITICAL",
-      "financialYear": "2026-2027"
+      "financialYear": "2026-2027",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2026-10-20"
     },
     {
       "id": "tsk-202-cli-1792925711983-546-TDS",
@@ -4579,7 +5008,10 @@
       "assignedTeamId": "",
       "assignedTeamName": "Assigned Staff",
       "priority": "HIGH",
-      "financialYear": "2026-2027"
+      "financialYear": "2026-2027",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2026-10-07"
     },
     {
       "id": "tsk-203-cli-1792925711983-546-GST",
@@ -4594,7 +5026,10 @@
       "assignedTeamId": "",
       "assignedTeamName": "Assigned Staff",
       "priority": "CRITICAL",
-      "financialYear": "2026-2027"
+      "financialYear": "2026-2027",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2026-10-11"
     },
     {
       "id": "tsk-204-cli-1792925711983-546-GST",
@@ -4609,7 +5044,10 @@
       "assignedTeamId": "",
       "assignedTeamName": "Assigned Staff",
       "priority": "CRITICAL",
-      "financialYear": "2026-2027"
+      "financialYear": "2026-2027",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2026-10-20"
     },
     {
       "id": "tsk-206-cli-1792925576133-615-GST",
@@ -4624,7 +5062,10 @@
       "assignedTeamId": "",
       "assignedTeamName": "Assigned Staff",
       "priority": "CRITICAL",
-      "financialYear": "2026-2027"
+      "financialYear": "2026-2027",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2026-10-11"
     },
     {
       "id": "tsk-207-cli-1792925576133-615-GST",
@@ -4639,7 +5080,10 @@
       "assignedTeamId": "",
       "assignedTeamName": "Assigned Staff",
       "priority": "CRITICAL",
-      "financialYear": "2026-2027"
+      "financialYear": "2026-2027",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2026-10-20"
     },
     {
       "id": "tsk-209-cli-1792925526886-383-GST",
@@ -4654,7 +5098,10 @@
       "assignedTeamId": "",
       "assignedTeamName": "Assigned Staff",
       "priority": "CRITICAL",
-      "financialYear": "2026-2027"
+      "financialYear": "2026-2027",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2026-10-11"
     },
     {
       "id": "tsk-210-cli-1792925526886-383-GST",
@@ -4669,7 +5116,10 @@
       "assignedTeamId": "",
       "assignedTeamName": "Assigned Staff",
       "priority": "CRITICAL",
-      "financialYear": "2026-2027"
+      "financialYear": "2026-2027",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2026-10-20"
     },
     {
       "id": "tsk-212-cli-1792925518993-415-GST",
@@ -4684,7 +5134,10 @@
       "assignedTeamId": "",
       "assignedTeamName": "Assigned Staff",
       "priority": "CRITICAL",
-      "financialYear": "2026-2027"
+      "financialYear": "2026-2027",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2026-10-11"
     },
     {
       "id": "tsk-213-cli-1792925518993-415-GST",
@@ -4699,7 +5152,10 @@
       "assignedTeamId": "",
       "assignedTeamName": "Assigned Staff",
       "priority": "CRITICAL",
-      "financialYear": "2026-2027"
+      "financialYear": "2026-2027",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2026-10-20"
     },
     {
       "id": "tsk-vat-ret-cli-1792925712002-528",
@@ -4716,7 +5172,10 @@
       "assignedTeamName": "AKASH",
       "priority": "HIGH",
       "financialYear": "2026-27",
-      "period": "Q2 (Jul-Sep 2026)"
+      "period": "Q2 (Jul-Sep 2026)",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2027-01-30"
     },
     {
       "id": "tsk-vat-tax-cli-1792925712002-528",
@@ -4733,7 +5192,10 @@
       "assignedTeamName": "AKASH",
       "priority": "CRITICAL",
       "financialYear": "2026-27",
-      "period": "August 2026"
+      "period": "August 2026",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2026-10-10"
     },
     {
       "id": "tsk-vat-ret-cli-1792925712006-276",
@@ -4750,7 +5212,10 @@
       "assignedTeamName": "RAVI",
       "priority": "HIGH",
       "financialYear": "2026-27",
-      "period": "Q2 (Jul-Sep 2026)"
+      "period": "Q2 (Jul-Sep 2026)",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2027-01-30"
     },
     {
       "id": "tsk-vat-tax-cli-1792925712006-276",
@@ -4767,7 +5232,10 @@
       "assignedTeamName": "RAVI",
       "priority": "CRITICAL",
       "financialYear": "2026-27",
-      "period": "August 2026"
+      "period": "August 2026",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2026-10-10"
     },
     {
       "id": "tsk-vat-ret-cli-1792925712006-476",
@@ -4784,7 +5252,10 @@
       "assignedTeamName": "RAVI",
       "priority": "HIGH",
       "financialYear": "2026-27",
-      "period": "Q2 (Jul-Sep 2026)"
+      "period": "Q2 (Jul-Sep 2026)",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2027-01-30"
     },
     {
       "id": "tsk-vat-tax-cli-1792925712006-476",
@@ -4801,7 +5272,10 @@
       "assignedTeamName": "RAVI",
       "priority": "CRITICAL",
       "financialYear": "2026-27",
-      "period": "August 2026"
+      "period": "August 2026",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2026-10-10"
     },
     {
       "id": "tsk-vat-ret-cli-1792925712009-837",
@@ -4818,7 +5292,10 @@
       "assignedTeamName": "RAVI",
       "priority": "HIGH",
       "financialYear": "2026-27",
-      "period": "Q2 (Jul-Sep 2026)"
+      "period": "Q2 (Jul-Sep 2026)",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2027-01-30"
     },
     {
       "id": "tsk-vat-tax-cli-1792925712009-837",
@@ -4835,7 +5312,10 @@
       "assignedTeamName": "RAVI",
       "priority": "CRITICAL",
       "financialYear": "2026-27",
-      "period": "August 2026"
+      "period": "August 2026",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2026-10-10"
     },
     {
       "id": "tsk-auto-cli-1792925711983-546-itr",
@@ -4850,7 +5330,10 @@
       "financialYear": "Tax Year 2026-27",
       "clientName": "RAKHI AGENCY",
       "assignedTeamId": "",
-      "assignedTeamName": "PRADEEP"
+      "assignedTeamName": "PRADEEP",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2027-07-31"
     },
     {
       "id": "tsk-auto-cli-1792925711984-605-itr",
@@ -4865,7 +5348,10 @@
       "financialYear": "Tax Year 2026-27",
       "clientName": "AMAN KUMAR ANUJ KUMAR NAMDEO",
       "assignedTeamId": "",
-      "assignedTeamName": "PRADEEP"
+      "assignedTeamName": "PRADEEP",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2027-07-31"
     },
     {
       "id": "tsk-auto-cli-1792925711984-853-itr",
@@ -4880,7 +5366,10 @@
       "financialYear": "Tax Year 2026-27",
       "clientName": "BALKRISHNA PREMNARAYAN",
       "assignedTeamId": "",
-      "assignedTeamName": "RAVI"
+      "assignedTeamName": "RAVI",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2027-07-31"
     },
     {
       "id": "tsk-auto-cli-1792925711984-420-itr",
@@ -4895,7 +5384,10 @@
       "financialYear": "Tax Year 2026-27",
       "clientName": "ASHOK AGENCIES",
       "assignedTeamId": "",
-      "assignedTeamName": "PRADEEP"
+      "assignedTeamName": "PRADEEP",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2027-07-31"
     },
     {
       "id": "tsk-auto-cli-1792925711985-357-itr",
@@ -4910,7 +5402,10 @@
       "financialYear": "Tax Year 2026-27",
       "clientName": "CLASSIC WHEELZ",
       "assignedTeamId": "",
-      "assignedTeamName": "AKASH"
+      "assignedTeamName": "AKASH",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2027-07-31"
     },
     {
       "id": "tsk-auto-cli-1792925711985-61-itr",
@@ -4925,7 +5420,10 @@
       "financialYear": "Tax Year 2026-27",
       "clientName": "K. B. PULSES",
       "assignedTeamId": "",
-      "assignedTeamName": "AKASH"
+      "assignedTeamName": "AKASH",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2027-07-31"
     },
     {
       "id": "tsk-auto-cli-1792925711986-544-itr",
@@ -4940,7 +5438,10 @@
       "financialYear": "Tax Year 2026-27",
       "clientName": "NUTRI TRADE",
       "assignedTeamId": "",
-      "assignedTeamName": "RAVI"
+      "assignedTeamName": "RAVI",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2027-07-31"
     },
     {
       "id": "tsk-auto-cli-1792925711986-252-itr",
@@ -4955,7 +5456,10 @@
       "financialYear": "Tax Year 2026-27",
       "clientName": "GREEN ROOTS BIOMASS INDUSTRIES",
       "assignedTeamId": "",
-      "assignedTeamName": "RAVI"
+      "assignedTeamName": "RAVI",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2027-07-31"
     },
     {
       "id": "tsk-auto-cli-1792925711987-475-itr",
@@ -4970,7 +5474,10 @@
       "financialYear": "Tax Year 2026-27",
       "clientName": "RAJESH KUMAR RAKESH KUMAR RUSIA",
       "assignedTeamId": "",
-      "assignedTeamName": "AKASH"
+      "assignedTeamName": "AKASH",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2027-07-31"
     },
     {
       "id": "tsk-auto-cli-1792925711987-626-itr",
@@ -4985,7 +5492,10 @@
       "financialYear": "Tax Year 2026-27",
       "clientName": "PREMNARAYAN SAHU",
       "assignedTeamId": "",
-      "assignedTeamName": "PRADEEP"
+      "assignedTeamName": "PRADEEP",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2027-07-31"
     },
     {
       "id": "tsk-auto-cli-1792925711987-943-itr",
@@ -5000,7 +5510,10 @@
       "financialYear": "Tax Year 2026-27",
       "clientName": "DHRUV TRADING COMPANY",
       "assignedTeamId": "",
-      "assignedTeamName": "PRADEEP"
+      "assignedTeamName": "PRADEEP",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2027-07-31"
     },
     {
       "id": "tsk-auto-cli-1792925711988-939-itr",
@@ -5015,7 +5528,10 @@
       "financialYear": "Tax Year 2026-27",
       "clientName": "APSARA SAREES",
       "assignedTeamId": "",
-      "assignedTeamName": "DIVYA"
+      "assignedTeamName": "DIVYA",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2027-07-31"
     },
     {
       "id": "tsk-auto-cli-1792925711988-288-itr",
@@ -5030,7 +5546,10 @@
       "financialYear": "Tax Year 2026-27",
       "clientName": "APSARA FASHION HOUSE",
       "assignedTeamId": "",
-      "assignedTeamName": "DIVYA"
+      "assignedTeamName": "DIVYA",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2027-07-31"
     },
     {
       "id": "tsk-auto-cli-1792925711989-534-itr",
@@ -5045,7 +5564,10 @@
       "financialYear": "Tax Year 2026-27",
       "clientName": "MADHUBAN FASHION CORNER",
       "assignedTeamId": "",
-      "assignedTeamName": "DIVYA"
+      "assignedTeamName": "DIVYA",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2027-07-31"
     },
     {
       "id": "tsk-auto-cli-1792925711990-68-itr",
@@ -5060,7 +5582,10 @@
       "financialYear": "Tax Year 2026-27",
       "clientName": "ANKIT AGENCY",
       "assignedTeamId": "",
-      "assignedTeamName": "PRADEEP"
+      "assignedTeamName": "PRADEEP",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2027-07-31"
     },
     {
       "id": "tsk-auto-cli-1792925711991-567-itr",
@@ -5075,7 +5600,10 @@
       "financialYear": "Tax Year 2026-27",
       "clientName": "TEEKAM GENERAL STORES",
       "assignedTeamId": "",
-      "assignedTeamName": "PRADEEP"
+      "assignedTeamName": "PRADEEP",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2027-07-31"
     },
     {
       "id": "tsk-auto-cli-1792925711992-681-itr",
@@ -5090,7 +5618,10 @@
       "financialYear": "Tax Year 2026-27",
       "clientName": "SANJAY TRADERS",
       "assignedTeamId": "",
-      "assignedTeamName": "PRADEEP"
+      "assignedTeamName": "PRADEEP",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2027-07-31"
     },
     {
       "id": "tsk-auto-cli-1792925711992-613-itr",
@@ -5105,7 +5636,10 @@
       "financialYear": "Tax Year 2026-27",
       "clientName": "BABULAL GYAN CHAND JAIN",
       "assignedTeamId": "",
-      "assignedTeamName": "PAWAN"
+      "assignedTeamName": "PAWAN",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2027-07-31"
     },
     {
       "id": "tsk-auto-cli-1792925711993-579-itr",
@@ -5120,7 +5654,10 @@
       "financialYear": "Tax Year 2026-27",
       "clientName": "ALOK PUSTAK SADAN",
       "assignedTeamId": "",
-      "assignedTeamName": "PAWAN"
+      "assignedTeamName": "PAWAN",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2027-07-31"
     },
     {
       "id": "tsk-auto-cli-1792925711994-990-itr",
@@ -5135,7 +5672,10 @@
       "financialYear": "Tax Year 2026-27",
       "clientName": "SHIKSHA SAHITYA SADAN",
       "assignedTeamId": "",
-      "assignedTeamName": "PAWAN"
+      "assignedTeamName": "PAWAN",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2027-07-31"
     },
     {
       "id": "tsk-auto-cli-1792925712018-677-itr",
@@ -5150,7 +5690,10 @@
       "financialYear": "Tax Year 2026-27",
       "clientName": "RAWAT INFOCOM SERVICES",
       "assignedTeamId": "",
-      "assignedTeamName": "PAWAN"
+      "assignedTeamName": "PAWAN",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2027-07-31"
     },
     {
       "id": "tsk-auto-cli-1792925711997-851-itr",
@@ -5165,7 +5708,10 @@
       "financialYear": "Tax Year 2026-27",
       "clientName": "RAJESH KUMAR RAHUL KUMAR JAIN - RANI JAIN",
       "assignedTeamId": "",
-      "assignedTeamName": "PRADEEP"
+      "assignedTeamName": "PRADEEP",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2027-07-31"
     },
     {
       "id": "tsk-auto-cli-1792925711998-931-itr",
@@ -5180,7 +5726,10 @@
       "financialYear": "Tax Year 2026-27",
       "clientName": "SARITA STEELS",
       "assignedTeamId": "",
-      "assignedTeamName": "VIJAY"
+      "assignedTeamName": "VIJAY",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2027-07-31"
     },
     {
       "id": "tsk-auto-cli-1792925711998-378-itr",
@@ -5195,7 +5744,10 @@
       "financialYear": "Tax Year 2026-27",
       "clientName": "ANMOL CEMENT AGENCY",
       "assignedTeamId": "",
-      "assignedTeamName": "VIJAY"
+      "assignedTeamName": "VIJAY",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2027-07-31"
     },
     {
       "id": "tsk-auto-cli-1792925711998-640-itr",
@@ -5210,7 +5762,10 @@
       "financialYear": "Tax Year 2026-27",
       "clientName": "ARYAN STEELS",
       "assignedTeamId": "",
-      "assignedTeamName": "VIJAY"
+      "assignedTeamName": "VIJAY",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2027-07-31"
     },
     {
       "id": "tsk-auto-cli-1792925711999-178-itr",
@@ -5225,7 +5780,10 @@
       "financialYear": "Tax Year 2026-27",
       "clientName": "AGRAWALS STEELS",
       "assignedTeamId": "",
-      "assignedTeamName": "VIJAY"
+      "assignedTeamName": "VIJAY",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2027-07-31"
     },
     {
       "id": "tsk-auto-cli-1792925711999-625-itr",
@@ -5240,7 +5798,10 @@
       "financialYear": "Tax Year 2026-27",
       "clientName": "VEERA STEEL CORPORATION",
       "assignedTeamId": "",
-      "assignedTeamName": "VIJAY"
+      "assignedTeamName": "VIJAY",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2027-07-31"
     },
     {
       "id": "tsk-auto-cli-1792925711999-323-itr",
@@ -5255,7 +5816,10 @@
       "financialYear": "Tax Year 2026-27",
       "clientName": "NAMDEO WAREHOUSEING",
       "assignedTeamId": "",
-      "assignedTeamName": "AKASH"
+      "assignedTeamName": "AKASH",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2027-07-31"
     },
     {
       "id": "tsk-auto-cli-1792925712000-543-itr",
@@ -5270,7 +5834,10 @@
       "financialYear": "Tax Year 2026-27",
       "clientName": "NAMDEO TRADERS",
       "assignedTeamId": "",
-      "assignedTeamName": "AKASH"
+      "assignedTeamName": "AKASH",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2027-07-31"
     },
     {
       "id": "tsk-auto-cli-1792925712001-665-itr",
@@ -5285,7 +5852,10 @@
       "financialYear": "Tax Year 2026-27",
       "clientName": "KAMAKHYA FASHION HUB",
       "assignedTeamId": "",
-      "assignedTeamName": "AKASH"
+      "assignedTeamName": "AKASH",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2027-07-31"
     },
     {
       "id": "tsk-auto-cli-1792925712001-399-itr",
@@ -5300,7 +5870,10 @@
       "financialYear": "Tax Year 2026-27",
       "clientName": "HOTEL KAMAKHYA INN",
       "assignedTeamId": "",
-      "assignedTeamName": "AKASH"
+      "assignedTeamName": "AKASH",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2027-07-31"
     },
     {
       "id": "tsk-auto-cli-1792925712002-528-itr",
@@ -5315,7 +5888,10 @@
       "financialYear": "Tax Year 2026-27",
       "clientName": "KAMAKHYA FILLING STATION",
       "assignedTeamId": "",
-      "assignedTeamName": "AKASH"
+      "assignedTeamName": "AKASH",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2027-07-31"
     },
     {
       "id": "tsk-auto-cli-1792925712002-241-itr",
@@ -5330,7 +5906,10 @@
       "financialYear": "Tax Year 2026-27",
       "clientName": "MANJULA MAHILA MANDAL",
       "assignedTeamId": "",
-      "assignedTeamName": "AKASH"
+      "assignedTeamName": "AKASH",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2027-07-31"
     },
     {
       "id": "tsk-auto-cli-1792925712003-675-itr",
@@ -5345,7 +5924,10 @@
       "financialYear": "Tax Year 2026-27",
       "clientName": "RUCHI MAHILA MANDAL",
       "assignedTeamId": "",
-      "assignedTeamName": "AKASH"
+      "assignedTeamName": "AKASH",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2027-07-31"
     },
     {
       "id": "tsk-auto-cli-1792925712003-181-itr",
@@ -5360,7 +5942,10 @@
       "financialYear": "Tax Year 2026-27",
       "clientName": "MAA SHARDA TRADERS",
       "assignedTeamId": "",
-      "assignedTeamName": "AKASH"
+      "assignedTeamName": "AKASH",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2027-07-31"
     },
     {
       "id": "tsk-auto-cli-1792925712003-159-itr",
@@ -5375,7 +5960,10 @@
       "financialYear": "Tax Year 2026-27",
       "clientName": "NEW BAHU BETI COLLECTION",
       "assignedTeamId": "",
-      "assignedTeamName": "PAWAN"
+      "assignedTeamName": "PAWAN",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2027-07-31"
     },
     {
       "id": "tsk-auto-cli-1792925712004-598-itr",
@@ -5390,7 +5978,10 @@
       "financialYear": "Tax Year 2026-27",
       "clientName": "BAHU BETI EMPORIUM",
       "assignedTeamId": "",
-      "assignedTeamName": "PAWAN"
+      "assignedTeamName": "PAWAN",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2027-07-31"
     },
     {
       "id": "tsk-auto-cli-1792925712005-815-itr",
@@ -5405,7 +5996,10 @@
       "financialYear": "Tax Year 2026-27",
       "clientName": "DULHAN SAREE CENTER",
       "assignedTeamId": "",
-      "assignedTeamName": "PAWAN"
+      "assignedTeamName": "PAWAN",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2027-07-31"
     },
     {
       "id": "tsk-auto-cli-1792925712005-702-itr",
@@ -5420,7 +6014,10 @@
       "financialYear": "Tax Year 2026-27",
       "clientName": "NEW DULHAN SAREE CENTRE",
       "assignedTeamId": "",
-      "assignedTeamName": "PAWAN"
+      "assignedTeamName": "PAWAN",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2027-07-31"
     },
     {
       "id": "tsk-auto-cli-1792925712006-276-itr",
@@ -5435,7 +6032,10 @@
       "financialYear": "Tax Year 2026-27",
       "clientName": "NOWGONG FILLING STATION",
       "assignedTeamId": "",
-      "assignedTeamName": "RAVI"
+      "assignedTeamName": "RAVI",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2027-07-31"
     },
     {
       "id": "tsk-auto-cli-1792925712006-476-itr",
@@ -5450,7 +6050,10 @@
       "financialYear": "Tax Year 2026-27",
       "clientName": "THE BUNDELA",
       "assignedTeamId": "",
-      "assignedTeamName": "RAVI"
+      "assignedTeamName": "RAVI",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2027-07-31"
     },
     {
       "id": "tsk-auto-cli-1792925712006-106-itr",
@@ -5465,7 +6068,10 @@
       "financialYear": "Tax Year 2026-27",
       "clientName": "DEVENDRA AGENCIES",
       "assignedTeamId": "",
-      "assignedTeamName": "RAVI"
+      "assignedTeamName": "RAVI",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2027-07-31"
     },
     {
       "id": "tsk-auto-cli-1792925712007-138-itr",
@@ -5480,7 +6086,10 @@
       "financialYear": "Tax Year 2026-27",
       "clientName": "PRAVENDRA AGENCIES",
       "assignedTeamId": "",
-      "assignedTeamName": "RAVI"
+      "assignedTeamName": "RAVI",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2027-07-31"
     },
     {
       "id": "tsk-auto-cli-1792925712008-247-itr",
@@ -5495,7 +6104,10 @@
       "financialYear": "Tax Year 2026-27",
       "clientName": "AGRAWAL AGENCIES",
       "assignedTeamId": "",
-      "assignedTeamName": "RAVI"
+      "assignedTeamName": "RAVI",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2027-07-31"
     },
     {
       "id": "tsk-auto-cli-1792925712009-837-itr",
@@ -5510,7 +6122,10 @@
       "financialYear": "Tax Year 2026-27",
       "clientName": "SANJAY DALL INDUSTRIES",
       "assignedTeamId": "",
-      "assignedTeamName": "RAVI"
+      "assignedTeamName": "RAVI",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2027-07-31"
     },
     {
       "id": "tsk-auto-cli-1792925712011-889-itr",
@@ -5525,7 +6140,10 @@
       "financialYear": "Tax Year 2026-27",
       "clientName": "GAHOI TRADING COMPANY",
       "assignedTeamId": "",
-      "assignedTeamName": "RAVI"
+      "assignedTeamName": "RAVI",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2027-07-31"
     },
     {
       "id": "tsk-auto-cli-1792925712012-696-itr",
@@ -5540,7 +6158,10 @@
       "financialYear": "Tax Year 2026-27",
       "clientName": "BALAJI PULSES",
       "assignedTeamId": "",
-      "assignedTeamName": "RAVI"
+      "assignedTeamName": "RAVI",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2027-07-31"
     },
     {
       "id": "tsk-auto-cli-1792925712016-554-itr",
@@ -5555,7 +6176,10 @@
       "financialYear": "Tax Year 2026-27",
       "clientName": "HOTEL EVA GALAXY",
       "assignedTeamId": "",
-      "assignedTeamName": "RAVI"
+      "assignedTeamName": "RAVI",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2027-07-31"
     },
     {
       "id": "tsk-auto-cli-1792925712019-885-itr",
@@ -5570,7 +6194,10 @@
       "financialYear": "Tax Year 2026-27",
       "clientName": "GEETA TELECOM",
       "assignedTeamId": "",
-      "assignedTeamName": "PAWAN"
+      "assignedTeamName": "PAWAN",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2027-07-31"
     },
     {
       "id": "tsk-auto-cli-1792925712019-990-itr",
@@ -5585,7 +6212,10 @@
       "financialYear": "Tax Year 2026-27",
       "clientName": "VARDHMAN TRADERS",
       "assignedTeamId": "",
-      "assignedTeamName": "ISHAN"
+      "assignedTeamName": "ISHAN",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2027-07-31"
     },
     {
       "id": "tsk-auto-cli-1792925712020-324-itr",
@@ -5600,7 +6230,10 @@
       "financialYear": "Tax Year 2026-27",
       "clientName": "MAHAVEER GENERAL STORE",
       "assignedTeamId": "",
-      "assignedTeamName": "ISHAN"
+      "assignedTeamName": "ISHAN",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2027-07-31"
     },
     {
       "id": "tsk-auto-cli-1792925712021-131-itr",
@@ -5615,7 +6248,10 @@
       "financialYear": "Tax Year 2026-27",
       "clientName": "VARDHMAN GENERAL STORE",
       "assignedTeamId": "",
-      "assignedTeamName": "ISHAN"
+      "assignedTeamName": "ISHAN",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2027-07-31"
     },
     {
       "id": "tsk-auto-cli-1792925712022-719-itr",
@@ -5630,7 +6266,10 @@
       "financialYear": "Tax Year 2026-27",
       "clientName": "THE WHITE STORE BY VARYA'S",
       "assignedTeamId": "",
-      "assignedTeamName": "RAVI"
+      "assignedTeamName": "RAVI",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2027-07-31"
     },
     {
       "id": "tsk-auto-cli-1792925712023-382-itr",
@@ -5645,7 +6284,10 @@
       "financialYear": "Tax Year 2026-27",
       "clientName": "ANANT SHAKTI MOBILE GALLERY",
       "assignedTeamId": "",
-      "assignedTeamName": "RAVI"
+      "assignedTeamName": "RAVI",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2027-07-31"
     },
     {
       "id": "tsk-auto-cli-1792925712024-87-itr",
@@ -5660,7 +6302,10 @@
       "financialYear": "Tax Year 2026-27",
       "clientName": "SURESH SOUND",
       "assignedTeamId": "",
-      "assignedTeamName": "PAWAN"
+      "assignedTeamName": "PAWAN",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2027-07-31"
     },
     {
       "id": "tsk-auto-cli-1792925712025-935-itr",
@@ -5675,7 +6320,10 @@
       "financialYear": "Tax Year 2026-27",
       "clientName": "PAWAN HARDWARE & PLYWOOD",
       "assignedTeamId": "",
-      "assignedTeamName": "PAWAN"
+      "assignedTeamName": "PAWAN",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2027-07-31"
     },
     {
       "id": "tsk-auto-cli-1792925712026-329-itr",
@@ -5690,7 +6338,10 @@
       "financialYear": "Tax Year 2026-27",
       "clientName": "SATGURU ENTERPRISES-HARDWARE",
       "assignedTeamId": "",
-      "assignedTeamName": "PAWAN"
+      "assignedTeamName": "PAWAN",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2027-07-31"
     },
     {
       "id": "tsk-auto-cli-1792925712028-118-itr",
@@ -5705,7 +6356,10 @@
       "financialYear": "Tax Year 2026-27",
       "clientName": "ASHIRWAD PAINT SANITARY AND HARDWARE",
       "assignedTeamId": "",
-      "assignedTeamName": "PAWAN"
+      "assignedTeamName": "PAWAN",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2027-07-31"
     },
     {
       "id": "tsk-auto-cli-1792925712029-721-itr",
@@ -5720,7 +6374,10 @@
       "financialYear": "Tax Year 2026-27",
       "clientName": "ODHNI SAREES",
       "assignedTeamId": "",
-      "assignedTeamName": "AKASH"
+      "assignedTeamName": "AKASH",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2027-07-31"
     },
     {
       "id": "tsk-auto-cli-1792925712030-578-itr",
@@ -5735,7 +6392,10 @@
       "financialYear": "Tax Year 2026-27",
       "clientName": "KOMAL SAREES",
       "assignedTeamId": "",
-      "assignedTeamName": "AKASH"
+      "assignedTeamName": "AKASH",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2027-07-31"
     },
     {
       "id": "tsk-auto-cli-1792925712030-869-itr",
@@ -5750,7 +6410,10 @@
       "financialYear": "Tax Year 2026-27",
       "clientName": "ASHIRWAD BAKERS",
       "assignedTeamId": "",
-      "assignedTeamName": "KABIR"
+      "assignedTeamName": "KABIR",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2027-07-31"
     },
     {
       "id": "tsk-auto-cli-1792925712031-455-itr",
@@ -5765,7 +6428,10 @@
       "financialYear": "Tax Year 2026-27",
       "clientName": "MAA BAGRAJAN TRADING COMPANY",
       "assignedTeamId": "",
-      "assignedTeamName": "KABIR"
+      "assignedTeamName": "KABIR",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2027-07-31"
     },
     {
       "id": "tsk-auto-cli-1792925712031-862-itr",
@@ -5780,7 +6446,10 @@
       "financialYear": "Tax Year 2026-27",
       "clientName": "RAJARAM SWAMIPRASAD TRADING COMPANY",
       "assignedTeamId": "",
-      "assignedTeamName": "KABIR"
+      "assignedTeamName": "KABIR",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2027-07-31"
     },
     {
       "id": "tsk-auto-cli-1792925712032-998-itr",
@@ -5795,7 +6464,10 @@
       "financialYear": "Tax Year 2026-27",
       "clientName": "SHRI SATGURU HOSIERY & READYMADE",
       "assignedTeamId": "",
-      "assignedTeamName": "PRADEEP"
+      "assignedTeamName": "PRADEEP",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2027-07-31"
     },
     {
       "id": "tsk-auto-cli-1792925576133-615-itr",
@@ -5810,7 +6482,10 @@
       "financialYear": "Tax Year 2026-27",
       "clientName": "S. R. TRADING COMPANY",
       "assignedTeamId": "",
-      "assignedTeamName": "KABIR"
+      "assignedTeamName": "KABIR",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2027-07-31"
     },
     {
       "id": "tsk-auto-cli-1792925526886-383-itr",
@@ -5825,7 +6500,10 @@
       "financialYear": "Tax Year 2026-27",
       "clientName": "SYED BROTHERS, NOWGONG",
       "assignedTeamId": "",
-      "assignedTeamName": "RAVI"
+      "assignedTeamName": "RAVI",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2027-07-31"
     },
     {
       "id": "tsk-auto-cli-1792925518993-415-itr",
@@ -5840,7 +6518,10 @@
       "financialYear": "Tax Year 2026-27",
       "clientName": "SYED INFOCOM",
       "assignedTeamId": "",
-      "assignedTeamName": "RAVI"
+      "assignedTeamName": "RAVI",
+      "recurrenceMode": "REPEATED",
+      "isRecurring": true,
+      "nextAutoScheduledDate": "2027-07-31"
     }
   ],
   "team": [
@@ -5848,9 +6529,10 @@
       "id": "team-1",
       "name": "RAVI KATARA",
       "role": "ADMIN",
-      "designation": "Head of Department / Senior Partner",
-      "phone": "+91 8982147763",
       "email": "arya4186@gmail.com",
+      "phone": "+91 8982147763",
+      "pin": "1517",
+      "designation": "Head of Department / Senior Partner",
       "assignedClientIds": []
     },
     {
@@ -5941,6 +6623,6 @@
   },
   "guestLeads": [],
   "firebaseConfig": null,
-  "updatedAt": "2026-11-28T13:29:06.231Z",
-  "updatedAtIST": "1/11/2026, 9:07:16 pm"
+  "updatedAt": "2026-12-11T15:31:53.356Z",
+  "updatedAtIST": "11/12/2026, 9:01:53 pm"
 }
