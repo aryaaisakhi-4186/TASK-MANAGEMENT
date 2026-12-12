@@ -304,9 +304,9 @@ export const MetricReportModal: React.FC<Props> = ({
     XLSX.writeFile(workbook, `TASK-VAANI_Extra_Fees_Report${searchSuffix}_${new Date().toISOString().split('T')[0]}.xlsx`);
   };
 
-  // Available categories for sub-tabs
+  // Available categories for dropdown selector
   const categoryTabs = [
-    { key: 'ALL', label: 'All Obligations', count: categoryCounts.ALL },
+    { key: 'ALL', label: 'All', count: categoryCounts.ALL },
     { key: 'GST', label: 'GST Returns', count: categoryCounts.GST },
     { key: 'VAT', label: 'VAT Returns & Tax', count: categoryCounts.VAT },
     { key: 'TDS', label: 'TDS / TCS', count: categoryCounts.TDS },
@@ -476,26 +476,27 @@ export const MetricReportModal: React.FC<Props> = ({
             </div>
           </div>
 
-          {/* Category Tabs (GST | TDS | Income Tax | Audit | ROC) */}
+          {/* Category Dropdown Selector */}
           {activeReportTab !== 'EXTRA_FEES' && (
-            <div className="flex flex-wrap items-center gap-1.5 pt-0.5 pb-1 shrink-0">
-              <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1 mr-1">
+            <div className="flex items-center gap-2 pt-0.5 pb-1 shrink-0">
+              <label
+                htmlFor="report-category-select"
+                className="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider flex items-center gap-1 shrink-0"
+              >
                 <Filter size={11} /> Category:
-              </span>
-              {categoryTabs.map(tab => (
-                <button
-                  key={tab.key}
-                  type="button"
-                  onClick={() => setSelectedCategory(tab.key)}
-                  className={`px-3 py-1.5 rounded-lg text-[11px] font-bold transition-all whitespace-nowrap border shadow-sm ${
-                    selectedCategory === tab.key
-                      ? 'bg-amber-500 text-slate-950 border-amber-600 shadow-sm'
-                      : 'bg-white dark:bg-slate-950 text-slate-600 dark:text-slate-400 border-slate-200 dark:border-slate-800 hover:border-slate-400'
-                  }`}
-                >
-                  {tab.label} <span className="opacity-70 font-mono">({tab.count})</span>
-                </button>
-              ))}
+              </label>
+              <select
+                id="report-category-select"
+                value={selectedCategory}
+                onChange={(e) => setSelectedCategory(e.target.value)}
+                className="px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-500/15 dark:bg-slate-950 text-slate-900 dark:text-amber-300 border border-amber-500/50 focus:outline-none focus:ring-2 focus:ring-amber-500 shadow-sm cursor-pointer min-w-[160px] max-w-full"
+              >
+                {categoryTabs.map(tab => (
+                  <option key={tab.key} value={tab.key}>
+                    {tab.label} ({tab.count})
+                  </option>
+                ))}
+              </select>
             </div>
           )}
         </div>
