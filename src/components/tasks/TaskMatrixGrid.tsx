@@ -687,8 +687,8 @@ export const TaskMatrixGrid: React.FC<{
         </div>
       )}
 
-      {/* Sticky Compliance Tabs & Search Filter Header (Stays Visible When Scrolling) */}
-      <div className="sticky top-[61px] z-20 bg-slate-100/95 dark:bg-slate-950/95 backdrop-blur-md pt-2 pb-3 space-y-2.5 -mx-3.5 sm:-mx-4 md:-mx-6 lg:-mx-8 px-3.5 sm:px-4 md:px-6 lg:px-8 border-b border-slate-200/80 dark:border-slate-800/80 shadow-xs">
+      {/* Compliance Tabs & Search Filter Header (Sticky on Desktop, Flows Naturally on Mobile) */}
+      <div className="md:sticky md:top-[61px] z-20 bg-slate-100/95 dark:bg-slate-950/95 backdrop-blur-md pt-2 pb-3 space-y-2.5 md:-mx-6 lg:-mx-8 md:px-6 lg:px-8 border-b border-slate-200/80 dark:border-slate-800/80 shadow-xs">
         {/* Categorized Recurring Tabs */}
         <RecurringCompliance activeTab={activeTab} setActiveTab={setActiveTab} />
 
@@ -944,9 +944,105 @@ export const TaskMatrixGrid: React.FC<{
                     </div>
                   </div>
 
-                  {/* Tasks Table under this Client */}
+                  {/* Tasks Table / Mobile Cards under this Client */}
                   {!isCollapsed && (
-                    <div className="overflow-x-auto">
+                    <div>
+                      {/* MOBILE CARDS FOR CLIENT TASKS (< md) */}
+                      <div className="md:hidden divide-y divide-slate-200/80 dark:divide-slate-800/60">
+                        {group.tasks.map((task, idx) => (
+                          <div key={`mob-cw-${task.id}-${idx}`} className="p-3 space-y-2 bg-white dark:bg-slate-950/60">
+                            <div className="flex items-start justify-between gap-2">
+                              <div className="min-w-0">
+                                <span className="text-[10px] font-mono text-slate-400 mr-1.5">#{idx + 1}</span>
+                                <span className="font-bold text-slate-900 dark:text-white text-xs">{task.title}</span>
+                                {task.description && (
+                                  <p className={`text-[11px] mt-1 ${
+                                    task.description.includes('Forwarded')
+                                      ? 'p-1.5 rounded-lg bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 border border-emerald-500/30 font-semibold'
+                                      : 'text-slate-500 dark:text-slate-400 line-clamp-2'
+                                  }`}>
+                                    {task.description}
+                                  </p>
+                                )}
+                              </div>
+                              <button
+                                type="button"
+                                onClick={() => cycleStatus(task)}
+                                className="shrink-0 cursor-pointer active:scale-95"
+                              >
+                                {getStatusBadge(task.status)}
+                              </button>
+                            </div>
+
+                            <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] bg-slate-50 dark:bg-slate-900/70 p-2 rounded-xl border border-slate-200/70 dark:border-slate-800">
+                              <div className="flex items-center gap-1.5 font-mono">
+                                <span className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-amber-700 dark:text-amber-300 font-bold text-[10px]">{task.category}</span>
+                                <span className="text-slate-700 dark:text-slate-300 font-semibold">Due: {task.dueDate}</span>
+                              </div>
+                              <span className="text-slate-600 dark:text-slate-300 font-semibold">👤 {task.assignedTeamName}</span>
+                            </div>
+
+                            <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+                              {task.status !== 'DONE' && (
+                                <button
+                                  type="button"
+                                  onClick={() => setTaskForRemarks({ task, seconds: 0, initialForwardMode: true })}
+                                  className="flex-1 py-2 px-2.5 rounded-xl bg-emerald-600 text-white font-bold text-[11px] active:scale-95"
+                                >
+                                  ✓ Done / ➡️ Forward
+                                </button>
+                              )}
+                              {task.status === 'DONE' && isTaskRepeated(task) && (
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    const rolled = rollTaskToNextDueDate(task.id);
+                                    if (rolled) {
+                                      setActionNotice(`🤖 CA CompliBot AI: "${rolled.title}" (${rolled.clientName}) has been set to PENDING for Next Due Date (${rolled.dueDate})!`);
+                                      setTimeout(() => setActionNotice(null), 4000);
+                                    }
+                                  }}
+                                  className="flex-1 py-2 px-2.5 rounded-xl bg-emerald-600 text-white font-bold text-[11px] active:scale-95"
+                                >
+                                  🔁 Next Due
+                                </button>
+                              )}
+                              <button
+                                type="button"
+                                onClick={() => onOpenEditTask(task)}
+                                className="px-3 py-2 rounded-xl bg-amber-500/15 text-amber-900 dark:text-amber-300 border border-amber-500/30 font-bold text-[11px] flex items-center gap-1"
+                              >
+                                <Edit3 size={12} /> Edit
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setTaskToDelete(task);
+                                  setDeleteRemark('');
+                                  setDeleteError('');
+                                }}
+                                className="p-2 rounded-xl bg-red-500/10 text-red-600 dark:text-red-400 border border-red-500/30"
+                              >
+                                <Trash2 size={13} />
+                              </button>
+                            </div>
+                          </div>
+                        ))}
+                        {group.tasks.length === 0 && (
+                          <div className="p-6 text-center text-slate-400">
+                            <p className="text-xs font-medium mb-2">No compliance tasks added for {client.tradeName} yet.</p>
+                            <button
+                              type="button"
+                              onClick={() => onOpenCreateTask(client.id)}
+                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500 text-slate-950 font-bold text-xs"
+                            >
+                              <Plus size={14} /> + Add First Task
+                            </button>
+                          </div>
+                        )}
+                      </div>
+
+                      <div className="hidden md:block overflow-x-auto">
                       <table className="w-full text-left text-xs border-collapse">
                         <thead>
                           <tr className="bg-slate-100/70 dark:bg-slate-950/60 border-b border-slate-200 dark:border-slate-800 text-slate-500 font-semibold uppercase tracking-wider text-[11px]">
@@ -1212,6 +1308,7 @@ export const TaskMatrixGrid: React.FC<{
                         </button>
                       </div>
                     </div>
+                  </div>
                   )}
 
                 </GlassCard>
@@ -1220,9 +1317,97 @@ export const TaskMatrixGrid: React.FC<{
           )}
         </div>
       ) : (
-        /* 2. FLAT MASTER TABLE VIEW (ALTERNATIVE) */
+        /* 2. FLAT MASTER TABLE VIEW (Mobile Cards + Desktop Table) */
         <GlassCard className="overflow-hidden" variant="elevated">
-          <div className="overflow-x-auto max-h-[calc(100vh-250px)] overflow-y-auto relative scrollbar-thin">
+          {/* Mobile Flat Task Cards (< md) */}
+          <div className="md:hidden divide-y divide-slate-200/80 dark:divide-slate-800/70 max-h-[75dvh] overflow-y-auto">
+            {filteredTasks.map((task, idx) => {
+              const isThisTaskTimed = activeTimedTask?.id === task.id;
+              return (
+                <div key={`mob-flat-${task.id}-${idx}`} className={`p-3.5 space-y-2 ${isThisTaskTimed ? 'bg-emerald-500/10 dark:bg-emerald-950/30' : 'bg-white dark:bg-slate-950'}`}>
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <p className="text-[11px] font-bold text-amber-700 dark:text-amber-300">
+                        #{idx + 1} • {task.clientName}
+                      </p>
+                      <p className="font-bold text-sm text-slate-900 dark:text-white leading-snug">{task.title}</p>
+                      {task.description && (
+                        <p className={`text-[11px] mt-1 ${
+                          task.description.includes('Forwarded')
+                            ? 'p-1.5 rounded-lg bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 border border-emerald-500/30 font-semibold'
+                            : 'text-slate-500 dark:text-slate-400 line-clamp-2'
+                        }`}>
+                          {task.description}
+                        </p>
+                      )}
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => cycleStatus(task)}
+                      className="shrink-0 cursor-pointer active:scale-95"
+                    >
+                      {getStatusBadge(task.status)}
+                    </button>
+                  </div>
+
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] bg-slate-50 dark:bg-slate-900/70 p-2 rounded-xl border border-slate-200/80 dark:border-slate-800">
+                    <div className="flex items-center gap-1.5 font-mono">
+                      <span className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-amber-700 dark:text-amber-300 font-bold text-[10px]">{task.category}</span>
+                      <span className="font-bold text-slate-700 dark:text-slate-300">Due: {task.dueDate}</span>
+                    </div>
+                    <span className="font-semibold text-slate-600 dark:text-slate-300">👤 {task.assignedTeamName}</span>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+                    <button
+                      type="button"
+                      onClick={() => setTaskForCamera(task)}
+                      className="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-emerald-600 dark:text-emerald-400 border border-slate-200 dark:border-slate-700"
+                      title="Open Camera Selfie"
+                    >
+                      <Camera size={14} />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleToggleTaskTimer(task)}
+                      className={`px-2.5 py-2 rounded-xl text-[11px] font-bold flex items-center gap-1 border ${
+                        isThisTaskTimed
+                          ? 'bg-red-600 text-white border-red-600 animate-pulse'
+                          : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700'
+                      }`}
+                    >
+                      {isThisTaskTimed ? <><Square size={12} /> {formatTimer(timerSeconds)}</> : <><Play size={12} className="text-amber-500" /> Start</>}
+                    </button>
+                    {task.status !== 'DONE' && (
+                      <button
+                        type="button"
+                        onClick={() => setTaskForRemarks({ task, seconds: 0, initialForwardMode: true })}
+                        className="flex-1 py-2 px-2.5 rounded-xl bg-emerald-600 text-white font-bold text-[11px]"
+                      >
+                        ✓ Done / Forward
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => onOpenEditTask(task)}
+                      className="px-2.5 py-2 rounded-xl bg-amber-500/15 text-amber-900 dark:text-amber-300 border border-amber-500/30 font-bold text-[11px]"
+                    >
+                      <Edit3 size={13} />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => { setTaskToDelete(task); setDeleteRemark(''); setDeleteError(''); }}
+                      className="p-2 rounded-xl bg-red-500/10 text-red-600 border border-red-500/30"
+                    >
+                      <Trash2 size={13} />
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          <div className="hidden md:block overflow-x-auto max-h-[calc(100vh-250px)] overflow-y-auto relative scrollbar-thin">
             <table className="w-full text-left text-xs border-collapse">
               <thead className="sticky top-0 z-20 bg-slate-100 dark:bg-slate-900 shadow-sm border-b border-slate-200 dark:border-slate-800">
                 <tr className="bg-slate-100 dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 font-bold uppercase tracking-wider text-[11px]">

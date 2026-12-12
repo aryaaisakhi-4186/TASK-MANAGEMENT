@@ -42,25 +42,25 @@ export const Navbar: React.FC<{
   };
 
   return (
-    <header className="sticky top-0 z-30 w-full max-w-full bg-white/90 dark:bg-slate-950/80 backdrop-blur-xl border-b border-slate-200/90 dark:border-slate-800/80 px-3 lg:px-6 py-2.5 transition-colors shadow-sm overflow-x-hidden">
+    <header className="sticky top-0 z-30 w-full max-w-full bg-white/95 dark:bg-slate-950/90 backdrop-blur-xl border-b border-slate-200/90 dark:border-slate-800/80 px-2.5 sm:px-4 lg:px-6 py-2 transition-colors shadow-sm overflow-x-hidden">
       <div className="w-full max-w-full flex items-center justify-between gap-2 md:gap-4">
         
         {/* Logo & Branding */}
-        <div className="flex items-center gap-2.5 shrink-0">
-          <div className="relative flex items-center justify-center w-10 h-10 rounded-xl bg-gradient-to-br from-amber-500 via-amber-600 to-amber-700 text-white shadow-md shadow-amber-500/30 border border-amber-400 shrink-0">
-            <Scale className="text-white" size={22} />
+        <div className="flex items-center gap-2 shrink-0 min-w-0">
+          <div className="relative flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-amber-500 via-amber-600 to-amber-700 text-white shadow-md shadow-amber-500/30 border border-amber-400 shrink-0">
+            <Scale className="text-white" size={20} />
           </div>
-          <div>
+          <div className="min-w-0">
             <div className="flex items-center gap-1.5">
-              <span className="text-base sm:text-lg font-black tracking-wider text-slate-900 dark:text-white font-serif whitespace-nowrap">TASK-VAANI</span>
+              <span className="text-sm sm:text-lg font-black tracking-wider text-slate-900 dark:text-white font-serif whitespace-nowrap">TASK-VAANI</span>
             </div>
-            <p className="text-[9px] sm:text-[10px] text-slate-500 dark:text-slate-400 tracking-wide font-medium whitespace-nowrap">Statutory Compliance Hub</p>
+            <p className="text-[9px] sm:text-[10px] text-slate-500 dark:text-slate-400 tracking-wide font-medium whitespace-nowrap truncate">Statutory Compliance Hub</p>
           </div>
         </div>
 
-        {/* Center Shift Status & Lunch Break Push Button Widget */}
+        {/* Desktop Center Shift Status & Lunch Break Push Button Widget */}
         {currentRole !== 'CLIENT' && (
-          <div className="flex items-center gap-1.5 shrink-0">
+          <div className="hidden md:flex items-center gap-1.5 shrink-0">
             {officeStatus === 'LOGGED_OFF' && (
               <button
                 onClick={() => loginOffice(currentUser?.id || 'admin', currentUser?.name || 'Staff')}
@@ -142,16 +142,16 @@ export const Navbar: React.FC<{
         </div>
 
         {/* Right Action Icons & User Status */}
-        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <div className="flex items-center gap-1 sm:gap-2 shrink-0">
           
           {/* 1-Click Update Online Button */}
           {onOpenOnlineUpdate && (
             <button
               onClick={onOpenOnlineUpdate}
               title="1-Click Publish & Update App Changes Online"
-              className="px-2.5 py-2 rounded-xl bg-emerald-500/15 dark:bg-emerald-500/20 border border-emerald-500/40 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500 hover:text-slate-950 transition-all hover:scale-105 shadow-sm flex items-center gap-1.5 text-xs font-black"
+              className="p-2 sm:px-2.5 sm:py-2 rounded-xl bg-emerald-500/15 dark:bg-emerald-500/20 border border-emerald-500/40 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500 hover:text-slate-950 transition-all shadow-sm flex items-center gap-1.5 text-xs font-black"
             >
-              <Rocket size={16} className="text-emerald-500 group-hover:text-slate-950" />
+              <Rocket size={16} className="text-emerald-500" />
               <span className="hidden md:inline">Update Online</span>
             </button>
           )}
@@ -161,9 +161,9 @@ export const Navbar: React.FC<{
             <button
               onClick={onOpenGuestLeads}
               title="View Guest Demo Leads & 15-Day Trial Records"
-              className="p-2 rounded-xl bg-purple-500/10 dark:bg-purple-500/15 border border-purple-500/30 text-purple-600 dark:text-purple-400 hover:bg-purple-500 hover:text-white dark:hover:bg-purple-500 dark:hover:text-slate-950 transition-all hover:scale-105 shadow-sm flex items-center gap-1.5 text-xs font-bold"
+              className="p-2 rounded-xl bg-purple-500/10 dark:bg-purple-500/15 border border-purple-500/30 text-purple-600 dark:text-purple-400 hover:bg-purple-500 hover:text-white transition-all shadow-sm flex items-center gap-1.5 text-xs font-bold"
             >
-              <Users size={16} className="text-purple-500 group-hover:text-white" />
+              <Users size={16} className="text-purple-500" />
               <span className="hidden lg:inline">Guest Leads</span>
             </button>
           )}
@@ -173,9 +173,9 @@ export const Navbar: React.FC<{
             <button
               onClick={onOpenFirebaseModal}
               title="Firebase Real-Time Cloud Sync & Online Database"
-              className="p-2 rounded-xl bg-orange-500/10 dark:bg-orange-500/15 border border-orange-500/30 text-orange-600 dark:text-orange-400 hover:bg-orange-500 hover:text-white dark:hover:bg-orange-500 dark:hover:text-slate-950 transition-all hover:scale-105 shadow-sm flex items-center gap-1 text-xs font-bold"
+              className="hidden sm:flex p-2 rounded-xl bg-orange-500/10 dark:bg-orange-500/15 border border-orange-500/30 text-orange-600 dark:text-orange-400 hover:bg-orange-500 hover:text-white transition-all shadow-sm items-center gap-1 text-xs font-bold"
             >
-              <Flame size={18} className="text-orange-500 group-hover:text-white" />
+              <Flame size={17} className="text-orange-500" />
               <span className="hidden lg:inline">Cloud Sync</span>
             </button>
           )}
@@ -184,9 +184,9 @@ export const Navbar: React.FC<{
           <button
             onClick={triggerMorningAlarm}
             title="Test 10:30 AM Statutory Alarm & Chime"
-            className="p-2 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-700/60 text-amber-600 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-slate-800 transition-all hover:scale-105 shadow-sm"
+            className="p-2 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-700/60 text-amber-600 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-slate-800 transition-all shadow-sm"
           >
-            <Bell size={18} />
+            <Bell size={17} />
           </button>
 
           {/* Theme Toggle */}
@@ -195,7 +195,7 @@ export const Navbar: React.FC<{
             title="Toggle Day Light / Dark / High-Contrast Theme"
             className="p-2 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-700/60 text-slate-700 dark:text-slate-300 hover:text-amber-600 dark:hover:text-white hover:bg-amber-50 dark:hover:bg-slate-800 transition-all shadow-sm"
           >
-            {theme === 'light' ? <Sun size={18} className="text-amber-500" /> : <Moon size={18} className="text-amber-400" />}
+            {theme === 'light' ? <Sun size={17} className="text-amber-500" /> : <Moon size={17} className="text-amber-400" />}
           </button>
 
           {/* Role Switcher Button */}
@@ -209,14 +209,19 @@ export const Navbar: React.FC<{
           </button>
 
           {/* Current User Pill */}
-          <div className="flex items-center gap-2.5 pl-2 border-l border-slate-200 dark:border-slate-800">
-            <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-amber-500 to-amber-400 flex items-center justify-center text-slate-950 font-bold text-xs shadow-md">
+          <div className="flex items-center gap-1.5 sm:gap-2.5 pl-1.5 sm:pl-2 border-l border-slate-200 dark:border-slate-800">
+            <button
+              type="button"
+              onClick={onOpenRoleModal}
+              title="Switch Role / Profile"
+              className="w-8 h-8 rounded-full bg-gradient-to-tr from-amber-500 to-amber-400 flex items-center justify-center text-slate-950 font-bold text-xs shadow-md shrink-0 cursor-pointer"
+            >
               {currentUser?.avatar ? (
                 <img src={currentUser.avatar} alt="User" className="w-full h-full rounded-full object-cover" />
               ) : (
                 (currentUser?.name && !currentUser.name.includes('ARYA ASSOCIATES') ? currentUser.name : (settings.adminName || 'RAVI KATARA')).charAt(0) || 'U'
               )}
-            </div>
+            </button>
             <div className="hidden md:block text-left">
               <p className="text-xs font-bold text-slate-900 dark:text-white line-clamp-1">
                 {currentUser?.name && !currentUser.name.includes('ARYA ASSOCIATES') && !currentUser.name.includes('VAANI') 
@@ -241,6 +246,70 @@ export const Navbar: React.FC<{
         </div>
 
       </div>
+
+      {/* Mobile Compact Office Shift & Lunch Break Bar (< md) */}
+      {currentRole !== 'CLIENT' && (
+        <div className="md:hidden mt-2 pt-2 border-t border-slate-200/80 dark:border-slate-800/80 flex items-center justify-between gap-2">
+          {officeStatus === 'LOGGED_OFF' && (
+            <button
+              onClick={() => loginOffice(currentUser?.id || 'admin', currentUser?.name || 'Staff')}
+              className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs shadow-sm active:scale-95 transition-all"
+            >
+              <span className="w-2 h-2 rounded-full bg-white animate-ping"></span>
+              <Power size={13} />
+              <span>🟢 Office Login (Shift IN)</span>
+            </button>
+          )}
+
+          {officeStatus === 'LOGGED_IN' && (
+            <div className="w-full flex items-center justify-between gap-1.5 p-1 rounded-xl bg-emerald-500/10 border border-emerald-500/30">
+              <div className="px-2 py-1 text-[11px] font-bold text-emerald-800 dark:text-emerald-300 flex items-center gap-1 shrink-0">
+                <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
+                <span className="font-mono">
+                  IN {officeLoginTime ? new Date(officeLoginTime).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }) : 'Active'}
+                </span>
+              </div>
+
+              <button
+                onClick={() => startLunchBreak(currentUser?.id || 'admin', currentUser?.name || 'Staff')}
+                className="flex-1 justify-center px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-600 text-slate-950 font-black text-[11px] flex items-center gap-1 shadow-xs active:scale-95"
+              >
+                <Utensils size={12} />
+                <span>🍽️ Lunch Break</span>
+              </button>
+
+              <button
+                onClick={() => {
+                  if (window.confirm('Are you sure you want to Log-Off from Office shift for the day? Your net working hours and shift report will be recorded.')) {
+                    logoffOffice(currentUser?.id || 'admin', currentUser?.name || 'Staff');
+                  }
+                }}
+                className="px-2.5 py-1 rounded-lg bg-red-500/15 text-red-700 dark:text-red-300 text-[11px] font-bold flex items-center gap-1 shrink-0"
+              >
+                <Power size={12} />
+                <span>Off</span>
+              </button>
+            </div>
+          )}
+
+          {officeStatus === 'ON_LUNCH_BREAK' && (
+            <div className="w-full flex items-center justify-between gap-1.5 p-1 rounded-xl bg-amber-500/15 border border-amber-500/40">
+              <div className="px-2 py-1 text-[11px] font-bold text-amber-900 dark:text-amber-300 flex items-center gap-1">
+                <span className="w-2 h-2 rounded-full bg-amber-500 animate-ping"></span>
+                <span>🍽️ On Lunch</span>
+              </div>
+
+              <button
+                onClick={() => endLunchBreak(currentUser?.id || 'admin', currentUser?.name || 'Staff')}
+                className="flex-1 justify-center px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-black text-[11px] flex items-center gap-1 shadow-xs active:scale-95"
+              >
+                <Play size={12} />
+                <span>▶ Resume Work</span>
+              </button>
+            </div>
+          )}
+        </div>
+      )}
     </header>
   );
 };

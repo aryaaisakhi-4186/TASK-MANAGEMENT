@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
-import { LayoutDashboard, CalendarCheck2, Clock, FolderKanban, Bot, MoreHorizontal, FileText } from 'lucide-react';
+import { LayoutDashboard, CalendarCheck2, Users, FolderKanban, Bot, MoreHorizontal, FileText } from 'lucide-react';
 import { MobileMoreDrawer } from './MobileMoreDrawer';
 import { InstallPWAModal } from './InstallPWAModal';
 
@@ -25,8 +25,8 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({ activeTab, set
     : [
         { id: 'dashboard', label: 'Home', icon: LayoutDashboard },
         { id: 'tasks', label: 'Tasks', icon: CalendarCheck2 },
+        { id: 'clients', label: 'Clients', icon: Users },
         { id: 'documents', label: 'Docs', icon: FolderKanban },
-        { id: 'audit', label: 'History', icon: FileText },
         { id: 'ai-bot', label: 'AI Bot', icon: Bot },
         { id: 'more', label: 'More', icon: MoreHorizontal },
       ];

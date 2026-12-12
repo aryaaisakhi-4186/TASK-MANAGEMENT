@@ -78,16 +78,16 @@ export const DashboardOverview: React.FC<{
     <div className="space-y-6">
       
       {/* Header Banner with Greeting & Unified Wooden Analog Clock Card */}
-      <GlassCard className="p-6 relative overflow-hidden" glow="gold" variant="elevated">
-        <div className="flex flex-col lg:flex-row items-center justify-between gap-6">
+      <GlassCard className="p-4 sm:p-6 relative overflow-hidden" glow="gold" variant="elevated">
+        <div className="flex flex-col lg:flex-row items-center justify-between gap-4 sm:gap-6">
           
           {/* Left Greeting */}
-          <div className="flex-1 w-full">
+          <div className="flex-1 w-full min-w-0">
             <IndianGreeting userName={currentUser?.name && !currentUser.name.includes('ARYA ASSOCIATES') ? currentUser.name : (settings.adminName || 'RAVI KATARA')} />
           </div>
 
           {/* Right Unified Clock & Live Date-Time Card */}
-          <div className="w-full lg:w-auto bg-white/95 dark:bg-slate-950/85 p-4 rounded-3xl border border-amber-400/50 shadow-md dark:shadow-2xl flex flex-col gap-2.5 min-w-[320px]">
+          <div className="w-full lg:w-auto lg:min-w-[320px] bg-white/95 dark:bg-slate-950/85 p-3.5 sm:p-4 rounded-2xl sm:rounded-3xl border border-amber-400/50 shadow-md dark:shadow-2xl flex flex-col gap-2.5">
             
             {/* Top row: Analog Clock + Title */}
             <div className="flex items-center gap-3.5">
@@ -121,7 +121,7 @@ export const DashboardOverview: React.FC<{
               <select
                 value={selectedTaxYear}
                 onChange={(e) => handleTaxYearChange(e.target.value)}
-                className="w-full max-w-[210px] px-2.5 py-1 rounded-xl bg-amber-500/15 dark:bg-slate-900 border border-amber-500/40 text-slate-900 dark:text-amber-300 font-bold text-[11px] cursor-pointer focus:outline-none focus:ring-1 focus:ring-amber-500 shadow-sm transition-all"
+                className="flex-1 min-w-0 sm:max-w-[210px] px-2.5 py-1.5 rounded-xl bg-amber-500/15 dark:bg-slate-900 border border-amber-500/40 text-slate-900 dark:text-amber-300 font-bold text-[11px] cursor-pointer focus:outline-none focus:ring-1 focus:ring-amber-500 shadow-sm transition-all"
               >
                 <option value="Tax Year 2027-28">Tax Year 2027-28</option>
                 <option value="Tax Year 2026-27">Tax Year 2026-27</option>

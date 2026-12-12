@@ -452,8 +452,165 @@ export const ClientMasterTable: React.FC = () => {
         </div>
       </GlassCard>
 
-      {/* Master Table with Column-wise Search Boxes (Sticky Frozen Header) */}
-      <GlassCard className="overflow-hidden" variant="elevated">
+      {/* MOBILE CLIENT CARDS VIEW (< md) */}
+      <div className="md:hidden space-y-3">
+        {filteredClients.length === 0 ? (
+          <GlassCard className="p-8 text-center text-slate-500 font-medium text-xs">
+            No clients match your search criteria.
+          </GlassCard>
+        ) : (
+          filteredClients.map((client) => {
+            const appMap = resolveClientApplicability(client);
+            return (
+              <GlassCard key={`mob-cli-${client.id}`} className="p-3.5 space-y-2.5" variant="elevated">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-1.5">
+                      <span className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-mono text-[10px] font-bold">
+                        #{client.displaySNo}
+                      </span>
+                      <span className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-[10px] font-bold">
+                        {client.category}
+                      </span>
+                    </div>
+                    <h4 className="font-bold text-sm text-slate-900 dark:text-white mt-1 leading-snug">{client.tradeName}</h4>
+                    {client.legalName && client.legalName !== client.tradeName && (
+                      <p className="text-[11px] text-slate-500 leading-snug">{client.legalName}</p>
+                    )}
+                  </div>
+
+                  <div className="text-right shrink-0 space-y-1">
+                    <button
+                      type="button"
+                      onClick={() => handleOpenStatusModal(client)}
+                      className={`text-[10px] font-bold px-2 py-1 rounded-lg border ${
+                        client.status === 'ACTIVE'
+                          ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30'
+                          : 'bg-red-500/15 text-red-700 dark:text-red-300 border-red-500/30'
+                      }`}
+                    >
+                      ● {client.status}
+                    </button>
+                    {client.status === 'INACTIVE' && (
+                      <div className="text-[9px] font-mono font-bold text-red-700 dark:text-red-300">
+                        Closed: {client.inactiveDate ? formatExcelOrStandardDate(client.inactiveDate) : 'Set Date'}
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                {/* Statutory IDs & Turnover */}
+                <div className="flex flex-wrap gap-1.5 font-mono text-[10px]">
+                  <span className="px-2 py-0.5 rounded bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-500/30 font-bold">
+                    PAN: {client.pan}
+                  </span>
+                  {client.gstin && (
+                    <span className="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
+                      GST: {client.gstin}
+                    </span>
+                  )}
+                  {client.tan && client.tan !== 'N/A' && (
+                    <span className="px-2 py-0.5 rounded bg-blue-500/10 text-blue-700 dark:text-blue-300 border border-blue-500/20">
+                      TAN: {client.tan}
+                    </span>
+                  )}
+                  {client.vatNumber && client.vatNumber !== 'N/A' && (
+                    <span className="px-2 py-0.5 rounded bg-cyan-500/10 text-cyan-700 dark:text-cyan-300 border border-cyan-500/20">
+                      VAT: {client.vatNumber}
+                    </span>
+                  )}
+                  {client.previousYearTurnover && client.previousYearTurnover > 0 ? (
+                    <span className="px-2 py-0.5 rounded bg-blue-500/15 text-blue-800 dark:text-blue-300 border border-blue-500/30 font-bold">
+                      TO: {formatTurnoverShort(client.previousYearTurnover)}
+                    </span>
+                  ) : null}
+                </div>
+
+                {/* Horizontal Scrollable Compliances Applicability */}
+                <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none py-1">
+                  {COMPLIANCE_APPLICABILITY_ITEMS.map(item => {
+                    const isApp = appMap[item.key];
+                    return (
+                      <button
+                        key={item.key}
+                        type="button"
+                        onClick={() => handleToggleClientCompliance(client, item.key)}
+                        className="px-1.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center gap-1 shrink-0"
+                      >
+                        <span className="font-mono font-bold text-[9px] text-slate-800 dark:text-slate-200">{item.label}</span>
+                        <span className={`w-3.5 h-2 rounded-full p-[1px] flex items-center ${isApp ? 'bg-emerald-500 justify-end' : 'bg-red-500 justify-start'}`}>
+                          <span className="w-1.5 h-1.5 rounded-full bg-white block" />
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {/* Contact & Assigned Staff */}
+                <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] bg-slate-50 dark:bg-slate-900/70 p-2 rounded-xl border border-slate-200/80 dark:border-slate-800">
+                  <div className="min-w-0">
+                    <span className="font-semibold text-slate-800 dark:text-slate-200">{client.contactPerson || 'No Contact'}</span>
+                    {client.phone && (
+                      <a href={`tel:${client.phone}`} className="ml-2 font-mono text-amber-700 dark:text-amber-400 underline">
+                        {client.phone}
+                      </a>
+                    )}
+                  </div>
+                  <span className="font-semibold text-slate-600 dark:text-slate-300 shrink-0">👤 {client.assignedTeamName}</span>
+                </div>
+
+                {/* Actions Row */}
+                <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+                  <button
+                    type="button"
+                    onClick={() => { setModalInitialTab('INCOME_TAX'); setSelectedClientForEdit(client); }}
+                    className="px-2.5 py-1.5 rounded-xl bg-blue-500/15 text-blue-800 dark:text-blue-300 border border-blue-500/30 font-bold text-[11px] flex items-center gap-1"
+                  >
+                    <IndianRupee size={12} /> {client.previousYearTurnover ? formatTurnoverShort(client.previousYearTurnover) : 'Tax/TO'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => { setModalInitialTab('REPOSITORY'); setSelectedClientForEdit(client); }}
+                    className="px-2.5 py-1.5 rounded-xl bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 border border-emerald-500/30 font-bold text-[11px] flex items-center gap-1"
+                  >
+                    <FolderKanban size={12} /> Repo ({client.repositoryDocs?.length || 0})
+                  </button>
+                  {canEditClients && (
+                    <button
+                      type="button"
+                      onClick={() => { setModalInitialTab('DETAILS'); setSelectedClientForEdit(client); }}
+                      className="flex-1 py-1.5 px-2.5 rounded-xl bg-amber-500 text-slate-950 font-bold text-[11px] flex items-center justify-center gap-1"
+                    >
+                      <Edit3 size={12} /> Edit
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => handleDownloadPDF(client)}
+                    className="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300"
+                    title="Email PDF Compliance Certificate"
+                  >
+                    <FileText size={14} />
+                  </button>
+                  {canEditClients && (
+                    <button
+                      type="button"
+                      onClick={() => handleDelete(client.id, client.tradeName)}
+                      className="p-2 rounded-xl bg-red-500/10 text-red-600 dark:text-red-400"
+                      title="Delete Client"
+                    >
+                      <Trash2 size={14} />
+                    </button>
+                  )}
+                </div>
+              </GlassCard>
+            );
+          })
+        )}
+      </div>
+
+      {/* Desktop Master Table with Column-wise Search Boxes */}
+      <GlassCard className="hidden md:block overflow-hidden" variant="elevated">
         <div className="overflow-x-auto max-h-[calc(100vh-230px)] overflow-y-auto relative scrollbar-thin">
           <table className="w-full text-left text-xs border-collapse">
             <thead className="sticky top-0 z-20 bg-slate-100 dark:bg-slate-900 shadow-sm border-b border-slate-200 dark:border-slate-800">

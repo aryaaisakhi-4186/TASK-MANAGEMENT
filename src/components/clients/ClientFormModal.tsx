@@ -751,11 +751,11 @@ export const ClientFormModal: React.FC<Props> = ({ isOpen, client, onClose, init
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm animate-in zoom-in-95 duration-200"
+      className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-slate-950/80 backdrop-blur-sm animate-in zoom-in-95 duration-200"
       onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
     >
       <div
-        className="relative w-full max-w-3xl bg-white dark:bg-slate-900 border border-amber-400/40 rounded-3xl p-6 shadow-2xl max-h-[92vh] overflow-y-auto"
+        className="relative w-full max-w-3xl bg-white dark:bg-slate-900 border border-amber-400/40 rounded-2xl sm:rounded-3xl p-4 sm:p-6 shadow-2xl max-h-[94dvh] overflow-y-auto"
         onClick={(e) => e.stopPropagation()}
       >
         <button
@@ -901,7 +901,7 @@ export const ClientFormModal: React.FC<Props> = ({ isOpen, client, onClose, init
                   </div>
                 </div>
 
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
                   <div>
                     <label className="block font-bold text-slate-800 dark:text-slate-200 mb-1 flex items-center gap-1">
                       <span>PAN Number *</span>
@@ -977,7 +977,7 @@ export const ClientFormModal: React.FC<Props> = ({ isOpen, client, onClose, init
                   </div>
                 </div>
 
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
                   <div>
                     <label className="block font-bold text-slate-800 dark:text-slate-200 mb-1">Entity Type</label>
                     <select

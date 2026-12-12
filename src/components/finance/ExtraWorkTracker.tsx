@@ -71,7 +71,7 @@ export const ExtraWorkTracker: React.FC = () => {
       </div>
 
       {/* Financial Summary KPI Cards */}
-      <div className="grid grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
         <GlassCard className="p-4 text-center">
           <p className="text-xs text-slate-500 dark:text-slate-400 uppercase font-semibold">Total Agreed Fees</p>
           <h3 className="text-2xl font-black text-slate-900 dark:text-white mt-1">₹{totalFee.toLocaleString('en-IN')}</h3>
@@ -101,8 +101,67 @@ export const ExtraWorkTracker: React.FC = () => {
         />
       </GlassCard>
 
-      {/* Extra Work Master Table with Edit & Delete */}
-      <GlassCard className="overflow-hidden" variant="elevated">
+      {/* Mobile Cards for Extra Work (< md) */}
+      <div className="md:hidden space-y-3">
+        {filteredExtraWork.map(item => (
+          <GlassCard key={`mob-ew-${item.id}`} className="p-3.5 space-y-2.5" variant="elevated">
+            <div className="flex items-start justify-between gap-2">
+              <div className="min-w-0">
+                <p className="text-[11px] font-bold text-amber-700 dark:text-amber-300">{item.clientName}</p>
+                <h4 className="font-bold text-sm text-slate-900 dark:text-white leading-snug">{item.taskTitle}</h4>
+                <span className="text-[10px] font-mono text-slate-500">{item.category}</span>
+              </div>
+              <span className={'px-2 py-0.5 rounded text-[10px] font-bold border shrink-0 ' + (
+                item.status === 'SETTLED' ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30' :
+                item.status === 'BILLED' ? 'bg-blue-500/15 text-blue-700 dark:text-blue-300 border-blue-500/30' :
+                'bg-amber-500/15 text-amber-800 dark:text-amber-300 border-amber-500/30'
+              )}>
+                {item.status}
+              </span>
+            </div>
+
+            <div className="grid grid-cols-3 gap-2 p-2 rounded-xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200/80 dark:border-slate-800 text-center">
+              <div>
+                <p className="text-[9px] text-slate-500 uppercase font-bold">Agreed</p>
+                <p className="text-xs font-bold text-slate-900 dark:text-white">₹{item.agreedFee.toLocaleString('en-IN')}</p>
+              </div>
+              <div>
+                <p className="text-[9px] text-slate-500 uppercase font-bold">Received</p>
+                <p className="text-xs font-bold text-emerald-600 dark:text-emerald-400">₹{item.advanceReceived.toLocaleString('en-IN')}</p>
+              </div>
+              <div>
+                <p className="text-[9px] text-slate-500 uppercase font-bold">Balance</p>
+                <p className="text-xs font-bold text-amber-700 dark:text-amber-400">₹{item.balanceDue.toLocaleString('en-IN')}</p>
+              </div>
+            </div>
+
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[11px] font-semibold text-slate-600 dark:text-slate-300">
+                👤 {item.assignedTeamName && item.assignedTeamName !== 'Unassigned' ? item.assignedTeamName : 'Unassigned'}
+              </span>
+              <div className="flex items-center gap-1.5">
+                <button
+                  onClick={() => setSelectedItemForEdit(item)}
+                  className="px-3 py-1.5 rounded-xl bg-amber-500/15 text-amber-900 dark:text-amber-300 border border-amber-500/30 text-xs font-bold flex items-center gap-1"
+                >
+                  <Edit3 size={12} /> Edit
+                </button>
+                {currentRole === 'ADMIN' && (
+                  <button
+                    onClick={() => handleDelete(item.id, item.taskTitle)}
+                    className="p-1.5 rounded-xl bg-red-500/10 text-red-600 dark:text-red-400"
+                  >
+                    <Trash2 size={14} />
+                  </button>
+                )}
+              </div>
+            </div>
+          </GlassCard>
+        ))}
+      </div>
+
+      {/* Extra Work Master Table with Edit & Delete (Desktop >= md) */}
+      <GlassCard className="hidden md:block overflow-hidden" variant="elevated">
         <div className="overflow-x-auto overflow-y-auto max-h-[calc(100vh-250px)] scrollbar-thin">
           <table className="w-full text-left text-xs border-collapse">
             <thead className="sticky top-0 z-10 bg-slate-100 dark:bg-slate-950">

@@ -424,28 +424,28 @@ export const TodayTomorrowFocus: React.FC<{ onOpenTaskModal: (task: TaskItem | '
           </select>
 
           {/* Status Pills */}
-          <div className="flex items-center gap-1 bg-slate-100 dark:bg-slate-950 p-1 rounded-xl border border-slate-200 dark:border-slate-800 text-xs">
+          <div className="flex items-center gap-1 bg-slate-100 dark:bg-slate-950 p-1 rounded-xl border border-slate-200 dark:border-slate-800 text-xs w-full sm:w-auto overflow-x-auto scrollbar-none">
             <button
               onClick={() => setActiveFilter('ALL')}
-              className={`px-2 py-1 rounded-lg font-semibold transition-all text-[11px] ${activeFilter === 'ALL' ? 'bg-amber-500 text-slate-950 font-bold shadow-xs' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'}`}
+              className={`px-2 py-1 rounded-lg font-semibold transition-all text-[11px] whitespace-nowrap shrink-0 ${activeFilter === 'ALL' ? 'bg-amber-500 text-slate-950 font-bold shadow-xs' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'}`}
             >
               All Actionable
             </button>
             <button
               onClick={() => setActiveFilter('CRITICAL')}
-              className={`px-2 py-1 rounded-lg font-semibold transition-all text-[11px] ${activeFilter === 'CRITICAL' ? 'bg-amber-500 text-slate-950 font-bold shadow-xs' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'}`}
+              className={`px-2 py-1 rounded-lg font-semibold transition-all text-[11px] whitespace-nowrap shrink-0 ${activeFilter === 'CRITICAL' ? 'bg-amber-500 text-slate-950 font-bold shadow-xs' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'}`}
             >
               Critical/High
             </button>
             <button
               onClick={() => setActiveFilter('IN_PROGRESS')}
-              className={`px-2 py-1 rounded-lg font-semibold transition-all text-[11px] ${activeFilter === 'IN_PROGRESS' ? 'bg-amber-500 text-slate-950 font-bold shadow-xs' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'}`}
+              className={`px-2 py-1 rounded-lg font-semibold transition-all text-[11px] whitespace-nowrap shrink-0 ${activeFilter === 'IN_PROGRESS' ? 'bg-amber-500 text-slate-950 font-bold shadow-xs' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'}`}
             >
               In Progress
             </button>
             <button
               onClick={() => setActiveFilter('PENDING')}
-              className={`px-2 py-1 rounded-lg font-semibold transition-all text-[11px] ${activeFilter === 'PENDING' ? 'bg-amber-500 text-slate-950 font-bold shadow-xs' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'}`}
+              className={`px-2 py-1 rounded-lg font-semibold transition-all text-[11px] whitespace-nowrap shrink-0 ${activeFilter === 'PENDING' ? 'bg-amber-500 text-slate-950 font-bold shadow-xs' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'}`}
             >
               Pending
             </button>
@@ -454,7 +454,7 @@ export const TodayTomorrowFocus: React.FC<{ onOpenTaskModal: (task: TaskItem | '
 
       </div>
 
-      {/* Structured List Table in Scrollable Viewport (Up-to-Down Scroll Container) */}
+      {/* Structured List (Mobile Card View + Desktop Table) */}
       <div className="relative">
         <div 
           ref={scrollContainerRef}
@@ -462,7 +462,120 @@ export const TodayTomorrowFocus: React.FC<{ onOpenTaskModal: (task: TaskItem | '
           style={{ overscrollBehavior: 'auto' }}
           className={`overflow-x-auto overflow-y-auto ${heightMode === 'EXPANDED' ? 'max-h-[750px]' : heightMode === 'COMPACT' ? 'max-h-[460px]' : 'max-h-none'} rounded-2xl border border-slate-200 dark:border-slate-800 shadow-inner scrollbar-thin transition-all duration-200 bg-white dark:bg-slate-950`}
         >
-          <table className="w-full text-left text-xs border-collapse min-w-[950px]">
+          {/* MOBILE NATIVE CARD LIST (< md) */}
+          <div className="md:hidden divide-y divide-slate-200/80 dark:divide-slate-800/80">
+            {filteredTasks.length === 0 ? (
+              <div className="p-8 text-center text-slate-500">
+                <CheckCheck size={28} className="mx-auto mb-2 text-emerald-500 opacity-60" />
+                <p className="font-bold text-slate-700 dark:text-slate-300">No compliance tasks found matching this criteria!</p>
+                <p className="text-[11px] mt-0.5">Try resetting search or category filters.</p>
+              </div>
+            ) : (
+              filteredTasks.map((task, idx) => {
+                let client: Client | undefined;
+                if (task.clientId && clientMap.has(task.clientId)) {
+                  client = clientMap.get(task.clientId);
+                } else if (task.clientName && clientMap.has(task.clientName.toLowerCase().trim())) {
+                  client = clientMap.get(task.clientName.toLowerCase().trim());
+                }
+                const pan = client?.pan && client.pan !== 'N/A' && client.pan !== 'PAN-PENDING' ? client.pan : null;
+                const gstin = client?.gstin && client.gstin !== 'N/A' ? client.gstin : null;
+                const tan = client?.tan && client.tan !== 'N/A' ? client.tan : null;
+                const vatNumber = client?.vatNumber && client.vatNumber !== 'N/A' ? client.vatNumber : null;
+
+                return (
+                  <div key={`mob-${task.id}-${idx}`} className="p-3.5 space-y-2.5 bg-white dark:bg-slate-950">
+                    {/* Top Row: #Idx, Priority & Status Toggle */}
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-1.5 flex-wrap">
+                        <span className="text-[10px] font-mono font-bold text-slate-400">#{idx + 1}</span>
+                        {getPriorityBadge(task.priority)}
+                        <span className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-amber-700 dark:text-amber-300 text-[10px] font-mono font-bold border border-slate-200 dark:border-slate-700">
+                          {task.category}
+                        </span>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => cycleStatus(task)}
+                        className="cursor-pointer active:scale-95 shrink-0"
+                      >
+                        {getStatusBadge(task.status)}
+                      </button>
+                    </div>
+
+                    {/* Client & Task Title */}
+                    <div>
+                      <p className="text-xs font-bold text-amber-700 dark:text-amber-300">
+                        {task.clientName} <span className="text-[10px] font-mono text-slate-400">({task.financialYear})</span>
+                      </p>
+                      {(pan || gstin || tan || vatNumber) && (
+                        <div className="flex flex-wrap gap-x-2 gap-y-0.5 text-[10px] font-mono mt-0.5">
+                          {pan && <span className="text-emerald-700 dark:text-emerald-400 font-semibold">PAN: {pan}</span>}
+                          {gstin && <span className="text-amber-600 dark:text-amber-400 font-semibold">GST: {gstin}</span>}
+                          {tan && <span className="text-blue-600 dark:text-blue-400 font-semibold">TAN: {tan}</span>}
+                          {vatNumber && <span className="text-cyan-600 dark:text-cyan-400 font-semibold">VAT: {vatNumber}</span>}
+                        </div>
+                      )}
+                      <p className="font-bold text-sm text-slate-900 dark:text-white mt-1 leading-snug">{task.title}</p>
+                      {task.description && (
+                        <p className={`text-[11px] mt-1 leading-snug ${
+                          task.description.includes('Forwarded')
+                            ? 'p-1.5 rounded-lg bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 border border-emerald-500/30 font-semibold'
+                            : 'text-slate-500 dark:text-slate-400 line-clamp-2'
+                        }`}>
+                          {task.description}
+                        </p>
+                      )}
+                    </div>
+
+                    {/* Meta Row: Frequency, Due Date, Staff */}
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] bg-slate-50 dark:bg-slate-900/70 p-2 rounded-xl border border-slate-200/80 dark:border-slate-800">
+                      <div className="flex items-center gap-1.5 font-mono">
+                        <span className="px-1.5 py-0.5 rounded bg-blue-500/15 text-blue-700 dark:text-blue-300 text-[9px] font-bold">
+                          {isTaskRepeated(task) ? `🔁 ${task.frequency || 'MONTHLY'}` : '1️⃣ ONE-TIME'}
+                        </span>
+                        <span className="font-bold text-slate-800 dark:text-slate-200">Due: {task.dueDate}</span>
+                      </div>
+                      <span className="text-slate-600 dark:text-slate-300 font-semibold">
+                        👤 {task.assignedTeamName}
+                      </span>
+                    </div>
+
+                    {/* Mobile Touch Actions */}
+                    <div className="flex items-center justify-between gap-2 pt-0.5">
+                      {task.status !== 'DONE' ? (
+                        <button
+                          type="button"
+                          onClick={() => setTaskForDoneModal({ task, initialForward: true })}
+                          className="flex-1 py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow-xs active:scale-95 transition-all"
+                        >
+                          ✓ Done / ➡️ Forward
+                        </button>
+                      ) : isTaskRepeated(task) ? (
+                        <button
+                          type="button"
+                          onClick={() => rollTaskToNextDueDate(task.id)}
+                          className="flex-1 py-2 px-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold shadow-xs active:scale-95 transition-all"
+                        >
+                          🔁 Next Due Setup
+                        </button>
+                      ) : <div className="flex-1" />}
+
+                      <button
+                        type="button"
+                        onClick={() => onOpenTaskModal(task)}
+                        className="px-3 py-2 rounded-xl bg-amber-500/15 text-amber-900 dark:text-amber-300 border border-amber-500/30 text-xs font-bold flex items-center gap-1 active:scale-95"
+                      >
+                        <Edit3 size={13} /> Edit
+                      </button>
+                    </div>
+                  </div>
+                );
+              })
+            )}
+          </div>
+
+          <table className="hidden md:table w-full text-left text-xs border-collapse min-w-[950px]">
             <thead className="sticky top-0 z-20 bg-slate-100/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 shadow-sm text-slate-600 dark:text-slate-400 font-semibold uppercase tracking-wider text-[11px]">
               <tr>
                 <th className="p-2.5 w-10 text-center sticky top-0 bg-slate-100/95 dark:bg-slate-900/95 shadow-xs font-mono">#</th>

@@ -98,13 +98,13 @@ const MainPortal: React.FC = () => {
       </div>
 
       {/* Main Body */}
-      <div className="flex-1 flex w-full max-w-full pb-20 md:pb-6 min-w-0">
+      <div className="flex-1 flex w-full max-w-full pb-24 md:pb-6 min-w-0">
         
         {/* Desktop Sidebar */}
         <Sidebar activeTab={activeTab} setActiveTab={setActiveTab} />
 
         {/* Content Viewport */}
-        <main className="flex-1 p-3.5 sm:p-4 md:p-6 lg:p-8 min-w-0 w-full">
+        <main className="flex-1 p-2.5 sm:p-4 md:p-6 lg:p-8 min-w-0 w-full">
           {activeTab === 'dashboard' && (
             <DashboardOverview
               onOpenTaskModal={(task) => setSelectedTask(task)}

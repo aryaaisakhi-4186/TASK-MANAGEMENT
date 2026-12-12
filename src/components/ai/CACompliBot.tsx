@@ -829,7 +829,7 @@ export const CACompliBot: React.FC<{
         </div>
       )}
 
-      <GlassCard className="flex flex-col h-[680px] p-4" variant="elevated" glow="gold">
+      <GlassCard className="flex flex-col h-[calc(100dvh-235px)] min-h-[430px] max-h-[680px] p-3 sm:p-4" variant="elevated" glow="gold">
         
         {/* Chat Messages Log */}
         <div className="flex-1 overflow-y-auto space-y-4 p-2">

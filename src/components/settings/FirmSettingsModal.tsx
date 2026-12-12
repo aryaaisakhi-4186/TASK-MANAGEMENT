@@ -252,7 +252,7 @@ export const FirmSettingsModal: React.FC = () => {
           </div>
 
           {/* Admin Member Profile Section */}
-          <div className="grid grid-cols-2 gap-3 pt-2">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
             <div>
               <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Logged-in Admin Member Name</label>
               <input
@@ -275,7 +275,7 @@ export const FirmSettingsModal: React.FC = () => {
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Official Firm Email</label>
               <input
@@ -298,7 +298,7 @@ export const FirmSettingsModal: React.FC = () => {
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-3 pt-2 border-t border-slate-200 dark:border-slate-800">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-slate-200 dark:border-slate-800">
             <div>
               <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Morning Statutory Alarm Time</label>
               <input
