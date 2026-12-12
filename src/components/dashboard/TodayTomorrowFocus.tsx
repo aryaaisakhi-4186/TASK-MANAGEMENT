@@ -447,9 +447,9 @@ export const TodayTomorrowFocus: React.FC<{ onOpenTaskModal: (task: TaskItem | '
           className={`overflow-x-auto overflow-y-auto ${heightMode === 'EXPANDED' ? 'max-h-[750px]' : heightMode === 'COMPACT' ? 'max-h-[460px]' : 'max-h-none'} rounded-2xl border border-slate-200 dark:border-slate-800 shadow-inner scrollbar-thin transition-all duration-200 bg-white dark:bg-slate-950`}
         >
           {/* MOBILE NATIVE CARD LIST (< md) */}
-          <div className="md:hidden divide-y divide-slate-200/80 dark:divide-slate-800/80">
+          <div className="md:hidden p-2 space-y-2.5 bg-slate-100/80 dark:bg-slate-900/50">
             {filteredTasks.length === 0 ? (
-              <div className="p-8 text-center text-slate-500">
+              <div className="p-8 text-center text-slate-500 bg-white dark:bg-slate-950 rounded-2xl">
                 <CheckCheck size={28} className="mx-auto mb-2 text-emerald-500 opacity-60" />
                 <p className="font-bold text-slate-700 dark:text-slate-300">No compliance tasks found matching this criteria!</p>
                 <p className="text-[11px] mt-0.5">Try resetting search or category filters.</p>
@@ -467,14 +467,59 @@ export const TodayTomorrowFocus: React.FC<{ onOpenTaskModal: (task: TaskItem | '
                 const tan = client?.tan && client.tan !== 'N/A' ? client.tan : null;
                 const vatNumber = client?.vatNumber && client.vatNumber !== 'N/A' ? client.vatNumber : null;
 
+                const taxItems: { label: string; value: string; className: string }[] = [];
+                if (pan) taxItems.push({ label: 'PAN', value: pan, className: 'text-emerald-700 dark:text-emerald-400 font-semibold' });
+                if (gstin) taxItems.push({ label: 'GST', value: gstin, className: 'text-amber-600 dark:text-amber-400 font-semibold' });
+                if (tan) taxItems.push({ label: 'TAN', value: tan, className: 'text-blue-600 dark:text-blue-400 font-semibold' });
+                if (vatNumber) taxItems.push({ label: 'VAT', value: vatNumber, className: 'text-cyan-600 dark:text-cyan-400 font-semibold' });
+                const taxPairs: { label: string; value: string; className: string }[][] = [];
+                for (let i = 0; i < taxItems.length; i += 2) {
+                  taxPairs.push(taxItems.slice(i, i + 2));
+                }
+
+                const cardColorClasses = [
+                  'bg-white dark:bg-slate-950 border-slate-200 dark:border-slate-800',
+                  'bg-amber-50/90 dark:bg-slate-900 border-amber-300/80 dark:border-amber-500/35',
+                  'bg-sky-50/90 dark:bg-slate-900/90 border-sky-300/80 dark:border-sky-500/35',
+                  'bg-emerald-50/80 dark:bg-slate-900/85 border-emerald-300/80 dark:border-emerald-500/35'
+                ];
+                const cardColor = cardColorClasses[idx % cardColorClasses.length];
+
                 return (
-                  <div key={`mob-${task.id}-${idx}`} className="p-3.5 space-y-2.5 bg-white dark:bg-slate-950">
-                    {/* Top Row: #Idx, Priority & Status Toggle */}
+                  <div
+                    key={`mob-${task.id}-${idx}`}
+                    className={`p-3.5 space-y-2.5 rounded-2xl border shadow-xs ${cardColor}`}
+                  >
+                    {/* 1. Party Name & Statutory Tax IDs on Top, closed with Highlighted Line */}
+                    <div className="pb-2.5 border-b-2 border-amber-500/80 dark:border-amber-500/60">
+                      <p className="text-xs font-black text-amber-800 dark:text-amber-300 leading-snug">
+                        <span className="font-mono text-slate-400 mr-1.5">#{idx + 1}</span>
+                        {task.clientName}{' '}
+                        <span className="text-[10px] font-mono font-semibold text-slate-500 dark:text-slate-400">
+                          ({task.financialYear})
+                        </span>
+                      </p>
+                      {taxPairs.length > 0 && (
+                        <div className="mt-1 space-y-0.5">
+                          {taxPairs.map((pair, pIdx) => (
+                            <div key={pIdx} className="flex flex-wrap gap-x-2.5 gap-y-0.5 text-[10px] font-mono">
+                              {pair.map((item, iIdx) => (
+                                <span key={item.label} className={item.className}>
+                                  {item.label}: {item.value}
+                                  {iIdx === 0 && pair.length > 1 ? ' •' : ''}
+                                </span>
+                              ))}
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+
+                    {/* 2. Priority, Category & Status (Pending / In Progress) */}
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex items-center gap-1.5 flex-wrap">
-                        <span className="text-[10px] font-mono font-bold text-slate-400">#{idx + 1}</span>
                         {getPriorityBadge(task.priority)}
-                        <span className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-amber-700 dark:text-amber-300 text-[10px] font-mono font-bold border border-slate-200 dark:border-slate-700">
+                        <span className="px-2 py-0.5 rounded bg-white/80 dark:bg-slate-800 text-amber-800 dark:text-amber-300 text-[10px] font-mono font-bold border border-amber-300/60 dark:border-slate-700">
                           {task.category}
                         </span>
                       </div>
@@ -487,45 +532,32 @@ export const TodayTomorrowFocus: React.FC<{ onOpenTaskModal: (task: TaskItem | '
                       </button>
                     </div>
 
-                    {/* Client & Task Title */}
-                    <div>
-                      <p className="text-xs font-bold text-amber-700 dark:text-amber-300">
-                        {task.clientName} <span className="text-[10px] font-mono text-slate-400">({task.financialYear})</span>
-                      </p>
-                      {(pan || gstin || tan || vatNumber) && (
-                        <div className="flex flex-wrap gap-x-2 gap-y-0.5 text-[10px] font-mono mt-0.5">
-                          {pan && <span className="text-emerald-700 dark:text-emerald-400 font-semibold">PAN: {pan}</span>}
-                          {gstin && <span className="text-amber-600 dark:text-amber-400 font-semibold">GST: {gstin}</span>}
-                          {tan && <span className="text-blue-600 dark:text-blue-400 font-semibold">TAN: {tan}</span>}
-                          {vatNumber && <span className="text-cyan-600 dark:text-cyan-400 font-semibold">VAT: {vatNumber}</span>}
-                        </div>
-                      )}
-                      <p className="font-bold text-sm text-slate-900 dark:text-white mt-1 leading-snug">{task.title}</p>
-                      {task.description && (
-                        <p className={`text-[11px] mt-1 leading-snug ${
-                          task.description.includes('Forwarded')
-                            ? 'p-1.5 rounded-lg bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 border border-emerald-500/30 font-semibold'
-                            : 'text-slate-500 dark:text-slate-400 line-clamp-2'
-                        }`}>
-                          {task.description}
-                        </p>
-                      )}
-                    </div>
-
-                    {/* Meta Row: Frequency, Due Date, Staff */}
-                    <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] bg-slate-50 dark:bg-slate-900/70 p-2 rounded-xl border border-slate-200/80 dark:border-slate-800">
+                    {/* 3. Due Date & Assigned Team Member */}
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] bg-white/80 dark:bg-slate-900/70 px-2.5 py-1.5 rounded-xl border border-slate-200/80 dark:border-slate-800">
                       <div className="flex items-center gap-1.5 font-mono">
                         <span className="px-1.5 py-0.5 rounded bg-blue-500/15 text-blue-700 dark:text-blue-300 text-[9px] font-bold">
                           {isTaskRepeated(task) ? `🔁 ${task.frequency || 'MONTHLY'}` : '1️⃣ ONE-TIME'}
                         </span>
                         <span className="font-bold text-slate-800 dark:text-slate-200">Due: {task.dueDate}</span>
                       </div>
-                      <span className="text-slate-600 dark:text-slate-300 font-semibold">
+                      <span className="text-slate-700 dark:text-slate-300 font-bold">
                         👤 {task.assignedTeamName}
                       </span>
                     </div>
 
-                    {/* Mobile Touch Actions */}
+                    {/* 4. Task Title (without redundant description sub-line) */}
+                    <div>
+                      <p className="font-bold text-sm text-slate-900 dark:text-white leading-snug">
+                        {task.title}
+                      </p>
+                      {task.description && task.description.includes('Forwarded') && (
+                        <p className="text-[11px] mt-1 leading-snug p-1.5 rounded-lg bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 border border-emerald-500/30 font-semibold">
+                          {task.description}
+                        </p>
+                      )}
+                    </div>
+
+                    {/* 5. Done / Forward & Edit Buttons */}
                     <div className="flex items-center justify-between gap-2 pt-0.5">
                       {task.status !== 'DONE' ? (
                         <button
@@ -548,7 +580,7 @@ export const TodayTomorrowFocus: React.FC<{ onOpenTaskModal: (task: TaskItem | '
                       <button
                         type="button"
                         onClick={() => onOpenTaskModal(task)}
-                        className="px-3 py-2 rounded-xl bg-amber-500/15 text-amber-900 dark:text-amber-300 border border-amber-500/30 text-xs font-bold flex items-center gap-1 active:scale-95"
+                        className="px-3 py-2 rounded-xl bg-amber-500/15 text-amber-900 dark:text-amber-300 border border-amber-500/40 text-xs font-bold flex items-center gap-1 active:scale-95"
                       >
                         <Edit3 size={13} /> Edit
                       </button>
@@ -668,17 +700,13 @@ export const TodayTomorrowFocus: React.FC<{ onOpenTaskModal: (task: TaskItem | '
                         </div>
                       </td>
 
-                      {/* Task Title & Description */}
+                      {/* Task Title & Forwarded Note Only */}
                       <td className="p-3">
                         <p className="font-semibold text-slate-800 dark:text-slate-200">{task.title}</p>
-                        {task.description && (
+                        {task.description && task.description.includes('Forwarded') && (
                           <p
                             title={task.description}
-                            className={`text-[11px] truncate max-w-xs mt-0.5 ${
-                              task.description.includes('Forwarded')
-                                ? 'px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 border border-emerald-500/30 font-semibold'
-                                : 'text-slate-500 dark:text-slate-400'
-                            }`}
+                            className="text-[11px] truncate max-w-xs mt-0.5 px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 border border-emerald-500/30 font-semibold"
                           >
                             {task.description}
                           </p>
