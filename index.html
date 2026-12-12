@@ -2,6 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
     <link rel="icon" type="image/svg+xml" href="./icon-192.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     
@@ -14,21 +15,37 @@
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="theme-color" content="#F59E0B" />
     <link rel="manifest" href="./manifest.json" />
-    <link rel="apple-touch-icon" href="./icon-192.svg" />
+    <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
+
+    <!-- Capture native PWA install prompt early before React mounts -->
+    <script>
+      window.__pwaDeferredPrompt = null;
+      window.__pwaInstalled = false;
+      window.addEventListener('beforeinstallprompt', function (e) {
+        e.preventDefault();
+        window.__pwaDeferredPrompt = e;
+        window.dispatchEvent(new Event('pwa-prompt-available'));
+      });
+      window.addEventListener('appinstalled', function () {
+        window.__pwaDeferredPrompt = null;
+        window.__pwaInstalled = true;
+        window.dispatchEvent(new Event('pwa-installed'));
+      });
+    </script>
 
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Merriweather:ital,wght@0,400;0,700;1,400&family=Fira+Code:wght@400;600&display=swap" rel="stylesheet">
-    <script type="module" crossorigin src="./assets/index-BdMUuEKO.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-B4UgMT9P.css">
+    <script type="module" crossorigin src="./assets/index-CiVtlFhV.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-Ys8Rr6_1.css">
   </head>
   <body class="bg-slate-100 text-slate-800 antialiased selection:bg-amber-500/30 selection:text-amber-800">
     <div id="root"></div>
     <script>
       if ('serviceWorker' in navigator) {
         window.addEventListener('load', () => {
-          navigator.serviceWorker.register('/sw.js').catch(err => {
+          navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(err => {
             console.log('SW registration failed: ', err);
           });
         });
