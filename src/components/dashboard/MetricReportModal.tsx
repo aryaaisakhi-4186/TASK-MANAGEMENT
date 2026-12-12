@@ -388,8 +388,8 @@ export const MetricReportModal: React.FC<Props> = ({
           </div>
         </div>
 
-        {/* 1. Report Status Switcher Tabs (Action Pending | In Progress | Done | Extra Fees) */}
-        <div className="flex flex-wrap items-center gap-2 pt-3 pb-2 shrink-0">
+        {/* 1. Report Status Switcher Tabs (Desktop only; hidden on mobile since Dashboard front already has cards) */}
+        <div className="hidden md:flex flex-wrap items-center gap-2 pt-3 pb-2 shrink-0">
           <button
             type="button"
             onClick={() => { setActiveReportTab('ACTION_PENDING'); setSelectedCategory('ALL'); }}
