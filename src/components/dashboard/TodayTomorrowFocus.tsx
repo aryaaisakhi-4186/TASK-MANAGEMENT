@@ -291,7 +291,7 @@ export const TodayTomorrowFocus: React.FC<{ onOpenTaskModal: (task: TaskItem | '
               Today's Statutory Focus & Upcoming Deadlines
             </h3>
           </div>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 font-medium">
+          <p className="hidden md:block text-xs text-slate-500 dark:text-slate-400 mt-0.5 font-medium">
             Prioritized Urgency: <strong className="text-red-600 dark:text-red-400">High to Low</strong> • <strong className="text-amber-600 dark:text-amber-400">Earliest Deadlines First</strong>
           </p>
         </div>
