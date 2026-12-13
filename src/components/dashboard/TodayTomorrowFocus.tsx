@@ -341,7 +341,7 @@ export const TodayTomorrowFocus: React.FC<{ onOpenTaskModal: (task: TaskItem | '
           <button
             type="button"
             onClick={() => setHeightMode(prev => prev === 'EXPANDED' ? 'FULL' : prev === 'FULL' ? 'COMPACT' : 'EXPANDED')}
-            className="px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-xs font-semibold flex items-center gap-1.5 transition-colors shadow-xs"
+            className="hidden md:flex px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-xs font-semibold items-center gap-1.5 transition-colors shadow-xs"
             title="Toggle between Expanded, Full Page Scroll, and Compact View"
           >
             {heightMode === 'FULL' ? <Minimize2 size={13} /> : <Maximize2 size={13} />}
