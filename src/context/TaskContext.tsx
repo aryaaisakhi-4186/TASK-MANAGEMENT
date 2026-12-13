@@ -1,6 +1,6 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useRef, useMemo } from 'react';
 import { Client, TaskItem, UserProfile, ExtraWorkItem, DocumentItem, AuditLog, SystemSettings, AttendanceRecord, TaskStatus, ClientReminder } from '../types';
-import { StorageService, deduplicateTasks, mergeClients, deduplicateClients } from '../services/storage';
+import { StorageService, deduplicateTasks, analyzeAndCleanDuplicateTasks, mergeClients, deduplicateClients } from '../services/storage';
 import { FirebaseService } from '../services/firebaseService';
 import { OnlineDataService } from '../services/onlineDataService';
 import { AudioService } from '../services/audioService';
@@ -33,6 +33,7 @@ interface TaskContextType {
   updateTask: (id: string, updates: Partial<TaskItem>) => void;
   deleteTask: (id: string, reason?: string) => void;
   bulkUpdateTasks: (taskIds: string[], status: TaskStatus) => void;
+  duplicateTaskCount: number;
   cleanDuplicateTasks: () => number;
   rollTaskToNextDueDate: (taskId: string) => TaskItem | null;
   autoSetupNextCycleRecurringTasks: () => number;
@@ -168,6 +169,7 @@ export const syncMissingClientsFromTasks = (currentClients: Client[], currentTas
 
 export const TaskProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { currentUser } = useAuth();
+  const isExternalSyncRef = useRef(false);
   const [tasks, setTasks] = useState<TaskItem[]>(() => StorageService.getTasks());
   const [clients, setClients] = useState<Client[]>(() => {
     const rawClients = StorageService.getClients();
@@ -182,9 +184,10 @@ export const TaskProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [clientReminders, setClientReminders] = useState<ClientReminder[]>(() => StorageService.getClientReminders());
   const [settings, setSettings] = useState<SystemSettings>(() => StorageService.getSettings());
 
-  // Listen for Real-Time synchronization across OTHER browser tabs and windows
+  // Listen for Real-Time synchronization across OTHER browser tabs, Mobile Mode Preview iframe, and windows
   useEffect(() => {
     const handleSync = () => {
+      isExternalSyncRef.current = true;
       const nextClients = StorageService.getClients();
       setClients(prev => (JSON.stringify(prev) === JSON.stringify(nextClients) ? prev : nextClients));
       const nextTasks = StorageService.getTasks();
@@ -195,12 +198,24 @@ export const TaskProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setExtraWork(prev => (JSON.stringify(prev) === JSON.stringify(nextExtra) ? prev : nextExtra));
       const nextDocs = StorageService.getDocuments();
       setDocuments(prev => (JSON.stringify(prev) === JSON.stringify(nextDocs) ? prev : nextDocs));
+      const nextLogs = StorageService.getAuditLogs();
+      setAuditLogs(prev => (JSON.stringify(prev) === JSON.stringify(nextLogs) ? prev : nextLogs));
       const nextAtt = StorageService.getAttendance();
       setAttendanceRecords(prev => (JSON.stringify(prev) === JSON.stringify(nextAtt) ? prev : nextAtt));
       const nextSettings = StorageService.getSettings();
       setSettings(prev => (JSON.stringify(prev) === JSON.stringify(nextSettings) ? prev : nextSettings));
       const nextReminders = StorageService.getClientReminders();
       setClientReminders(prev => (JSON.stringify(prev) === JSON.stringify(nextReminders) ? prev : nextReminders));
+      try {
+        const savedShift = localStorage.getItem('taskvaani_office_shift_state');
+        if (savedShift) {
+          const parsedShift = JSON.parse(savedShift);
+          setOfficeShiftState(prev => (JSON.stringify(prev) === JSON.stringify(parsedShift) ? prev : parsedShift));
+        }
+      } catch {}
+      queueMicrotask(() => {
+        isExternalSyncRef.current = false;
+      });
     };
 
     let bc: BroadcastChannel | null = null;
@@ -297,24 +312,42 @@ export const TaskProvider: React.FC<{ children: React.ReactNode }> = ({ children
           }
         }
 
-        // 2. TASKS: If local storage has 0 tasks, load from onlineData.
-        // If local tasks already exist, LOCAL IS MASTER. NEVER overwrite user tasks or reset statuses to PENDING!
+        // 2. TASKS: Merge online tasks. If online snapshot has a newer updatedAt than local changes (or local is empty),
+        // update existing tasks' statuses/edits cleanly so Mobile and Desktop always stay identical!
         if (Array.isArray(onlineData.tasks)) {
+          const lastLocalStr = StorageService.getLastLocalModified();
+          const lastLocalTime = lastLocalStr ? new Date(lastLocalStr).getTime() : 0;
+          const onlineTime = onlineData.updatedAt ? new Date(onlineData.updatedAt).getTime() : 0;
+          const isOnlineNewer = FirebaseService.isConfigured() || (onlineTime > 0 && onlineTime > lastLocalTime);
+          const mergedClientsForTasks = StorageService.getClients().length > 0 ? StorageService.getClients() : (onlineData.clients || []);
+
           if (currentLocalTasks.length === 0) {
             const cleanTasks = deduplicateTasks(
               onlineData.tasks.filter(t => !deletedTasks.has(t.id)),
-              onlineData.clients || StorageService.getClients()
+              mergedClientsForTasks
             );
+            isExternalSyncRef.current = true;
             setTasks(cleanTasks);
-            StorageService.saveTasks(cleanTasks);
+            StorageService.runWithoutBroadcast(() => StorageService.saveTasks(cleanTasks));
+            queueMicrotask(() => { isExternalSyncRef.current = false; });
+          } else if (isOnlineNewer) {
+            const localMap = new Map(currentLocalTasks.map(t => [t.id, t]));
+            const incomingValid = onlineData.tasks.filter(t => t && t.id && !deletedTasks.has(t.id));
+            incomingValid.forEach(t => localMap.set(t.id, t));
+            const combined = deduplicateTasks(Array.from(localMap.values()), mergedClientsForTasks);
+            isExternalSyncRef.current = true;
+            setTasks(prev => (JSON.stringify(prev) === JSON.stringify(combined) ? prev : combined));
+            StorageService.runWithoutBroadcast(() => StorageService.saveTasks(combined));
+            queueMicrotask(() => { isExternalSyncRef.current = false; });
           } else {
-            // Local tasks exist. Only add tasks for new clients if missing, never overwrite existing task status!
             const localTaskIdSet = new Set(currentLocalTasks.map(t => t.id));
             const newTasks = onlineData.tasks.filter(t => !deletedTasks.has(t.id) && !localTaskIdSet.has(t.id));
             if (newTasks.length > 0) {
               const combined = deduplicateTasks([...currentLocalTasks, ...newTasks], currentLocal);
+              isExternalSyncRef.current = true;
               setTasks(combined);
-              StorageService.saveTasks(combined);
+              StorageService.runWithoutBroadcast(() => StorageService.saveTasks(combined));
+              queueMicrotask(() => { isExternalSyncRef.current = false; });
             }
           }
         }
@@ -403,15 +436,19 @@ export const TaskProvider: React.FC<{ children: React.ReactNode }> = ({ children
           }
           if (Array.isArray(liveSnap.tasks)) {
             const currentLocalTasks = StorageService.getTasks();
+            const mergedMap = new Map(currentLocalTasks.map(t => [t.id, t]));
+            (liveSnap.tasks || []).filter(t => t && t.id && !deletedTasks.has(t.id)).forEach(t => mergedMap.set(t.id, t));
             const clean = deduplicateTasks(
-              [...currentLocalTasks, ...(liveSnap.tasks || []).filter(t => !deletedTasks.has(t.id))],
+              Array.from(mergedMap.values()),
               StorageService.getClients()
             );
+            isExternalSyncRef.current = true;
             setTasks(prev => {
               if (JSON.stringify(prev) === JSON.stringify(clean)) return prev;
-              StorageService.saveTasks(clean);
+              StorageService.runWithoutBroadcast(() => StorageService.saveTasks(clean));
               return clean;
             });
+            queueMicrotask(() => { isExternalSyncRef.current = false; });
           }
           if (Array.isArray(liveSnap.team)) {
             const cleanTeam = (liveSnap.team || []).filter(m => !deletedTeam.has(m.id));
@@ -465,13 +502,15 @@ export const TaskProvider: React.FC<{ children: React.ReactNode }> = ({ children
             const deletedClients = new Set(StorageService.getDeletedClientIds());
             const clean = items.filter(c => !deletedClients.has(c.id));
             if (clean.length > 0) {
+              isExternalSyncRef.current = true;
               setClients(prev => {
                 const currentLocal = StorageService.getClients();
                 const merged = mergeClients(currentLocal, clean);
                 if (JSON.stringify(prev) === JSON.stringify(merged)) return prev;
-                StorageService.saveClients(merged);
+                StorageService.runWithoutBroadcast(() => StorageService.saveClients(merged));
                 return merged;
               });
+              queueMicrotask(() => { isExternalSyncRef.current = false; });
             }
           }),
           FirebaseService.subscribeToCollection<TaskItem>('tasks', (items) => {
@@ -479,35 +518,57 @@ export const TaskProvider: React.FC<{ children: React.ReactNode }> = ({ children
             const clean = items.filter(t => !deletedTasks.has(t.id));
             if (clean.length > 0) {
               const deduped = deduplicateTasks(clean, StorageService.getClients());
+              isExternalSyncRef.current = true;
               setTasks(prev => {
                 if (JSON.stringify(prev) === JSON.stringify(deduped)) return prev;
-                StorageService.saveTasks(deduped);
+                StorageService.runWithoutBroadcast(() => StorageService.saveTasks(deduped));
                 return deduped;
               });
+              queueMicrotask(() => { isExternalSyncRef.current = false; });
             }
           }),
           FirebaseService.subscribeToCollection<UserProfile>('team', (items) => {
             const deletedTeam = new Set(StorageService.getDeletedTeamIds());
             const clean = items.filter(m => !deletedTeam.has(m.id));
+            isExternalSyncRef.current = true;
             setTeam(prev => {
               if (JSON.stringify(prev) === JSON.stringify(clean)) return prev;
-              StorageService.saveTeam(clean);
+              StorageService.runWithoutBroadcast(() => StorageService.saveTeam(clean));
               return clean;
             });
+            queueMicrotask(() => { isExternalSyncRef.current = false; });
           }),
           FirebaseService.subscribeToCollection<ExtraWorkItem>('extraWork', (items) => {
             if (items.length > 0) {
-              setExtraWork(prev => (JSON.stringify(prev) === JSON.stringify(items) ? prev : items));
+              isExternalSyncRef.current = true;
+              setExtraWork(prev => {
+                if (JSON.stringify(prev) === JSON.stringify(items)) return prev;
+                StorageService.runWithoutBroadcast(() => StorageService.saveExtraWork(items));
+                return items;
+              });
+              queueMicrotask(() => { isExternalSyncRef.current = false; });
             }
           }),
           FirebaseService.subscribeToCollection<DocumentItem>('documents', (items) => {
             if (items.length > 0) {
-              setDocuments(prev => (JSON.stringify(prev) === JSON.stringify(items) ? prev : items));
+              isExternalSyncRef.current = true;
+              setDocuments(prev => {
+                if (JSON.stringify(prev) === JSON.stringify(items)) return prev;
+                StorageService.runWithoutBroadcast(() => StorageService.saveDocuments(items));
+                return items;
+              });
+              queueMicrotask(() => { isExternalSyncRef.current = false; });
             }
           }),
           FirebaseService.subscribeToCollection<AttendanceRecord>('attendance', (items) => {
             if (items.length > 0) {
-              setAttendanceRecords(prev => (JSON.stringify(prev) === JSON.stringify(items) ? prev : items));
+              isExternalSyncRef.current = true;
+              setAttendanceRecords(prev => {
+                if (JSON.stringify(prev) === JSON.stringify(items)) return prev;
+                StorageService.runWithoutBroadcast(() => StorageService.saveAttendance(items));
+                return items;
+              });
+              queueMicrotask(() => { isExternalSyncRef.current = false; });
             }
           })
         );
@@ -552,21 +613,47 @@ export const TaskProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setOfficeShiftState(newState);
     try {
       localStorage.setItem('taskvaani_office_shift_state', JSON.stringify(newState));
+      StorageService.markLocalChange();
     } catch {}
   };
 
-  // Synchronize state changes to Storage + Live Online Database
-  useEffect(() => { StorageService.saveClients(clients); }, [clients]);
-  useEffect(() => { StorageService.saveTasks(tasks); }, [tasks]);
-  useEffect(() => { StorageService.saveTeam(team); }, [team]);
-  useEffect(() => { StorageService.saveExtraWork(extraWork); }, [extraWork]);
-  useEffect(() => { StorageService.saveDocuments(documents); }, [documents]);
-  useEffect(() => { StorageService.saveAttendance(attendanceRecords); }, [attendanceRecords]);
-  useEffect(() => { StorageService.saveSettings(settings); }, [settings]);
-  useEffect(() => { StorageService.saveClientReminders(clientReminders); }, [clientReminders]);
+  // Synchronize local state changes to Storage + Live Online Database (skipping external sync echoes)
+  useEffect(() => {
+    if (isExternalSyncRef.current) return;
+    StorageService.saveClients(clients);
+  }, [clients]);
+  useEffect(() => {
+    if (isExternalSyncRef.current) return;
+    StorageService.saveTasks(tasks);
+  }, [tasks]);
+  useEffect(() => {
+    if (isExternalSyncRef.current) return;
+    StorageService.saveTeam(team);
+  }, [team]);
+  useEffect(() => {
+    if (isExternalSyncRef.current) return;
+    StorageService.saveExtraWork(extraWork);
+  }, [extraWork]);
+  useEffect(() => {
+    if (isExternalSyncRef.current) return;
+    StorageService.saveDocuments(documents);
+  }, [documents]);
+  useEffect(() => {
+    if (isExternalSyncRef.current) return;
+    StorageService.saveAttendance(attendanceRecords);
+  }, [attendanceRecords]);
+  useEffect(() => {
+    if (isExternalSyncRef.current) return;
+    StorageService.saveSettings(settings);
+  }, [settings]);
+  useEffect(() => {
+    if (isExternalSyncRef.current) return;
+    StorageService.saveClientReminders(clientReminders);
+  }, [clientReminders]);
 
   // Auto-sync all master data changes to Online Database in real time
   useEffect(() => {
+    if (isExternalSyncRef.current) return;
     const isGuestDemo = currentUser?.role === 'GUEST' && !!currentUser?.phone;
     if (isGuestDemo) return;
 
@@ -1197,16 +1284,31 @@ export const TaskProvider: React.FC<{ children: React.ReactNode }> = ({ children
     return newTask;
   };
 
+  const duplicateTaskCount = useMemo(
+    () => analyzeAndCleanDuplicateTasks(tasks, clients).removedCount,
+    [tasks, clients]
+  );
+
   const cleanDuplicateTasks = (): number => {
     const current = StorageService.getTasks();
     const currentClients = StorageService.getClients();
-    const clean = deduplicateTasks(current, currentClients);
-    const removedCount = Math.max(0, current.length - clean.length);
-    setTasks(clean);
-    StorageService.saveTasks(clean);
+    const { cleanedTasks, removedTasks, removedCount } = analyzeAndCleanDuplicateTasks(current, currentClients);
+
+    // Record deleted IDs & purge from Firebase so duplicates never resurrect on cross-device sync
+    removedTasks.forEach((removed) => {
+      if (removed?.id) {
+        StorageService.recordDeletedTaskId(removed.id);
+        if (!(currentUser?.role === 'GUEST' && !!currentUser?.phone) && FirebaseService.isConfigured()) {
+          FirebaseService.deleteDoc('tasks', removed.id);
+        }
+      }
+    });
+
+    setTasks(cleanedTasks);
+    StorageService.saveTasks(cleanedTasks);
     OnlineDataService.scheduleAutoOnlineSync({
       clients: currentClients,
-      tasks: clean,
+      tasks: cleanedTasks,
       team: StorageService.getTeam(),
       extraWork: StorageService.getExtraWork(),
       documents: StorageService.getDocuments(),
@@ -1215,12 +1317,12 @@ export const TaskProvider: React.FC<{ children: React.ReactNode }> = ({ children
       guestLeads: StorageService.getGuestLeads()
     });
     StorageService.addAuditLog({
-      actorId: 'system',
-      actorName: 'System',
-      role: 'ADMIN',
+      actorId: currentUser?.id || 'system',
+      actorName: currentUser?.name || 'System',
+      role: (currentUser?.role as any) || 'ADMIN',
       action: 'BULK_UPDATE_TASKS',
       category: 'TASK',
-      details: `Cleaned duplicate compliance tasks: Removed ${removedCount} duplicates. Unique remaining: ${clean.length}`
+      details: `Cleaned duplicate compliance tasks: Removed ${removedCount} duplicates. Unique remaining: ${cleanedTasks.length}`
     });
     setAuditLogs(StorageService.getAuditLogs());
     return removedCount;
@@ -1228,31 +1330,35 @@ export const TaskProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const updateTaskStatus = (taskId: string, status: TaskStatus, completedBy = 'User') => {
     if (!checkGuestWriteAllowed()) return;
-    setTasks(prev => prev.map(t => {
-      if (t.id === taskId) {
-        const isDone = status === 'DONE';
-        if (isDone) AudioService.playSuccessSound();
-        const repeated = isTaskRepeated(t);
-        const nextDue = repeated ? computeNextCycleDueDate(t.dueDate, t.frequency, t.dueDayOrDate) : undefined;
-        const updatedTask: TaskItem = {
-          ...t,
-          status,
-          recurrenceMode: repeated ? 'REPEATED' : 'ONE_TIME',
-          isRecurring: repeated,
-          nextAutoScheduledDate: nextDue,
-          completedAt: isDone ? new Date().toISOString() : undefined,
-          completedBy: isDone ? completedBy : undefined
-        };
-        if (repeated) {
-          StorageService.saveRecurringTaskTemplate(updatedTask);
+    setTasks(prev => {
+      const nextList = prev.map(t => {
+        if (t.id === taskId) {
+          const isDone = status === 'DONE';
+          if (isDone) AudioService.playSuccessSound();
+          const repeated = isTaskRepeated(t);
+          const nextDue = repeated ? computeNextCycleDueDate(t.dueDate, t.frequency, t.dueDayOrDate) : undefined;
+          const updatedTask: TaskItem = {
+            ...t,
+            status,
+            recurrenceMode: repeated ? 'REPEATED' : 'ONE_TIME',
+            isRecurring: repeated,
+            nextAutoScheduledDate: nextDue,
+            completedAt: isDone ? new Date().toISOString() : undefined,
+            completedBy: isDone ? completedBy : undefined
+          };
+          if (repeated) {
+            StorageService.saveRecurringTaskTemplate(updatedTask);
+          }
+          if (!(currentUser?.role === 'GUEST' && !!currentUser?.phone) && FirebaseService.isConfigured()) {
+            FirebaseService.upsertDoc('tasks', taskId, updatedTask);
+          }
+          return updatedTask;
         }
-        if (!(currentUser?.role === 'GUEST' && !!currentUser?.phone) && FirebaseService.isConfigured()) {
-          FirebaseService.upsertDoc('tasks', taskId, updatedTask);
-        }
-        return updatedTask;
-      }
-      return t;
-    }));
+        return t;
+      });
+      StorageService.saveTasks(nextList);
+      return nextList;
+    });
     StorageService.addAuditLog({
       actorId: completedBy,
       actorName: completedBy,
@@ -1430,16 +1536,20 @@ export const TaskProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const bulkUpdateTasks = (taskIds: string[], status: TaskStatus) => {
     if (!checkGuestWriteAllowed()) return;
-    setTasks(prev => prev.map(t => {
-      if (taskIds.includes(t.id)) {
-        const updated = { ...t, status, completedAt: status === 'DONE' ? new Date().toISOString() : undefined };
-        if (!(currentUser?.role === 'GUEST' && !!currentUser?.phone) && FirebaseService.isConfigured()) {
-          FirebaseService.upsertDoc('tasks', t.id, updated);
+    setTasks(prev => {
+      const nextList = prev.map(t => {
+        if (taskIds.includes(t.id)) {
+          const updated = { ...t, status, completedAt: status === 'DONE' ? new Date().toISOString() : undefined };
+          if (!(currentUser?.role === 'GUEST' && !!currentUser?.phone) && FirebaseService.isConfigured()) {
+            FirebaseService.upsertDoc('tasks', t.id, updated);
+          }
+          return updated;
         }
-        return updated;
-      }
-      return t;
-    }));
+        return t;
+      });
+      StorageService.saveTasks(nextList);
+      return nextList;
+    });
   };
 
   // Team
@@ -1941,6 +2051,7 @@ export const TaskProvider: React.FC<{ children: React.ReactNode }> = ({ children
       updateTask,
       deleteTask,
       bulkUpdateTasks,
+      duplicateTaskCount,
       cleanDuplicateTasks,
       rollTaskToNextDueDate,
       autoSetupNextCycleRecurringTasks,

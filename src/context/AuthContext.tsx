@@ -66,6 +66,35 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   useEffect(() => {
     refreshAdminSession();
+
+    const syncSession = () => {
+      const latest = StorageService.getAuthSession() || null;
+      setCurrentUser(prev => (JSON.stringify(prev) === JSON.stringify(latest) ? prev : latest));
+    };
+
+    const handleStorage = (e: StorageEvent) => {
+      if (!e.key || e.key === 'taskvaani_auth_session_v1') {
+        syncSession();
+      }
+    };
+    window.addEventListener('storage', handleStorage);
+
+    let bc: BroadcastChannel | null = null;
+    if (typeof window !== 'undefined' && typeof BroadcastChannel !== 'undefined') {
+      try {
+        bc = new BroadcastChannel('TASK_VAANI_REALTIME_BUS');
+        bc.onmessage = (event) => {
+          if (event.data?.type === 'REALTIME_STATE_SYNC' && event.data?.senderTabId !== StorageService.TAB_INSTANCE_ID) {
+            syncSession();
+          }
+        };
+      } catch {}
+    }
+
+    return () => {
+      window.removeEventListener('storage', handleStorage);
+      if (bc) bc.close();
+    };
   }, []);
 
   const loginAsAdmin = (password: string): boolean => {

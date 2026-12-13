@@ -34,7 +34,7 @@ import { PDFService } from '../../services/pdfService';
 import { TaskSessionRemarkModal } from '../tasks/TaskSessionRemarkModal';
 
 export const TodayTomorrowFocus: React.FC<{ onOpenTaskModal: (task: TaskItem | 'NEW') => void }> = ({ onOpenTaskModal }) => {
-  const { tasks, clients, settings, updateTask, updateTaskStatus, addTask, rollTaskToNextDueDate } = useTasks();
+  const { tasks, clients, settings, updateTask, updateTaskStatus, addTask, rollTaskToNextDueDate, duplicateTaskCount, cleanDuplicateTasks } = useTasks();
   const { currentRole, currentUser } = useAuth();
   
   const [activeFilter, setActiveFilter] = useState<'ALL' | 'CRITICAL' | 'PENDING' | 'IN_PROGRESS'>('ALL');
@@ -336,6 +336,26 @@ export const TodayTomorrowFocus: React.FC<{ onOpenTaskModal: (task: TaskItem | '
           >
             <FileText size={13} />
             <span>PDF ({filteredTasks.length})</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              const removed = cleanDuplicateTasks();
+              if (removed > 0) {
+                alert(`🧹 Removed ${removed} duplicate compliance task(s)! Desktop & Mobile lists are now 100% clean.`);
+              } else {
+                alert('✨ No duplicate compliance tasks found! All tasks are already unique.');
+              }
+            }}
+            title="Scan and remove duplicate compliance tasks across clients"
+            className={`px-2.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1 shadow-xs transition-all active:scale-95 cursor-pointer border ${
+              duplicateTaskCount > 0
+                ? 'bg-orange-500/20 hover:bg-orange-500 text-orange-800 dark:text-orange-300 hover:text-white border-orange-500/40'
+                : 'bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700'
+            }`}
+          >
+            <span>🧹 Remove Duplicates{duplicateTaskCount > 0 ? ` (${duplicateTaskCount})` : ''}</span>
           </button>
 
           <button

@@ -39,7 +39,7 @@ export const MetricReportModal: React.FC<Props> = ({
   onClose,
   onOpenTaskModal
 }) => {
-  const { tasks, clients, extraWork, updateTask, updateTaskStatus } = useTasks();
+  const { tasks, clients, extraWork, updateTask, updateTaskStatus, duplicateTaskCount, cleanDuplicateTasks } = useTasks();
   const { currentRole, currentUser } = useAuth();
   
   const [activeReportTab, setActiveReportTab] = useState<MetricReportType>('ACTION_PENDING');
@@ -382,6 +382,25 @@ export const MetricReportModal: React.FC<Props> = ({
                   title={`Download ${filteredTasks.length} filtered tasks as PDF`}
                 >
                   <FileText size={15} /> Download PDF ({filteredTasks.length})
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const removed = cleanDuplicateTasks();
+                    if (removed > 0) {
+                      alert(`🧹 Safely removed ${removed} duplicate task(s) from the report!`);
+                    } else {
+                      alert('✨ No duplicate tasks found!');
+                    }
+                  }}
+                  title="Remove duplicate compliance tasks"
+                  className={`px-3 py-2 rounded-xl font-bold text-xs shadow-sm flex items-center gap-1 transition-all active:scale-95 cursor-pointer border ${
+                    duplicateTaskCount > 0
+                      ? 'bg-orange-500/20 hover:bg-orange-500 text-orange-800 dark:text-orange-300 hover:text-white border-orange-500/40'
+                      : 'bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700'
+                  }`}
+                >
+                  <span>🧹 Duplicates{duplicateTaskCount > 0 ? ` (${duplicateTaskCount})` : ''}</span>
                 </button>
               </>
             )}

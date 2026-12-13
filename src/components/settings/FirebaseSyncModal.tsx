@@ -47,6 +47,7 @@ export const FirebaseSyncModal: React.FC<Props> = ({ isOpen, onClose }) => {
   const [isConnected, setIsConnected] = useState(false);
   const [statusMessage, setStatusMessage] = useState<{ type: 'success' | 'error' | 'info'; text: string } | null>(null);
   const [syncing, setSyncing] = useState(false);
+  const [syncLinkCopied, setSyncLinkCopied] = useState(false);
 
   useEffect(() => {
     const saved = getSavedFirebaseConfig();
@@ -60,7 +61,13 @@ export const FirebaseSyncModal: React.FC<Props> = ({ isOpen, onClose }) => {
 
   const handleParseJson = () => {
     try {
-      const cleaned = rawJsonInput.trim().replace(/^[^{]*/, '').replace(/[^}]*$/, '');
+      const cleaned = rawJsonInput
+        .trim()
+        .replace(/^[^{]*/, '')
+        .replace(/[^}]*$/, '')
+        .replace(/(['"])?([a-zA-Z0-9_]+)\1\s*:/g, '"$2":')
+        .replace(/'([^']*)'/g, '"$1"')
+        .replace(/,\s*}/g, '}');
       const parsed = JSON.parse(cleaned);
       if (parsed.projectId && parsed.apiKey) {
         const newCfg: FirebaseCustomConfig = {
@@ -227,6 +234,33 @@ export const FirebaseSyncModal: React.FC<Props> = ({ isOpen, onClose }) => {
               <div className="text-[11px] text-slate-500 flex items-center justify-between pt-1">
                 <span>Total: {clients.length} Clients • {tasks.length} Tasks • {team.length} Staff</span>
                 <span className="text-emerald-600 font-bold">● Auto Realtime Active</span>
+              </div>
+
+              {/* 1-Click Share Sync Link with Mobile Phone */}
+              <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 space-y-1.5">
+                <p className="text-[11px] font-bold text-emerald-800 dark:text-emerald-300">
+                  📱 Sync Phone & Desktop in Real-Time:
+                </p>
+                <p className="text-[10px] text-slate-600 dark:text-slate-400">
+                  Copy this link and open it once on your Mobile phone browser — Desktop & Mobile will stay 100% live-synced automatically!
+                </p>
+                <button
+                  type="button"
+                  onClick={async () => {
+                    const encoded = btoa(encodeURIComponent(JSON.stringify(config)));
+                    const link = `${window.location.origin}${window.location.pathname}#tvsync=${encoded}`;
+                    try {
+                      await navigator.clipboard.writeText(link);
+                      setSyncLinkCopied(true);
+                      setTimeout(() => setSyncLinkCopied(false), 3000);
+                    } catch {
+                      prompt('Copy this Mobile Sync Link:', link);
+                    }
+                  }}
+                  className="w-full py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-[11px] shadow-xs transition-all active:scale-95"
+                >
+                  {syncLinkCopied ? '✅ Phone Sync Link Copied! Open on Mobile Chrome/Safari' : '🔗 Copy Real-Time Phone Sync Link'}
+                </button>
               </div>
             </div>
           )}

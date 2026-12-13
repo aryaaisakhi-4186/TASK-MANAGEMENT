@@ -3,6 +3,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../context/ThemeContext';
 import { useTasks } from '../../context/TaskContext';
 import { ShieldCheck, Sun, Moon, LogOut, Sparkles, Scale, Coffee, Utensils, Play, Power, Flame, Cloud, Users, Rocket, Smartphone } from 'lucide-react';
+import { FirebaseService } from '../../services/firebaseService';
 
 export const Navbar: React.FC<{ 
   onOpenRoleModal: () => void; 
@@ -189,15 +190,18 @@ export const Navbar: React.FC<{
             </button>
           )}
 
-          {/* Firebase Cloud Sync Button */}
+          {/* Firebase Cloud Sync Button (Visible on both Desktop & Mobile) */}
           {onOpenFirebaseModal && (
             <button
               onClick={onOpenFirebaseModal}
-              title="Firebase Real-Time Cloud Sync & Online Database"
-              className="hidden sm:flex p-2 rounded-xl bg-orange-500/10 dark:bg-orange-500/15 border border-orange-500/30 text-orange-600 dark:text-orange-400 hover:bg-orange-500 hover:text-white transition-all shadow-sm items-center gap-1 text-xs font-bold"
+              title={FirebaseService.isConfigured() ? 'Cloud Sync Active (Click for Phone Sync Link)' : 'Connect Cloud Sync for Real-Time Phone + PC Sync'}
+              className="relative flex p-2 rounded-xl bg-orange-500/10 dark:bg-orange-500/15 border border-orange-500/30 text-orange-600 dark:text-orange-400 hover:bg-orange-500 hover:text-white transition-all shadow-sm items-center gap-1 text-xs font-bold"
             >
-              <Flame size={17} className="text-orange-500" />
+              <Flame size={16} className="text-orange-500" />
               <span className="hidden lg:inline">Cloud Sync</span>
+              {FirebaseService.isConfigured() && (
+                <span className="w-2 h-2 rounded-full bg-emerald-500 absolute -top-0.5 -right-0.5 border border-white dark:border-slate-950" title="Live Cloud Connected" />
+              )}
             </button>
           )}
 

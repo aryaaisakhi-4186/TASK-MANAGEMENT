@@ -65,6 +65,78 @@ function getScopedKey(baseKey: string): { key: string; isGuestWorkspace: boolean
 }
 
 const normalizeTaskKey = (s?: string) => (s || '').trim().toLowerCase().replace(/[^a-z0-9]/g, '');
+const normalizeCleanTitle = (s?: string) =>
+  (s || '')
+    .replace(/\(copy\)/gi, '')
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]/g, '');
+
+const statusRank = (st?: string): number => {
+  if (st === 'DONE') return 3;
+  if (st === 'IN_PROGRESS') return 2;
+  if (st === 'PENDING') return 1;
+  return 0;
+};
+
+/**
+ * Thoroughly detect and remove duplicate compliance tasks:
+ * - Level 1: Standard Tax-ID / recurring / period deduplication (`deduplicateTasks`)
+ * - Level 2: Same Client + Normalized Task Title (ignoring "(Copy)" and minor spacing/date drift for non-forwarded tasks)
+ * Keeps the highest-progress task (DONE > IN_PROGRESS > PENDING) and returns exact removed task objects.
+ */
+export const analyzeAndCleanDuplicateTasks = (
+  taskList: TaskItem[],
+  currentClients?: Client[]
+): { cleanedTasks: TaskItem[]; removedTasks: TaskItem[]; removedCount: number } => {
+  const safeList = Array.isArray(taskList) ? taskList : [];
+  const step1 = deduplicateTasks(safeList, currentClients);
+  const step1Ids = new Set(step1.map(t => t.id));
+  const removedTasks: TaskItem[] = safeList.filter(t => t && t.id && !step1Ids.has(t.id));
+
+  const grouped = new Map<string, TaskItem>();
+  for (const t of step1) {
+    const clientKey = normalizeTaskKey(t.clientId || t.clientName);
+    const titleKey = normalizeCleanTitle(t.title);
+    const catKey = normalizeTaskKey(t.category);
+    const fyKey = normalizeTaskKey(t.financialYear || '2026-27');
+    const isForwardedTask =
+      (t.description || '').includes('Forwarded by') ||
+      (t.title || '').includes('Forwarded');
+
+    const groupKey = isForwardedTask
+      ? `${clientKey}::fwd::${titleKey}::${normalizeTaskKey(t.assignedTeamName)}::${normalizeTaskKey(t.dueDate)}`
+      : `${clientKey}::${catKey}::${titleKey}::${fyKey}`;
+
+    if (!grouped.has(groupKey)) {
+      grouped.set(groupKey, t);
+    } else {
+      const existing = grouped.get(groupKey)!;
+      const rankNew = statusRank(t.status);
+      const rankExisting = statusRank(existing.status);
+      // Prefer DONE > IN_PROGRESS > PENDING; if tied, prefer one without "(Copy)" or with newer/populated dueDate
+      const newIsCopy = /\(copy\)/i.test(t.title || '');
+      const existingIsCopy = /\(copy\)/i.test(existing.title || '');
+      const preferNew =
+        rankNew > rankExisting ||
+        (rankNew === rankExisting && existingIsCopy && !newIsCopy);
+
+      if (preferNew) {
+        removedTasks.push(existing);
+        grouped.set(groupKey, t);
+      } else {
+        removedTasks.push(t);
+      }
+    }
+  }
+
+  const cleanedTasks = Array.from(grouped.values());
+  return {
+    cleanedTasks,
+    removedTasks,
+    removedCount: Math.max(0, safeList.length - cleanedTasks.length),
+  };
+};
 
 /**
  * Deduplicate compliance tasks across clients and periods.
@@ -501,12 +573,23 @@ export const normalizeClientSerialNumbers = (clients: Client[]): Client[] => {
 };
 
 const TAB_INSTANCE_ID = 'tv-tab-' + Date.now() + '-' + Math.random().toString(36).substring(2, 8);
+let suppressLocalBroadcast = false;
 
 export const StorageService = {
   TAB_INSTANCE_ID,
 
+  runWithoutBroadcast: (fn: () => void) => {
+    suppressLocalBroadcast = true;
+    try {
+      fn();
+    } finally {
+      suppressLocalBroadcast = false;
+    }
+  },
+
   // Local Modification & Tombstone tracking
   markLocalChange: () => {
+    if (suppressLocalBroadcast) return;
     try {
       localStorage.setItem(KEYS.LAST_LOCAL_MODIFIED, new Date().toISOString());
       if (typeof window !== 'undefined' && typeof BroadcastChannel !== 'undefined') {
@@ -639,6 +722,7 @@ export const StorageService = {
   saveExtraWork: (work: ExtraWorkItem[]) => {
     const { key } = getScopedKey(KEYS.EXTRA_WORK);
     safeSet(key, work);
+    StorageService.markLocalChange();
   },
 
   // Documents (Defaults to 0)
@@ -649,11 +733,15 @@ export const StorageService = {
   saveDocuments: (docs: DocumentItem[]) => {
     const { key } = getScopedKey(KEYS.DOCUMENTS);
     safeSet(key, docs);
+    StorageService.markLocalChange();
   },
 
   // Audit Logs (Defaults to 0)
   getAuditLogs: (): AuditLog[] => safeGet<AuditLog[]>(KEYS.AUDIT_LOGS, []),
-  saveAuditLogs: (logs: AuditLog[]) => safeSet(KEYS.AUDIT_LOGS, logs),
+  saveAuditLogs: (logs: AuditLog[]) => {
+    safeSet(KEYS.AUDIT_LOGS, logs);
+    StorageService.markLocalChange();
+  },
   addAuditLog: (log: Omit<AuditLog, 'id' | 'timestamp'>) => {
     const current = StorageService.getAuditLogs();
     const newLog: AuditLog = {
@@ -668,11 +756,17 @@ export const StorageService = {
 
   // Attendance
   getAttendance: (): AttendanceRecord[] => safeGet<AttendanceRecord[]>(KEYS.ATTENDANCE, []),
-  saveAttendance: (records: AttendanceRecord[]) => safeSet(KEYS.ATTENDANCE, records),
+  saveAttendance: (records: AttendanceRecord[]) => {
+    safeSet(KEYS.ATTENDANCE, records);
+    StorageService.markLocalChange();
+  },
 
   // Client Reminders
   getClientReminders: (): any[] => safeGet<any[]>(KEYS.CLIENT_REMINDERS, []),
-  saveClientReminders: (reminders: any[]) => safeSet(KEYS.CLIENT_REMINDERS, reminders),
+  saveClientReminders: (reminders: any[]) => {
+    safeSet(KEYS.CLIENT_REMINDERS, reminders);
+    StorageService.markLocalChange();
+  },
 
   // Settings
   getAdminPassword: (): string => {
@@ -769,11 +863,17 @@ export const StorageService = {
     }
     return session;
   },
-  saveAuthSession: (user: UserProfile | null) => safeSet(KEYS.AUTH_SESSION, user),
+  saveAuthSession: (user: UserProfile | null) => {
+    safeSet(KEYS.AUTH_SESSION, user);
+    StorageService.markLocalChange();
+  },
 
   // Guest Leads & 15-Day Trial Records
   getGuestLeads: (): GuestLead[] => safeGet<GuestLead[]>(KEYS.GUEST_LEADS, []),
-  saveGuestLeads: (leads: GuestLead[]) => safeSet(KEYS.GUEST_LEADS, leads),
+  saveGuestLeads: (leads: GuestLead[]) => {
+    safeSet(KEYS.GUEST_LEADS, leads);
+    StorageService.markLocalChange();
+  },
   getGuestLeadByPhone: (phone: string): GuestLead | undefined => {
     const leads = StorageService.getGuestLeads();
     const clean = phone.replace(/[^0-9]/g, '');

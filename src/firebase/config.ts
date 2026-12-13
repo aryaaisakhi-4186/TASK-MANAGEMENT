@@ -15,7 +15,32 @@ export interface FirebaseCustomConfig {
 
 const STORAGE_KEY = 'taskvaani_firebase_config_v1';
 
+// Check URL hash for 1-click #tvsync=<base64> Phone/Device auto-pairing link
+function extractFirebaseConfigFromUrlHash(): FirebaseCustomConfig | null {
+  if (typeof window === 'undefined') return null;
+  try {
+    const hash = window.location.hash || '';
+    const match = hash.match(/tvsync=([^&]+)/);
+    if (!match || !match[1]) return null;
+    const decoded = decodeURIComponent(atob(match[1]));
+    const parsed = JSON.parse(decoded);
+    if (parsed && parsed.projectId && parsed.apiKey) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
+      // Clean sensitive config hash from address bar without reloading
+      const cleanUrl = window.location.pathname + window.location.search;
+      window.history.replaceState(null, '', cleanUrl);
+      return parsed;
+    }
+  } catch (e) {
+    console.warn('Error parsing Firebase sync link:', e);
+  }
+  return null;
+}
+
 export const getSavedFirebaseConfig = (): FirebaseCustomConfig | null => {
+  const fromHash = extractFirebaseConfigFromUrlHash();
+  if (fromHash) return fromHash;
+
   try {
     const saved = localStorage.getItem(STORAGE_KEY);
     if (saved) {
